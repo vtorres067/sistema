@@ -1,0 +1,126 @@
+# Archivos que el host NO permite modificar a la IA (una ruta por linea).
+# Se suman a la lista por defecto de ejecutar.py.
+src/core/pmm.c
+src/core/pmm.h
+src/core/vmm.c
+src/core/vmm.h
+src/core/mem.c
+src/core/mem.h
+src/core/thread.c
+src/core/thread.h
+src/core/switch.s
+src/core/mutex.c
+src/core/mutex.h
+src/core/arch.h
+
+# SOMA_191: frontera de seguridad. La IA no puede modificar el codigo que la limita a ella, a los procesos de usuario
+# o a la red (el host compara por nombre de archivo).
+src/arch/x86_64/usermode.c
+src/arch/x86_64/usermode.h
+src/arch/x86_64/uaccess.h
+src/arch/x86_64/user_path.h
+src/arch/x86_64/sandbox.c
+src/arch/x86_64/sandbox.h
+src/arch/x86_64/smp.c
+src/arch/x86_64/ssp_init.c
+src/arch/aarch64/usermode.c
+src/arch/aarch64/mmu.c
+src/core/elf.c
+src/core/elf.h
+src/core/sbx_abi.h
+src/core/ssp.c
+src/core/panic.c
+src/core/tls13.c
+src/core/tlscrypto.c
+src/core/crypto.c
+src/core/wpa.c
+src/core/ccmp.c
+src/agent/agent_policy.h
+src/agent/agent.c
+# SOMA_253_LCM, SOMA_257_LCM y SOMA_258_LCM. SOMA_305_LIMPIEZA: el comentario va en su propia linea (detras del nombre,
+# ejecutar.py no reconocia el archivo).
+src/agent/lcm_ordenes.inc
+src/agent/lcm_ordenes_pesos.inc
+src/agent/lcm_soma.inc
+src/agent/lcm_ordenes_shell.inc
+src/agent/shell.c
+src/net/net.c
+src/net/httpd.c
+src/net/httpd_policy.h
+src/net/tcp_policy.h
+src/fs/disk_layout.h
+src/apps/web_page.c
+# SOMA_192
+src/core/rng.c
+src/core/rng.h
+src/arch/x86_64/memprot.c
+src/arch/x86_64/memprot.h
+# SOMA_193
+src/agent/agent_net.c
+src/agent/agent_net.h
+src/user/websvc.c
+src/core/web_r3_abi.h
+src/arch/x86_64/web_r3.c
+src/arch/x86_64/web_r3.h
+src/agent/llm_proto.c
+src/agent/llm_proto.h
+src/agent/llm.c
+src/ui/console.c
+src/fs/fs.c
+# SOMA_194
+src/core/x509.c
+src/core/x509.h
+src/core/tls_roots.c
+src/core/tls_trust.c
+src/core/tls13.h
+src/apps/web_net.c
+# SOMA_307_SEGURIDAD: la lista de protegidos que aplica el propio SO y el canario de las pilas (parche 306)
+src/agent/agent_protegidos.h
+src/core/pila_canario.h
+# SOMA_308_EFICIENCIA: memcpy/memset/memmove/memcmp del nucleo (las de mem.c, que ya estaba protegido)
+src/core/memfn.h
+src/core/memfn_gen.h
+# SOMA_311_CORREO_AISLADO: el lector de correo aislado y lo que el nucleo comprueba de su respuesta
+src/user/mimesvc.c
+src/apps/correo_sbx.h
+src/apps/correo_sbx.c
+# SOMA_312_WEB_AISLADA: el lector web aislado y lo que el nucleo comprueba de su respuesta
+src/user/leesvc.c
+src/agent/web_aislado.h
+src/agent/web_aislado.c
+# SOMA_314_PROGZ: los programas comprimidos de la imagen (lo que decide que ELF se ejecuta)
+src/arch/x86_64/progz.c
+src/arch/x86_64/progz.h
+src/core/progz_fmt.h
+# SOMA_315_YOUTUBE_AISLADO: lo que el nucleo comprueba de las respuestas de YouTube leidas en leesvc
+src/apps/yt_aislado.h
+src/apps/yt_aislado.c
+# SOMA_316_RED_AISLADA: el cliente HTTP y TLS aislado y lo que el nucleo le manda y acepta de el
+src/user/netsvc.c
+src/apps/web_net_sbx.c
+# SOMA_326_TUNEL_TLS: el tunel TLS de ring 3 y lo que el nucleo comparte con el
+src/user/tlstun.c
+src/apps/tun_tls.c
+src/apps/tun_tls.h
+src/core/tun_abi.h
+# SOMA_329_IA_LOCAL: el motor de IA local de ring 3 y lo que el nucleo comparte con el
+src/user/ia/ia.cpp
+src/user/ia/ia_rt.cpp
+src/user/ia/ia_extra.c
+src/user/ia/ia_libc2.c
+src/user/ia/ia.ld
+src/core/ia_abi.h
+src/arch/x86_64/ia_sys.c
+src/arch/x86_64/ia_sys.h
+# SOMA_331_DISCOS: lo que escribe tablas de particiones y formatea discos
+src/core/discos_core.c
+src/core/discos_core.h
+src/apps/discos.c
+src/apps/discos.h
+# SOMA_332_HORA: la hora del sistema (de ella dependen la validez de los certificados y las fechas de los archivos)
+src/core/hora.c
+src/core/hora.h
+src/core/zona.c
+src/core/zona.h
+# SOMA_387_LECTURA: lo que un agente no puede leer (secretos y discos en crudo)
+src/agent/agent_lectura.h

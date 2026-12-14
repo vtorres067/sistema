@@ -1,0 +1,513 @@
+# CLAUDE.md — guía para trabajar en SOMA con Claude
+
+<!-- SOMA_467_GITHUB -->
+Este archivo resume lo que hace falta saber para seguir mejorando SOMA en una conversación nueva: qué es, dónde está cada cosa,
+cómo se compila y se prueba, cómo son los parches y en qué punto está el proyecto. Lo más fiable siempre es el código, el
+[CHANGELOG.md](CHANGELOG.md) (un apartado por parche) y [docs/INDICE.md](docs/INDICE.md) (el documento de cada parche).
+
+## Qué es
+
+**SOMA** (Sistema Operativo Multi-Agente) es un sistema operativo de 64 bits escrito desde cero en C *freestanding* y ensamblador
+para **x86_64** (QEMU, PC con UEFI desde un pendrive; probado a fondo en un ThinkPad T480s) y **AArch64** (QEMU `virt` y Raspberry
+Pi 5). No usa Linux, glibc ni bibliotecas externas en el núcleo. Tiene escritorio gráfico propio, red TCP/IP con TLS 1.3, sistemas
+de archivos (SOMAFS, FAT, exFAT, ext4, NTFS), un agente de IA que usa un modelo de lenguaje (local o de la red) y ~50 aplicaciones.
+Lo que llega de fuera (web, correo, documentos, archivos comprimidos...) se analiza en **servicios aislados de ring 3**.
+
+**Idioma:** todo en castellano: interfaz, mensajes, comentarios del código, documentación y conversación con el autor.
+
+## Empezar una sesión de cero  <!-- SOMA_753_SESION -->
+
+El autor abre una conversación nueva con el mensaje de [`docs/EMPEZAR_SESION.md`](docs/EMPEZAR_SESION.md). Lo primero, en este orden:
+
+1. **El repositorio:** `https://github.com/mlalejandre/x86-soma` (rama `main`). Trabajar en una rama local sacada de `origin/main`
+   (`git checkout -b trabajo origin/main`): `origin/main` es exactamente lo que el autor tiene. **Nunca hacer `git push`**: publica
+   el autor.
+2. **La máquina:** `sh tools/prepara_sesion.sh` (QEMU x86 y ARM, grub, clang con ASan, compiladores de GitHub, zig para comprobar como en macOS; se puede repetir).
+3. **El número del siguiente parche:** el mayor `SOMA_NNN` de `git log --format=%s origin/main`, más uno.
+4. **Leer** este archivo entero y, de lo que se vaya a tocar, su apartado del `CHANGELOG.md` y su `docs/PARCHE_*.md`.
+5. **Preguntar** lo que no esté claro antes de algo largo; si el autor dice que se va (a dormir...), trabajar sin preguntar y
+   dejarle al final un resumen.
+
+## Mapa del código
+
+| Carpeta | Qué hay |
+|---|---|
+| `src/arch/x86_64`, `src/arch/aarch64` | arranque, interrupciones, MMU, SMP, drivers de cada plataforma (xHCI, NVMe, AHCI, WiFi Intel, Pi 5) |
+| `src/core` | núcleo: memoria (`mem.c`, `kmalloc`), hilos (`thread.c`), ACPI, USB, sistemas de archivos de disco, El Minero, llavero |
+| `src/drivers` | framebuffer (`fb.c`), ratón, teclado, VirtIO, Ethernet Intel (`e1000e`) |
+| `src/fs` | VFS (`fs.c`: `vfs_read_alloc`, `vfs_write`), SOMAFS, SRCFS |
+| `src/net` | IP, TCP, UDP, DNS, HTTP, TLS, SSH, WireGuard |
+| `src/ui` | escritorio (`gui.c`, `gui_abrir.c` abre las ventanas), orbe, ventanas, fuentes, `textfield.c` |
+| `src/apps` | las aplicaciones: navegador (`web_*`), Procesador de textos (`doc*`, con el Maquetador `layout.c`, `docgen.c`, `tex.c`), Hoja (`hoja*`), Calculadora y motor matemático (`mate*`, `calc_app.c`, problemas: `problema.c`, `magnitudes.c`, `mate_tex.c`), Compresor (`arc*`), Partituras (`partitura*`, `sinte.c`), Wikipedia (`wiki*`, `swk.c`, `zim.c`), Red local (`red*`), Consolas (`md_*`, `nes`, `snes*`, `a26`, `ng*`, la Juegoteca: `juegoteca*`, `jt_caratula`, `md_juegoteca.inc`), Correo, Noticias, YouTube, Paint... |
+| `src/agent` | el agente: rutas de las peticiones (`agent.c`, `agent_ruta.c`), LLM (`llm.c`, `llm_proto.c`), el LCM (`lcm_*.inc`: entiende órdenes sin modelo), shell (`shell*.c`), el matemático, el maquetador con IA |
+| `src/user` | programas de ring 3: servicios aislados (`netsvc`, `leesvc`, `zdec`, ...), Python, TinyCC, JavaScript, IA local |
+| `tests/` | pruebas en el anfitrión (C con ASan/UBSan y Python); muchas pintan las ventanas y guardan capturas |
+| `tools/` | herramientas del anfitrión: comprobaciones de la CI, exportadores, LCM, Pi 5, lanzador de IA |
+| `docs/` | un `PARCHE_NNN_NOMBRE.md` por parche (índice en `docs/INDICE.md`) |
+
+**El escritorio** es SOMA Horizonte (parches 468–489, informe en `docs/HORIZONTE_FINAL.md`; desde el 489, el único: el escritorio
+clásico, el orbe de agujero negro, sus partículas e iconos en órbita y el orbe al frente se han quitado). Vive en
+`src/ui/gui_horizonte.c` (incluido por `gui.c` al final, comparte su estado: barra, superficies modales `hz_modal`, lista de lo
+abierto, Alt+Tab, columnas y pilas, estado de SOMA, la matriz `escritorio prueba horizonte`), en `src/ui/gui_panel.c` (el panel de
+SOMA: la tecla Windows o el orbe de la barra lo abren, aparta las ventanas a la derecha con `hzp_aparta`/`hzp_devuelve` y dibuja la
+respuesta con el maquetador del orbe, `prm_*` de `gui_prompter.c`) y en cabeceras puras con prueba del anfitrión: `horizonte_geom.h`
+(barra arriba o abajo con `hz_barra_arriba`, área útil, columnas), `horizonte_mru.h`, `horizonte_catalogo.h`, `horizonte_orbe.h`
+(el orbe pequeño de la barra y del panel, `hzo_mini` en `gui_orbe_min.c`). Cada ventana tiene `wid`, `max`, `col` y su rectángulo de
+antes en `struct her_win_node`. `/etc/escritorio.conf` guarda la línea `BARRA arriba|abajo`. En QEMU: `make hz-check`
+(`tools/hz_recorrido.py`) y, para el estado de SOMA, `tools/hz_llm_falso.py`.
+
+Piezas que se repiten: `kmalloc`/`kfree`; `thread_create(nombre, fn, arg)`; texto con `wf_draw`/`wf_width` (`web_font.h`);
+dibujo con `fb_*` (`fb.h`); campos de texto `tf_*` (`textfield.h`); coma flotante **por software** con `f64` (`web_f64.h`: el núcleo
+se compila con `-mgeneral-regs-only`, no hay `double`); Markdown y LaTeX con `md_layout` (`chat_md.c`) y `tex_typeset` (`tex.c`);
+el modelo de lenguaje con `llm_chat_ex`/`llm_chat_hist` y lo que va llegando con `llm_vivo_pon`; abrir una ventana desde otro hilo
+con las funciones `gui_open_*` de `gui_abrir.c` (piden turno con `gui_enter`/`gui_leave`). Las aplicaciones tienen
+`*_init`, `*_render`, `*_click`, `*_key`, `*_mouse`, `*_tick` y una orden de consola.
+
+## Compilar, arrancar y probar
+
+```
+make                          # núcleo x86_64 (build/soma.elf)
+make ARCH=aarch64             # AArch64
+make WERROR=1                 # sin un aviso (lo exige la CI)
+python3 ejecutar.py           # compilar y arrancar en QEMU (con Docker si hace falta)
+python3 construyeimagen.py    # imagen del pendrive (o --carpeta para imagen/)
+make test                     # todas las pruebas del anfitrión (ASan/UBSan)
+make test-rapido              # en paralelo y con caché
+make ci                       # lo que hace la CI: make test STRICT=1 + tools/audit.py --strict
+make boot-smoke size-check cpu-matrix sbx-check idle-check fault-check soak-check   # arranques en QEMU
+make perf-check              # reposo de la CPU, despertares/s y memoria por aplicacion (tools/perfil_reposo.py, 539)
+make pixeles-ref; make pixeles-check   # antes y despues de un cambio: ni un pixel distinto (tools/pixeles_iguales.py, 544)
+```
+
+Las pruebas se declaran **en el Makefile** (objetivo `test`), una línea por prueba: `@echo "[prueba] nombre"; $(HOST_CC) ... &&
+./build/tests/nombre`. Las que dependen de un programa del equipo (LibreOffice, sympy, unrar...) lo buscan y, si falta, se omiten.
+
+**GitHub Actions** (`.github/workflows/ci.yml`; máquinas fijas desde el 645): `make ci` en Ubuntu **y macOS** (clang), compilar x86_64 y aarch64 con
+`WERROR=1`, `size-check`, `boot-smoke`, órdenes por la consola serie en aarch64 (`tools/prueba_aarch64.py`), `cpu-matrix`,
+`sbx-check`, `idle-check`, `fault-check`, `soak-check` y compilar en el contenedor del `Dockerfile` (Debian, otro gcc).
+
+### Que GitHub no dé errores (OBLIGATORIO en cada parche)  <!-- SOMA_645_GITHUB_ESTABLE -->
+
+GitHub comprueba cada subida (`.github/workflows/ci.yml`). Lo que cuenta va en **máquinas fijas**: `ubuntu-24.04` (gcc 13,
+QEMU 8.2), `macos-26` y el contenedor Debian del `Dockerfile` (gcc 12). El trabajo «Aviso: compilador nuevo» va en
+`ubuntu-latest`/`macos-latest` y **no bloquea**: avisa con tiempo cuando GitHub cambia de máquina. En noviembre de 2026
+`ubuntu-latest` pasó por su cuenta a Ubuntu 26.04 (gcc 15) y todo se puso en rojo sin haber tocado nada (642).
+
+```
+sh tools/compiladores_github.sh          # una vez por sesion: gcc 12 y gcc 15 + binutils de Ubuntu 26.04 en /opt/soma-cc (~1 min)
+python3 tools/github_check.py            # EN CADA PARCHE, antes de entregarlo: las pruebas compiladas y enlazadas como en
+                                         # el Mac de GitHub (mac_check), x86_64 y aarch64 con -Werror con los tres
+                                         # compiladores, size-check y los arranques (10-20 min; la segunda vez, menos)
+python3 tools/mac_check.py               # solo lo del Mac (segundos si ya se paso): SIEMPRE que se toquen tests/, el Makefile
+                                         # o un .c/.h que compile alguna prueba, aunque el parche sea pequeno
+python3 tools/github_check.py --completo --clang   # ANTES DE CADA PUBLICACION: ademas make ci con el gcc de GitHub y con
+                                         # gcc 15, todas las pruebas de QEMU de la CI y make ci con clang (2-3 horas)
+```
+
+- Solo vale «`github_check: TODO BIEN`» (salida 0). Si falta un compilador sale 2: no es un aprobado.
+- No dar nunca por bueno un compilado mirando solo la última línea: `github_check` busca en **toda** la salida `error:`,
+  `undefined reference`, `multiple definition`, `Error:` del ensamblador y `ERROR al compilar` (en el 637-639 se escaparon
+  errores del enlazador de aarch64 por mirar mal).
+- Lo que gcc 15 y gcc 14 ya no perdonan: usar una función antes de declararla (error, incluso con `-w`); escapes `\x` seguidos de
+  una letra que también es cifra hexadecimal (`"\x91and"`: partir la cadena, `"\x91" "and"`); y avisos de `stringop-overflow`
+  cuando el límite de un búfer no se ve en la misma función (escribir `o[cap - 1]` o `o[p]` con `p` sin acotar a la vista).
+  Para añadir texto a un búfer, `soma_str_put` o un `put()` con el límite a la vista (ver `red.c`).
+- Cuando GitHub anuncie una máquina nueva y el aviso se ponga en rojo: arreglarlo con `github_check` (añadiendo ese compilador a
+  `tools/compiladores_github.sh`) y, cuando esté en verde, pasar las máquinas fijas a la nueva en `ci.yml` y en
+  `tests/test_github_ci_645.py`.
+- No compilar a mano con las `CFLAGS` del núcleo en la raíz del repositorio: `-MMD` deja archivos `*.d` (están en `.gitignore`).
+
+### Lo que rompe la CI de macOS (clang con `-Werror`) y hay que evitar
+
+- Texto no ASCII en cadenas de C: con **escapes octales de 3 cifras** (`"\303\241"` para «á»), nunca UTF-8 tal cual.
+- Nada de símbolos débiles (`__attribute__((weak))`, `#pragma weak`) sin definir: el enlazador de macOS no los acepta (usa
+  punteros a función). Si un `.c` de `src/` ya los usa, cada prueba que lo enlace sin el módulo lleva su definición de mentira
+  (`tests/stubs_cf_off.c`, `tests/stubs_vpn_off.c`, incluidos desde `tests/stubs_netif.c`).  <!-- SOMA_757_CI_MAC_ENLAZA -->
+- Nada de funciones anidadas (extensión de gcc).
+- Ningún `char x[N] = "..."` con la cadena justa de N caracteres; nada sin declarar; comentarios en ASCII mejor.
+- `printf` con formatos que cuadren; sin variables sin usar.
+- El Mac de la CI es **ARM** (Apple Silicon): una prueba que incluya código con ensamblador x86 (drivers, `memfn.h`, `io.h`) va
+  dentro de `if [ "$(HOST_MACHINE)" = x86_64 ] || [ "$(HOST_MACHINE)" = amd64 ]; then ...; else echo "...: SE OMITE"; fi`.
+  Igual una prueba que compile `web_font.c` (fuentes incrustadas con `.section .rodata`, ELF): `if $(HOST_CC) ...; then ...;
+  else echo "...: SE OMITE"; fi` (`audit.py --strict` lo vigila).  <!-- SOMA_756_CI_MAC_GESTOR -->
+- Lo que gcc perdona y clang no: estructuras sin inicializar que una función libera (`pt_carga` sustituye la partitura).
+  Para probar sin Mac: `clang --target=aarch64-linux-gnu -fsigned-char` compila las pruebas como allí.
+- En las pruebas, nada de `sprintf`/`vsprintf`/`gets`/`tmpnam`/`mktemp`/`vfork` (el SDK de macOS las marca obsoletas): `snprintf`.
+- Nada de `"texto" + n` (clang: `-Wstring-plus-int`): `&"texto"[n]`.
+- Nada de `__builtin_setjmp`/`__builtin_longjmp` nuevos (clang no los tiene en AArch64): `src/core/salto.h`
+  (`SALTO_PON`/`SALTO_VE`; en el núcleo siguen siendo los builtins).
+- `python3 tools/audit.py --strict` (va en `make ci`) busca las tres cosas, así la CI de Linux avisa antes que la del Mac.
+- **`python3 tools/mac_check.py`** (757; dentro de `github_check.py`): saca de `make -n test` todas las órdenes del compilador
+  de las pruebas, como si fuera el Mac de GitHub, y las **compila y enlaza** para macOS con zig (`pip install ziglang`), sin
+  ejecutarlas y repitiendo solo lo que cambia. Solo vale «`mac_check: TODO BIEN`»; sin zig sale 2 y no es un aprobado. Con
+  `--guiones` ejecuta además los guiones de Python de las pruebas con el compilador espía (lo pasa `github_check --completo`).
+  En el Mac del autor, `publicar.py` pasa `mac_check.py --nativo` (el `cc` del Mac) antes de subir.
+  `make comprueba-mac` hace lo mismo ejecutando todas las pruebas (1 hora) y `make comprueba-arm` las ejecuta en AArch64 con
+  qemu-aarch64 (char con signo, como en el Mac).  <!-- SOMA_650_CI_MAC SOMA_757_CI_MAC_ENLAZA -->
+
+## Cómo son los parches  <!-- SOMA_753_SESION -->
+
+Cada parche es **un commit** sobre `origin/main` (más los de la misma tanda), y se entrega como archivo de `git format-patch`.
+
+**Lo que lleva cada parche** (el número NNN y un NOMBRE corto en mayúsculas):
+
+- En el código, la marca `SOMA_NNN_NOMBRE` en un comentario junto a cada cambio (`grep -rn SOMA_463 src` dice qué hizo el 463).
+- `docs/PARCHE_NNN_NOMBRE.md`: qué hace, por qué, cómo funciona y sus pruebas, en castellano claro.
+- Su apartado en `CHANGELOG.md`, precedido de `<!-- SOMA_NNN_NOMBRE -->`, **encima** del apartado del parche anterior (arriba del todo).
+- Una línea en `README.md` con la misma marca, **después** de la línea del parche anterior.
+- Sus pruebas en el `Makefile` (dentro de `test`), junto a las de lo que toca.
+- Su documento en la lista de su tema en `tools/exporta_para_claude.py`.
+- `python3 tools/indice_docs.py` (rehace `docs/INDICE.md`) y `python3 tools/audit.py --strict`, que tiene que decir `bien`
+  (rechaza `sprintf` en las pruebas: `snprintf`).
+- Comentarios del código en ASCII sin tildes; los textos que ve el usuario, con tildes en escapes octales (`"\303\241"` = á).
+- No tocar los archivos de `protected.txt` (entre otros `src/fs/fs.c`, `src/agent/shell.c`, `src/core/thread.c`, `src/ui/console.c`).
+- Todo lo que corre código de fuera (emuladores, decodificadores, red) va en **ring 3** en x86_64; en el núcleo de aarch64 no hay
+  coma flotante (`-mgeneral-regs-only`).
+
+**Antes de entregarlo** (para que los fallos no se acumulen hasta la publicación, lo que pasó en el 750):
+
+| Si el parche toca... | Comprobar |
+|---|---|
+| código de SOMA | `make ARCH=x86_64 WERROR=1`, `make ARCH=aarch64 WERROR=1`, `make test-rapido` (pruebas del anfitrión, con caché), `python3 tools/github_check.py` (`TODO BIEN`), y `make ci-nucleo` (unos 10 min) si toca el núcleo o algo que se ve en QEMU |
+| pruebas (`tests/`), el `Makefile` o guiones | su prueba propia, `audit.py --strict` y `python3 tools/mac_check.py` (`TODO BIEN`; segundos si ya se pasó) |
+| solo documentación | `audit.py --strict` (segundos) |
+| una publicación grande | además `python3 tools/github_check.py --completo --clang` (2-3 horas): avisar al autor antes |
+
+Si se ve en pantalla, mirarlo: las capturas de las pruebas (`test_mdapp_372` las deja en el directorio que se le pase) o QEMU.
+
+**Entregarlo:**
+
+```
+git add -A && git commit        # mensaje "SOMA_NNN: ...", con las líneas Co-Authored-By y Claude-Session que pida la sesión
+git format-patch -1 --binary --stdout > /home/claude/parches/parche_NNN_nombre.patch
+```
+
+y mandarlo con capturas si las hay, con un resumen corto en castellano (qué cambia para el autor, no cómo se hizo).
+
+**El autor**, en su Mac (`soma 2.0`, compila con Docker):
+
+```
+python3 aplicarparches.py      # cada .patch de la carpeta, un commit; si uno no entra, lo deshace entero y dice qué pasar a Claude
+python3 publicar.py            # comprueba (Docker + QEMU en el Mac), y git push
+python3 publicar.py --imagen   # además, la imagen del pendrive como Release de GitHub (no va en git)
+```
+
+Las órdenes que se le den al autor, sin comentarios `#` ni `!`: su terminal es zsh y los toma como órdenes.
+
+## Reglas de diseño que se mantienen
+
+- **El tema claro lo pone `fb.c`**, no cada pantalla: las primitivas de color pasan su color por `tema_c` mientras `fb_tema_pon(1)`.
+  Las imágenes (`fb_blit*`) y lo que se dibuja en un búfer propio nunca cambian. Una aplicación de contenido nueva (cuyo interior
+  no debe cambiar de color) se añade a `hz_tema_tematizable` en `gui.c`. Los avisos flotantes se dibujan con el tema quitado.
+- **El agente (`agent.c`, protegido) atiende una misión a la vez**: la cola (`cola.c`) reparte por carriles, pero el escritorio usa
+  `COLA_NUCLEO` = 1. Los puntos donde se puede pausar son `gui_fase_orden` (antes de cada orden), sin la pantalla cogida.
+
+- **La Wikipedia solo se abre ya preparada** (carpetas `NOMBRE.swk`, `src/apps/swk.h`): SOMA no lee ni convierte `.zim` (convertir
+  dentro de SOMA dejaba el escritorio a tirones). El `.zim` se convierte en el ordenador con `zim_a_soma.py` (raíz), que compila y
+  usa `tools/zim_a_soma.c` + `src/apps/swk_conv.c`; el formato y el conversor son compartidos: si cambia uno, el otro y
+  `tests/test_wiki_528.c`.  <!-- SOMA_538_GITHUB -->
+- **El navegador**: el motor (`web_*`) corre en el proceso aislado `websvc` (`websvc.c`, `web_r3.c`, `web_r3_abi.h`; permiso del
+  autor para tocarlos). El fotograma va por capas (525: fondo + fijos/pegajosos) y el desplazamiento no espera al motor (523).
+  El JavaScript es un intérprete de árbol (`web_js_run.c`): las variables locales se cachean en el nodo (`ident_local`) y las
+  cuentas de enteros pequeños no pasan por `f64` (533). Canvas 2D en `web_js_canvas.c` (526). Las páginas de prueba se comparan
+  con Chrome (`tools/banco_web/www/`, `google-chrome --headless --dump-dom`).
+- **El modelo de IA por defecto es Seppia** (`qwen4-35b-a3b`, `DEF_MODEL` en `llm_proto.c`), con 1M de contexto. Su orden y su
+  configuración salen de un solo sitio (`seppia_args`/`seppia_firma` y las variables `SEPPIA_*` de `tools/soma_lanzador.py`;
+  `tools/llm_server.py` las importa): `seppia serve ... --ctx 1048576 --port 8006` en su GPU. Un reenvío (`RELAY_CODE`) lo pone en
+  el puerto del LLM (8087). SOMA adopta el nombre con el que se sirve el modelo y, mientras el usuario no fije `llm-limites`, el
+  contexto que anuncia (`llm_tam_auto`, `llm_limites.inc`). `llm.c`, `llm_proto.c/.h` y `shell.c` están protegidos (permiso del
+  autor en el 536-537).
+- **La IA no calcula ni inventa datos**: el modelo dirige, las cuentas las hace el motor matemático exacto (`mate*.c`) y cada cifra
+  se comprueba (el matemático, los problemas paso a paso, la hoja). En lo que escribe el modelo (ABC de las partituras, planes de
+  los problemas, documentos), SOMA valida el resultado y, si algo falla, se lo devuelve con el fallo exacto una o dos veces.
+- Todo lo que llega de fuera se lee **con límites** y, si es complejo (HTML, imágenes, descompresión, documentos), en ring 3.
+- Las ventanas no se bloquean: lo lento va en un hilo y la ventana enseña en qué fase está.
+- Las pruebas no necesitan red ni modelo: el modelo se sustituye por uno falso (`pt_ia_modelo`, `pb_modelo`...).
+- Las comprobaciones en QEMU (`tools/fault_check.py`, `tools/soak_check.py`, `tools/prueba_aarch64.py`, `tests/prueba_*.py`)
+  esperan **textos exactos** de la consola serie y de las órdenes: antes de cambiar un mensaje, buscarlo en `tools/` y `tests/`
+  (el 435 cambió el de `media list` y `fault-check` dejó de pasar hasta el 467).
+
+## Estado del proyecto (diciembre de 2026, parche 753)  <!-- SOMA_621_GITHUB --> <!-- SOMA_640_GITHUB --> <!-- SOMA_645_GITHUB_ESTABLE --> <!-- SOMA_750_GITHUB -->
+
+Versión **0.3 pre-beta**. Lo último (ver `CHANGELOG.md`):
+
+- **460-462** Compresor: ZIP (AES), TAR, GZ, 7Z, XZ, BZ2, ZST, LZMA y RAR 5/4 (PPMd, filtros, contraseña).
+- **463** Partituras compone con IA (notación ABC validada compás a compás).
+- **464-466** Calculadora: problemas de matemáticas y física paso a paso en siete fases (la IA dirige, la calculadora calcula),
+  fórmulas LaTeX, gráficas y figuras, documento al Maquetador y análisis dimensional de las unidades.
+- **454-459** Procesador de textos: corrector, vínculos, índice, el Maquetador dentro, convertir editable/maquetado, notas al pie.
+- **467** esta puesta al día para GitHub (README, este archivo, el índice de documentos, los temas de los exportadores).
+- **468-482** SOMA Horizonte: barra, Inicio, botones – □ ×, Deshacer, Todo lo abierto, Alt+Tab, columnas y pilas, el estado de
+  SOMA, la matriz de pruebas y (482, opcional) la activación por defecto. Informe: `docs/HORIZONTE_FINAL.md`.
+- **489** Un único escritorio: Horizonte con el panel de SOMA; la barra arriba (o abajo, en Ajustes) con el orbe de SOMA en lugar
+  del campo «¿Qué quieres hacer?»; el escritorio clásico y el orbe de fondo, quitados (unas 2900 líneas menos).
+- **490-491** Sin la tarjeta de consejos al iniciar (490) y fuera todo el código heredado del escritorio clásico (491: iconos en
+  órbita, vórtice, capa de fondo, botones de apagar y cuadro de estado del escritorio; unas 1750 líneas menos).
+- **492** Menú de GRUB: escritorio, terminal de SOMA (`soma.inicio=terminal`) o a prueba de fallos (`soma.inicio=seguro`,
+  `src/core/arranque.h`); las pruebas en QEMU pasan `-smbios type=1,serial=soma-auto` para no esperar al menú.
+- **483-488** Lo que se vio usando SOMA como un usuario (informe: `docs/EXPERIENCIA_DE_USO.md`): documentos que ya no se pisan
+  y con nombre propio, Archivos que dice la verdad (483), el panel lateral de SOMA en lugar del orbe de fondo (484), frases en el
+  buscador (485), Esc ya no saca del escritorio y el navegador para personas (486), primeros pasos sin jerga (487) y la barra con
+  la IA de las aplicaciones (488).
+
+- **493-508** Noticias por DuckDuckGo con fuentes enlazadas y el maquetador que investiga (493); la Wikipedia del pendrive (ZIM
+  6.3, `._` de macOS, partes: 494); el campo del panel que crece y la conversación que se desplaza (495); la **cola** de
+  peticiones con pausa en punto seguro y reanudación con lo hecho (`src/agent/cola.c`, 496); SOMA **mira la pantalla**
+  (`ar_pantalla`, `src/ui/gui_pantalla.c`, 497); ventanas y panel que **se deslizan** (`hz_mov_*`, `hzp_entra/sale`, 498); Paint
+  **revisa el dibujo con visión** (499); el **orbe del dictado** y la tarjeta de volumen y brillo (`clip_osd`, 500); **fondo de
+  pantalla** (`src/ui/gui_fondo.c`, `fb_clear_fondo`, 501); **tema claro** (`tema_c` en `fb.c`, `hz_tema_*` en `gui.c`, 502);
+  menús y panel como **cajones que brotan de la barra** al estilo de Caelestia (`hz_cajon`, `hz_cj_curva`, 503); el tema claro en
+  los rectángulos redondeados y Apariencia al momento (504); **ventanas fluidas**: genio al apartar y traer (`hz_genio_apartar`,
+  `hz_activa_fx`), gota al cerrar (`src/ui/gui_gelatina.c`; la gelatina del arrastre se quito en el 514), y la rueda del Procesador maquetado (505);
+  las fotos de **Noticias** encuadradas (`foto_encuadra`, 506); Ajustes, Calendario y ayuda como **cajones de la barra**
+  (`src/ui/gui_cajon.c`, `win->cajon`, 507); y esta puesta al día (508).
+- **509-522** Uso diario: tema claro en todas las aplicaciones (509); animaciones sin frenar el ratón (510); el Correo sin repintarse
+  (511); panel de SOMA y VPN (512); Wikipedia sin congelar (513, 515); sin la gelatina del arrastre (514); el Programador cierra
+  llaves y paréntesis (516); más fuentes (517) y letra al cuarto de píxel (520); muchas ventanas sin tirones (518) y las tapadas
+  sin pintar (519); `heap` y la versión del terminal (521); la red sin gastar CPU en reposo (522).
+- **523-534** El navegador a otro nivel (plan: `docs/NAVEGADOR_ANALISIS_523.md`): rueda que no espera al motor (523), `s += x`
+  lineal (524), fotograma por capas con cabeceras fijas (525), Canvas 2D (526), memoria devuelta al cerrar (527), `CSS.supports`,
+  `@supports`, `clamp()` con % y CSS anidado (530), Alpine.js (531), zoom y Ctrl+F (532), JavaScript un tercio más rápido (533) y
+  columnas CSS (534).
+- **528, 535** Wikipedia en formato propio (`swk.c`, `swk_conv.c`), preparada en el ordenador con `zim_a_soma.py` (535); el exFAT
+  recuerda dónde está cada trozo de un archivo con cadena de clusters (`cluster_at`, `g_wk` en `exfat.c`, 535).
+- **529** El montón del núcleo devuelve al sistema lo que ya no usa (`kheap_recorta`, `mem.c`, con permiso del autor).
+- **536-537** Seppia (Qwen4-35B-A3B), el modelo por defecto en `ejecutar.py` y en *Ajustes → IA*, con la configuración de 1M de
+  contexto del lanzador del Mac y los tamaños del diálogo automáticos.
+- **538** esta puesta al día para GitHub.
+- **539-569** Gastar lo mínimo (informe: `docs/PARCHE_574_*`): `make perf-check` (539) y `make pixeles-ref`/`pixeles-check`
+  (544: ni un píxel distinto); con todo quieto solo se repinta la barra (545); cada aplicación dice cuándo cambia (546-559); el
+  escritorio espera a que pase algo (560), hilos que duermen hasta que se les avisa (561), reposo sin tic fijo (562), menos
+  despertares (569). El Monitor del sistema en la barra (568).
+- **570-588** Seguridad y uso diario: la terminal de texto pide la contraseña (570); fuzzers de discos, comprimidos, consolas y
+  partituras (571); la IA de la red local cifrada (573); avisos en vez de sondeo (575); ring 3 en direcciones al azar (576); los
+  emuladores (577) y el Compresor (588) fuera del núcleo; el reproductor aislado con MP4, H.265, MKV/WebM, MP3/FLAC/Ogg
+  (579-583); reposo con la pantalla apagada (584); la caja fuerte (585); actualizar con vuelta a la anterior (586); la hora por la
+  red (587).
+- **589-598** Bluetooth del T480s (Intel 8265 con firmware), ratones y teclados BLE, emparejamiento seguro (589-597) y respuestas
+  del modelo sin cortes (598).
+- **599-612** La lista de la valoración de la 0.3: Programador sin el tope de 64 KB (599), imprimir IPP (600), accesibilidad
+  (601), planificador con prioridades (602), papelera (603), permisos e indicador de privacidad (604), copias de seguridad (605),
+  direcciones al azar y páginas de guarda en el núcleo (606), fuentes sin límite (607), auriculares (608), centro de avisos (609),
+  registro (610), cortafuegos de entrada (611) y búsqueda global (612).
+- **613-620** Carpetas compartidas SMB (613), captura en la barra (614), batería (615), grabación HD H.264 (616), pantalla
+  táctil (617), pruebas al día (618), lector de huellas detectado (619: sin protocolo todavía) y emoji (620).
+- **621** esta puesta al día para GitHub, y las pilas de los hilos a 384 GiB (`THREAD_STACK_BASE`): a 2 GiB chocaban con los
+  registros PCI que OVMF pone ahí con 2 GiB de RAM (fallo de página al arrancar desde el 606).
+- **622-631** Montaje, el editor de vídeo: modo fotogramas del decodificador aislado (622), proyecto, transiciones, títulos y
+  exportar (623), la ventana (624), codificador AAC propio (625), sonido, música y atenuación (626), filtros y velocidad (627),
+  deshacer, formatos vertical y cuadrado, preajustes (628), montaje automático con IA (629), miniaturas, rótulos, voz en off y
+  normalizar (630) y exportar con el codificador en ring 3 (`VP_MODE_CODIFICA` de vplay, 631).
+- **632-636, 639** Presentaciones: el núcleo puro (`pres_core.c`: temas, diseños, archivo `SOMA-PRES 1`, dibujo con
+  antialias; 632), la ventana (633), presentar con vista del orador (634), PowerPoint de ida y vuelta, leído en mimesvc (635),
+  crear con una frase (636) y tablas, gráficos, patrón (logo, pie, número), alinear y animaciones en el .pptx (639).
+- **637-638** La pantalla táctil de verdad: modo ratón y Contact ID constante (637) y la ELAN 04f3:2398 del T480s, cuyos
+  informes de 116 bytes ocupan dos paquetes USB (638: la transferencia pide el informe entero). `tactil descriptor` lo cuenta.
+- **640** esta puesta al día para GitHub (README, este archivo, temas `montaje` y `presentaciones` de los exportadores).
+- **641** la zona baja de x86_64 pasa a 96 MiB: la imagen del núcleo puede llegar a 94 MiB (`PMMC_LOWER`, `linker_x86_64.ld`).
+- **642** compila con gcc 15 (el de GitHub ahora) y con gcc 12. **643** los programas grandes de ring 3 (ia, vplay, websvc, voz,
+  jsrun, cc, python) y el modelo del LCM van en el módulo de arranque `programas.mod` (`tools/programas_mod.py`, `progmod.c`),
+  con su SHA-256 compilada en el núcleo: la imagen x86_64 baja de 41 a 29 MiB. aarch64 los sigue llevando dentro.
+- **644** las categorías de Inicio ya no se cortan a las 9 aplicaciones (`HZ_INI_FILAS` en `horizonte_catalogo.h`, con
+  `_Static_assert`): toda aplicación nueva va en `her_dock_items` y en `hz_catalogo`, con al menos una categoría.
+- **645** puesta al día para GitHub con máquinas fijas, el aviso de compilador nuevo y `tools/github_check.py` (ver arriba).
+- **646** SOMA orquesta lo que se le pide (`docs/PARCHE_646_ORQUESTA.md`): frases en la Terminal con el resultado allí
+  (`term_mision` en `gui_agente.c`), `listar` con filtros (`shell_listar.c`, `arch_lista.c`), acciones con archivos por sus
+  palabras (`orquesta.c`, `ar_archivos`/`ar_accion_archivo`/`ar_compuesta` en `agent_ruta.c`), `pide` para que el modelo
+  encargue partes a las aplicaciones, el prompt del bucle con `/usuario`, preguntas sobre la pantalla desde cualquier sitio (`gui_pantalla_pregunta`, `mirar pantalla`) y el LCM reentrenado y medido (la puerta lo rechaza: no instalado).  <!-- SOMA_646_ORQUESTA -->
+- **647** una Terminal cómoda (`docs/PARCHE_647_TERMINAL.md`): carpeta actual (`cd`, `pwd`, `shell_cwd_get`, rutas relativas
+  en `dispatch_command_usuario` con `tc_reescribe`), Tab con rutas y opciones, erratas, historial de 64 (`terminal_core.c`).
+- **648** ayuda interactiva en la Terminal (`docs/PARCHE_648_AYUDA.md`): `ayuda`/`?` (`ayuda.c`, `ayuda_core.c`,
+  `lcm_sugiere`) y la sugerencia atenuada de la línea (`term_set_sugerencia` en `term_ui.c`).  <!-- SOMA_647_TERMINAL --> <!-- SOMA_648_AYUDA -->
+- **649** Ctrl+C y estado en vivo en la Terminal (`docs/PARCHE_649_TERMINAL_VIVA.md`): `tc_estado` (`terminal_core.c`),
+  `term_set_estado` (`term_ui.c`), fase y orden en curso en `gui_prompter.c`; Ctrl+C en `gui.c`.  <!-- SOMA_649_TERMINAL_VIVA -->
+- **650** la CI de macOS en verde y vigilada (`docs/PARCHE_650_CI_MAC.md`): `sprintf` fuera de las pruebas, `salto.h` en
+  `mate.c`, `audit.py` con la comprobación del Mac, `make comprueba-mac` y `make comprueba-arm` (`tools/ci_mac/`).  <!-- SOMA_650_CI_MAC -->
+- **651** el historial de la Terminal (`docs/PARCHE_651_HISTORIAL.md`): `tc_hist_*` (`terminal_core.c`), sugerencia y Ctrl+R
+  (`term_cola` en `term_ui.c`, `term_busca_tecla` en `gui_ventanas.c`), `/etc/terminal_historial.txt`.  <!-- SOMA_651_HISTORIAL -->
+- **652** paginación y `help` (`docs/PARCHE_652_PAGINA.md`): `tc_scroll_para` (`term_core.c`), `term_pagina_*` (`term_ui.c`),
+  `help_categories` sin «Otros» y la primera página de `help` (`shell.c`).  <!-- SOMA_652_PAGINA -->
+- **653** `rm` a la Papelera y `deshaz` (`docs/PARCHE_653_DESHAZ.md`): `deshaz_core.c`, `cmd_deshaz`/`deshaz_anota`
+  (`shell_archivos.c`), `mv` en Mi unidad con `vfs_unid_rename`.  <!-- SOMA_653_DESHAZ -->
+- **654** la línea en color y el uso en vivo (`docs/PARCHE_654_COLOR.md`): `tc_colorea`, `tc_pista_uso` (`terminal_core.c`),
+  `term_set_color_fn`/`term_set_pista_fn` (`term_ui.c`), `term_tipo_palabra`/`term_pista` (`gui_ventanas.c`).  <!-- SOMA_654_COLOR -->
+- **655** errores en rojo y `?` (`docs/PARCHE_655_ERRORES.md`): `ay_es_error`, `ay_pide_explicacion` (`ayuda_core.c`),
+  `tc_corrige_args` (`terminal_core.c`), `ayuda --error` y `ayuda_anota_error` (`ayuda.c`).  <!-- SOMA_655_ERRORES -->
+- **656** tuberías en lenguaje natural (`docs/PARCHE_656_TUBERIA.md`): `tc_tuberia_ia` (`terminal_core.c`),
+  `shell_tuberia_ia`/`shell_tuberia_ia_hace` (`shell.c`), en segundo plano (`tbg_is_slow`).  <!-- SOMA_656_TUBERIA -->
+- **657** alias y `cd` con memoria (`docs/PARCHE_657_ALIAS.md`): `tc_alias_*`, `tc_frec_*` (`terminal_core.c`), `cmd_alias` y
+  las visitas en `cmd_cd` (`shell_listar.c`), expansión en `dispatch_command_usuario`.  <!-- SOMA_657_ALIAS -->
+- **658** el menú de Tab (`docs/PARCHE_658_MENU.md`): `tc_menu_*` (`terminal_core.c`), `term_menu_*` (`term_ui.c`),
+  `term_menu_desc` (`gui_ventanas.c`).  <!-- SOMA_658_MENU -->
+- **659** progreso y Ctrl+C en lo largo (`docs/PARCHE_659_PROGRESO.md`): `shell_progreso_*` (`shell.c`), `tc_barra`
+  (`terminal_core.c`); `comprimir`/`extraer` en segundo plano.  <!-- SOMA_659_PROGRESO -->
+- **660** bloques (`docs/PARCHE_660_BLOQUES.md`): `tc_replace_id`/`tc_text_range` (`term_core.c`), `term_bloque_fin` y
+  `copia_bloque` (`term_ui.c`).  <!-- SOMA_660_BLOQUES -->
+- **661** doble clic en la salida (`docs/PARCHE_661_CLIC.md`): `term_set_abrir_fn` (`term_ui.c`), `term_abre_palabra` y
+  `term_orden_visible` (`gui_ventanas.c`).  <!-- SOMA_661_CLIC -->
+- **662** `? <orden>` explica sin ejecutar (`docs/PARCHE_662_EXPLICA.md`): `explica_orden` (`ayuda.c`).  <!-- SOMA_662_EXPLICA -->
+- **663** la siguiente orden sugerida (`docs/PARCHE_663_SIGUIENTE.md`): `tc_siguiente` (`terminal_core.c`).  <!-- SOMA_663_SIGUIENTE -->
+- **664** CSV y Markdown con formato en `cat` (`docs/PARCHE_664_VISTA.md`): `tc_csv_tabla`, `tc_md_terminal`
+  (`terminal_core.c`), `shell_en_tuberia` (`shell.c`).  <!-- SOMA_664_VISTA -->
+- **665** respuestas de SOMA con formato y aviso al terminar (`docs/PARCHE_665_AVISOS.md`): `term_mis_texto`, `tbg_show`,
+  `agent_turn_finish` (`gui_agente.c`).  <!-- SOMA_665_AVISOS -->
+- **666** recetas (`docs/PARCHE_666_RECETAS.md`): `alias -u N`, `tc_hist_ultimas`, `tc_receta_paso`; alias con `;` paso a paso
+  en `dispatch_command_usuario`.  <!-- SOMA_666_RECETAS -->
+- **667** la carpeta actual entre reinicios (`docs/PARCHE_667_SESION.md`): `/etc/terminal_cwd.txt`.  <!-- SOMA_667_SESION -->
+- **668** sinónimos de otros sistemas y en castellano (`docs/PARCHE_668_SINONIMOS.md`): `tc_sinonimo` (`terminal_core.c`),
+  `abrir` (`shell_listar.c`), `gui_abre_archivo` (`gui_ventanas.c`).  <!-- SOMA_668_SINONIMOS -->
+- **669** lo de Linux funciona (`docs/PARCHE_669_UNIX.md`): `tc_unix`, `tc_secuencia` (`terminal_core.c`), secuencias y tuberías
+  en `dispatch_command_usuario`, comodines y `cp -r` (`shell_archivos.c`).  <!-- SOMA_669_UNIX -->
+- **670** Ctrl+F (`docs/PARCHE_670_BUSCAR.md`): `tc_busca`/`tc_cuenta` (`term_core.c`), `term_busca*` (`term_ui.c`),
+  `term_busca_pantalla` (`gui_ventanas.c`); Ctrl+F = 6 con Ctrl (`keyboard_last_mods`).  <!-- SOMA_670_BUSCAR -->
+- **671** confirmar (`docs/PARCHE_671_CONFIRMA.md`): `tc_peligrosa`/`tc_respuesta_si` (`terminal_core.c`); `shell_confirma_on`,
+  `shell_confirma_propone`/`_pendiente`/`_quita` (`shell.c`, en `dispatch_agent_command`); pregunta en `gui_agente.c`
+  (`term_mis_pregunta`), respuesta en `gui.c`.  <!-- SOMA_671_CONFIRMA -->
+- **672** dictado (`docs/PARCHE_672_DICTADO.md`): `tc_dictado` (`terminal_core.c`), en `her_voz_type_text` (`gui_voz.c`) si la
+  Terminal tiene el foco; `escritorio dictado texto <frase>` lo simula (`her_voz_simula`).  <!-- SOMA_672_DICTADO -->
+- **673** pestañas (`docs/PARCHE_673_PESTANAS.md`): `term_nueva`/`term_pestana_otra` (final de `gui_horizonte.c`, con columnas y
+  pilas); `live_on` y el prompt, uno por sesión (`term_ui.c`).  <!-- SOMA_673_PESTANAS -->
+- **674** variables (`docs/PARCHE_674_VARIABLES.md`): `tc_var_*`, `tc_for`, `tc_shell_no` (`terminal_core.c`), en
+  `dispatch_command_usuario` (`shell.c`); `shell_glob` (`shell_archivos.c`).  <!-- SOMA_674_VARIABLES -->
+- **675** principiante (`docs/PARCHE_675_PRINCIPIANTE.md`): copia/mueve X a Y en `tc_sinonimo`; barra final = carpeta
+  (`tc_reescribe`, `arch_destino_carpeta`); `du` en Mi unidad = `listar -r -c`; nombre de carpeta = cd.  <!-- SOMA_675_PRINCIPIANTE -->
+- **676** intermedio (`docs/PARCHE_676_INTERMEDIO.md`): `tc_redir_ruta`, `tc_glob_secuencia` (`terminal_core.c`); `>>` en la
+  redireccion de `dispatch_command`; `shell_grep_callado` (`shell_archivos.c`).  <!-- SOMA_676_INTERMEDIO -->
+- **677** experto (`docs/PARCHE_677_EXPERTO.md`): `tc_cut/tc_sed/tc_awk/tc_tr/tc_seq` (`terminal_core.c`), órdenes en
+  `shell_utilidades.c`; `grep -c/-v`; `--help` en `dispatch_command_usuario`; alias antes que `tc_sinonimo` (`gui.c`).  <!-- SOMA_677_EXPERTO -->
+- **678** diario (`docs/PARCHE_678_DIARIO.md`): «lee X» suave (`agent_ruta.c`, `orquesta.c`); `lcm_hay_pendiente` y la
+  respuesta desde la Terminal (`gui.c`, `gui_agente.c`); frases peligrosas preguntan.  <!-- SOMA_678_DIARIO -->
+- **679** pestañas vivas (`docs/PARCHE_679_PESTANAS_VIVAS.md`): `term_set_estado_en` (`term_ui.c`), Ctrl+C por pestaña y
+  `term_cola_tick` (`gui.c`, `gui_agente.c`).  <!-- SOMA_679_PESTANAS_VIVAS -->
+- **680** memoria (`docs/PARCHE_680_MEMORIA.md`): `term_core` con anillo de bytes (`arena`, `reserva`, `TC_RAW` 512,
+  `TC_LINES` 1500); sin cache de pixeles en ventanas tapadas en una pila (`her_bc_baseline`).  <!-- SOMA_680_MEMORIA -->
+- **682** CI (`docs/PARCHE_682_CI.md`): el LCM no toca variables de `shell.c` (la prueba del LCM se enlaza sin él):
+  `lcm_confirmado` en `lcm_soma.inc`, mirado por `dispatch_agent_command`.  <!-- SOMA_682_CI -->
+- **681** quieta (`docs/PARCHE_681_QUIETA.md`): `term_ui_version` sin parpadeo tras 10 s o sin foco (`term_cursor_vivo`,
+  `term_ui_foco`); latido de seguridad cada 4 s en reposo (`hz_lq_basta_barra`).  <!-- SOMA_681_QUIETA -->
+- **683** edición (`docs/PARCHE_683_EDICION.md`): `tc_edita`/`tc_bang` (`terminal_core.c`); bit 4 = tecla especial en
+  `kbd_mod` (`console.c`); el bloque en `gui.c` tras Ctrl+R.  <!-- SOMA_683_EDICION -->
+- **684** parecido (`docs/PARCHE_684_PARECIDO.md`): `tc_ruta_parecida` (`terminal_core.c`), tras un error en `gui.c`.  <!-- SOMA_684_PARECIDO -->
+- **685** colores (`docs/PARCHE_685_COLORES.md`): `tc_colorea_ls` (`terminal_core.c`) en la salida de ls/listar (`gui.c`).  <!-- SOMA_685_COLORES -->
+- **686** subórdenes (`docs/PARCHE_686_SUBORDENES.md`): `tc_subordenes`/`tc_completa_sub` (`terminal_core.c`), antes de
+  `tc_completa` en el Tab de `gui.c`.  <!-- SOMA_686_SUBORDENES -->
+- **687** unix2 (`docs/PARCHE_687_UNIX2.md`): `tc_fecha` (`terminal_core.c`) en `hora_cmd`; `history N`; `AL_TAMANO` (`arch_lista`).  <!-- SOMA_687_UNIX2 -->
+- **688** sort (`docs/PARCHE_688_SORT.md`): `tc_sort_compara` (`terminal_core.c`) en `cmd_sort`; sort es tipo `C` en `tc_reescribe`.  <!-- SOMA_688_SORT -->
+- **689** CI (`docs/PARCHE_689_CI.md`): `tools/fault_check.py` (terminal GUI) al día con la paginación del 652; `make ci-nucleo`
+  = el trabajo kernel-boot x86_64 de GitHub. **Antes de entregar una tanda de parches: `make ci-nucleo`.**  <!-- SOMA_689_CI -->
+
+- **690-701** Consolas: Atari 2600 (690-691) y Neo Geo (692-694: sonido YM2610, .zip de MAME; sin CMC) emulados en su proceso de
+  ring 3 (`emusvc`, `emu_abi.h` v3); modos de imagen (695, `emu_filtro.c`, en el proceso de la partida); la **Juegoteca** (696-701):
+  la enciclopedia se escribe en `src/apps/juegoteca/<consola>.txt` (sinopsis propias, nunca copiadas) y se compila con
+  `tools/juegoteca_gen.py`; la ventana en `md_juegoteca.inc`; las carátulas (`jt_caratula.c`) se decodifican en imgdec y se
+  descargan por netsvc en un hilo, sin bloquear; las órdenes, `megadrive juegoteca|busca|nota|favorito|estado|apunta|caratulas`.
+  `make consolas-check` las juega todas en QEMU.  <!-- SOMA_701_JUEGOTECA_ORDENES -->
+- **703-716** Consolas nuevas, cada una con su CPU y su prueba hecha con un ensamblador de verdad (`tests/asm/`): SG-1000 (703),
+  ColecoVision (704), MSX (705), PC Engine (706), Game Boy y Color (707), Atari 7800 (708), WonderSwan (709), Game Boy Advance
+  (710), 32X (711), Lynx (712), Neo Geo Pocket (713), Neo Geo CD (715) y Mega-CD (716). **714** el catálogo completo
+  (`tools/juegoteca_catalogo.py`, `src/apps/juegoteca/catalogo/<clave>.tsv`).
+- **717-735** la experiencia: fluidez de la Mega Drive (718) y de la Lynx (719), una sola carpeta de ROM `/modelos/roms` con una
+  subcarpeta por consola (720, 732), juegos libres de un clic con SHA-256 (721, `libres.tsv`), iconos vectoriales
+  (`md_iconos.inc`, 722), crear juegos de Mega Drive en Python (`mdpy*`, 723), el **jugador** («quiero jugar al Sonic»,
+  `jugador.[ch]`, 726), todo con el mando y menú de pausa (727), cajas de la época (728), sinopsis (730, `juegoteca_auditoria.py`
+  la vigila), el **Deconstructor** de Game Boy y Mega Drive (731, 734, `decosvc` en ring 3), el gestor de descargas (733).
+- **736** Amstrad CPC y **744** Commodore 64 (`cpc*.c`, `c64*.c`; sus pruebas generan ROM sintéticas con
+  `tests/c64_prueba_744.py`). Las ROM de verdad de esas máquinas **no se suben**: para probar, en `/tmp` y por argv.
+- **737-743** miles de ROM: la lista guardada se abre al momento (737), ROM dentro de `.zip` (738), miniaturas (739), carpetas
+  enteras (740, `LIB_DIR_MAX`), búsqueda poco a poco en un hilo de fondo (742), y al jugar se pinta solo la imagen
+  (`md_app_render_rapido`, 743). **741** C-BIOS (libre) va dentro: `third_party/cbios`, `emu_bios_libres.[ch]`.
+- **745-749** revisión de Consolas desde el jugador: **746** `test_mdapp_372` comprueba en 800×600, 1100×760 y 1920×1080 que
+  textos, botones e imágenes no se cruzan ni se cortan (`zona()`, `mira_solapes`): toda pantalla nueva de Consolas debe pasarla;
+  **747** bienvenida en pasos, juegos del catálogo aparte (`g_sep`), controles al empezar (`guia_pon`), aviso de BIOS
+  (`bios_falta`, `aviso_bios`); **748** caché del catálogo (`cc_asegura`) y contador de saltos (`g_saltados`, `g_perdidos`);
+  **749** campos de varias líneas proporcionales (`tfield.prop`). `tf_render` devuelve el recorte de quien lo pinta.
+- **750** puesta al día para GitHub (README, este archivo, exportadores) y `github_check --completo --clang`.
+- **751-752** un commit por parche (`aplicarparches.py` con `git am`, nunca a medias) y `publicar.py` (comprueba y `git push`; en el
+  Mac compila en Docker). La imagen del pendrive va en las Releases de GitHub: el historial se limpió de las 40 imágenes viejas
+  (`git filter-repo`, de 629 MB a 37 MB).  <!-- SOMA_751_PUBLICAR --> <!-- SOMA_752_PUBLICAR_MAC -->
+- **753** empezar una sesión de cero: `docs/EMPEZAR_SESION.md` (el mensaje del autor), `tools/prepara_sesion.sh` y este archivo.
+- **756-758** la CI del Mac: `test_gestor_app_733` se omite allí; las pruebas de red llevan el cortafuegos de mentira
+  (`tests/stubs_cf_off.c`); y `tools/mac_check.py` compila y enlaza las pruebas como en el Mac en cada parche (`github_check.py`)
+  y, con el `cc` del Mac, en `publicar.py` (758: en una carpeta temporal propia; una herramienta nunca escribe en una carpeta
+  fija que en otro equipo puede no existir).
+- **759** medir las consolas: `make banco-emu` (ms por cuadro de la Super Nintendo y de cada modo de imagen, con la ROM pesada
+  `tests/snes_banco_759.py`) y `megadrive medir` en SOMA (tirones en pantalla, coste de emular y filtrar, sonido). Antes de
+  tocar la velocidad de una consola o de un modo de imagen, medir con los dos y comparar después. Plan (aplazado por el autor,
+  sin número todavía): el ritmo con sonido, los modos de imagen (el CRT) y la imagen de la SNES (`docs/PARCHE_759_BANCO_SNES.md`).
+- **760** carátulas al momento: el álbum (`/usuario/.consolas/caratulas.alb` + `.idx`, en `jt_caratula.c`), caché según la RAM y
+  `jtc_precarga`. Regla: en Mi unidad (exFAT del pendrive) buscar un nombre recorre la carpeta entera; nada que se haga al pintar
+  puede buscar en carpetas grandes ni crear un archivo por elemento (`make banco-caratulas` lo mide; `make test` lo vigila).
+- **761** la carpeta de ROM de las Consolas (`/modelos/roms`) se edita desde Archivos como Mi unidad. En `fm.c` se pregunta
+  siempre `fm_escribible()`, nunca `usuario_ruta_escribible` a pelo (está en `agent_policy.h`, protegido, y no la conoce).  <!-- SOMA_761_ROMS_EDITABLES -->
+- **762** copiar y mover en Archivos va por el motor `fop.c` (puro, con `struct fop_ops`; los discos en `fop_soma.c`) en el hilo
+  «archivos» (`fm_trabajo.inc`): por trozos, progreso, cancelar y conflictos. Todo lo que copie o mueva archivos (arrastrar,
+  la selección múltiple) se lanza con `fm_trabajo_lanza()`; nada copia archivos enteros en el hilo de la ventana.  <!-- SOMA_762_MOTOR_ARCHIVOS -->
+- **763** seleccionar varios en Archivos (`fm_sel.h`, puro): la marca va en cada `fm_item`, `selected_idx` es el foco. Las
+  letras saltan al nombre; las órdenes van con Ctrl (F2-F12 no llegan a las aplicaciones: `console.c` está protegido).  <!-- SOMA_763_SELECCION_MULTIPLE -->
+- **764** arrastrar y soltar: el escritorio lo lleva (`gui_arrastre.c`); una aplicación es origen llamando a `arr_empieza` y
+  destino con su `*_arr_destino` y `*_arr_suelta` en `arr_mira` y `arr_suelta`. Archivos es las dos cosas.  <!-- SOMA_764_ARRASTRAR -->
+- **765** soltar en las demás aplicaciones: `arr_app_accion` (qué acepta cada una) y `arr_entrega` (qué hace) en
+  `gui_arrastre.c`. Una aplicación nueva que abra archivos se añade ahí.  <!-- SOMA_765_SOLTAR -->
+- **766** fechas (`fm_fecha.h`) y nombres largos en Archivos: `FM_PATH` 512 y nombres de 256 bytes; lo que no cabe no se
+  enseña (nunca una ruta cortada).  <!-- SOMA_766_FECHAS -->
+- **767** buscar en las subcarpetas: `fop_busca` (puro, con `fop_ops`) en el hilo «buscar» y la vista `FV_BUSCA`.  <!-- SOMA_767_BUSCAR -->
+- **768** Abrir con, favoritos (`/usuario/.archivos/favoritos.txt`), ocultos (Ctrl+H) y expulsar un USB (`medios_expulsa`), en
+  `fm_extra.inc`.  <!-- SOMA_768_ARCHIVOS_AUDITORIA -->
+- **769** renombrar en lote: `fm_lote.h` (puro, los nombres) y `fm_lote.inc` (el diálogo `FM_MODAL_LOTE`); deshacer con
+  `0x80` = carpeta.  <!-- SOMA_769_RENOMBRAR_LOTE -->
+- **770** pestañas en Archivos: `fm_pestanas.h` (puro) y `fm_pestanas.inc`; la que se ve vive en la ventana, las otras en
+  `fm_tab`.  <!-- SOMA_770_PESTANAS -->
+- **771** el escritorio con archivos: `escritorio.c` (lista y trabajos en el hilo «escritorio»), `esc_orden.h` (a dónde va cada
+  tipo) y `gui_escritorio.c` (dibujo, ratón, menú y la pregunta). Soltar en el escritorio = `ARR_DEST_ESCRITORIO`.  <!-- SOMA_771_ESCRITORIO -->
+- **772** el dock: `dock_geom.h` (puro) y `gui_dock.c`; `ARR_APP` arrastra un lanzador (desde el panel de SOMA o el propio dock);
+  se guarda en `/etc/escritorio.conf` (DOCK, DOCKMODO).  <!-- SOMA_772_DOCK -->
+
+Para trabajar en Consolas:
+
+- Cada consola es una `struct emu_sis` (`emu_sis.c`). En x86_64 el núcleo solo la reconoce (`EMU_FICHA`); se emula en `emusvc`
+  (ring 3). En aarch64 se emula en el núcleo con `-mgeneral-regs-only`: nada de coma flotante en los emuladores.
+- Una consola nueva lleva: su entrada en `JT_*` (al final, `juegoteca.h`), `tools/juegoteca_gen.py`, su `catalogo/<clave>.tsv`,
+  el mínimo en `juegoteca_auditoria.py` y en `test_juegoteca_696.c`, su imagen en `third_party/retroarch_assets/consolas` y su
+  línea en `tests/prueba_consolas_577.py`. `JT_CATALOGO_MAX` = 24576.
+- Las capturas de `test_mdapp_372` (en el directorio que se le pase) son la forma rápida de ver la interfaz: mirarlas antes de
+  entregar un cambio visual.
+
+Ideas pendientes que ha pedido el autor: notas al final, comentarios y control de cambios en el Procesador de textos; seguir
+ampliando la Calculadora (más tipos de figura, explicaciones por paso) y las demás aplicaciones con IA. Del plan del navegador
+(`docs/NAVEGADOR_ANALISIS_523.md`) quedan `@container`, `writing-mode`, consola de JavaScript, selección de texto, marcadores e
+historial, más de 6 pestañas, y WebAssembly, MediaSource y Service Workers.
+De la valoración de la 0.3 (`docs/` y el documento de valoración) quedan: varios monitores y HiDPI fraccional (hace falta el
+controlador de pantalla de Intel), punto de acceso Wi-Fi (modo AP de iwlwifi, autenticador WPA y NAT) y el protocolo del lector de
+huellas 06cb:009a (con el portátil delante; emparejar y cargar firmware solo con una orden explícita del autor).  <!-- SOMA_621_GITHUB -->
+De Presentaciones quedan: celdas combinadas, selección de varios elementos y el libro de Excel dentro de los gráficos del .pptx;
+de Montaje, probar la voz en off con un micrófono de verdad (en QEMU sale «demasiado corta»).  <!-- SOMA_640_GITHUB -->
+
+## Para empezar una tarea
+
+1. Leer el apartado de `CHANGELOG.md` y el `docs/PARCHE_*.md` de lo que se va a tocar (o `python3 tools/exporta_para_claude.py
+   --tema <tema>`; `--temas` los lista).
+2. Buscar la marca del parche que lo introdujo y las pruebas que lo cubren (`grep -n "nombre" Makefile`).
+3. Hacer el cambio con su marca `SOMA_NNN_...`, su prueba en el Makefile, su documento y su apartado del CHANGELOG.
+4. `make ci`, `make ARCH=x86_64 WERROR=1`, `make ARCH=aarch64 WERROR=1` y, si se ve en pantalla, probarlo en QEMU.
+5. `python3 tools/github_check.py` en verde (`TODO BIEN`). Antes de publicar en GitHub, `--completo --clang`.  <!-- SOMA_645_GITHUB_ESTABLE -->
+
+## Lo siguiente (diciembre de 2026)  <!-- SOMA_753_SESION -->
+
+- **Archivos y arrastrar y soltar** (lo pidió el autor; decide lo que sea mejor para quien lo usa).  <!-- SOMA_761_ROMS_EDITABLES -->
+  Hechos: 762 el motor de operaciones, 763 la selección múltiple, 764 arrastrar y soltar en Archivos, 765 soltar en las
+  aplicaciones, 766 fechas y nombres largos y 767 buscar en las subcarpetas. Siguen: las aplicaciones como origen (una imagen
+  del navegador, un adjunto de Correo...). Pedido el 13-12 (en este orden): 768 Abrir con, favoritos, ocultos y expulsar (hecho);
+  769 renombrar en lote (hecho); 770 pestañas (hecho); 771 el escritorio con archivos (hecho) (soltar en el escritorio pregunta si ordenarlo por tipo;
+  clic derecho > Ordenar); 772 el dock, hecho (esquina opuesta a la barra, papelera, lanzadores arrastrados desde el menú de SOMA,
+  se oculta solo).
+
+- **El Deconstructor completo** (lo pidió el autor). Hoy juega 30 s fijos y solo saca lo que se ve al principio. Plan:
+  - explorar jugando de verdad, por ramas con partidas guardadas, guiado por el código nuevo que se alcanza;
+  - seguir el código de toda la ROM, también lo que no se ejecuta (vectores, llamadas, tablas de saltos, bancos);
+  - sacar como gráficos editables las zonas que lo parezcan;
+  - un informe de cobertura.
+
+  Primero Game Boy, luego Mega Drive, luego una consola por parche (NES, Master System y Game Gear, Super Nintendo...).
+- **`fuzz_js_541` con clang en Linux:** fallo interno de ASan al liberar memoria del recolector de JavaScript. Con gcc y valgrind
+  está limpio, y GitHub no lo ejecuta (`docs/PARCHE_750_GITHUB.md`).
+- Del autor, sin fecha: Amiga 500 y MS-DOS en Consolas (aparcados); lo de «Ideas pendientes» de arriba.

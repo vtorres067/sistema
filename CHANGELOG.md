@@ -1,0 +1,4037 @@
+# Historial de cambios
+
+## v0.3.0-prebeta — fase pre-beta
+
+Primera versión que se publica como **pre-beta**: el sistema es usable a diario en el emulador y en el ThinkPad T480s, pero
+todavía es software experimental. Esta fase sirve para encontrar fallos con más gente y más hardware antes de una beta.
+Desde el parche 311, lo que llega de Internet (páginas, correo, YouTube, noticias, TLS) y el motor de IA se procesan en
+servicios aislados de ring 3; el escritorio y las aplicaciones siguen en ring 0.  <!-- SOMA_339_GITHUB -->
+<!-- SOMA_772_DOCK -->
+### Escritorio: el dock de la esquina (772)
+- En la esquina derecha opuesta a la barra: lanzadores (se añaden arrastrándolos desde el panel de SOMA) y la Papelera (soltar
+  archivos encima). Menú propio; siempre visible, oculto si una ventana lo tapa u oculto automáticamente. Ver
+  `docs/PARCHE_772_DOCK.md`.
+
+<!-- SOMA_771_ESCRITORIO -->
+### Escritorio: archivos en el escritorio y ordenarlos (771)
+- Lo de `/usuario/Escritorio` sale en el escritorio (abrir, arrastrar, Papelera). Al soltar algo en el escritorio pregunta si se
+  ordena: cada archivo va a su carpeta según el tipo (Documentos › PDF, Imágenes...); si no, se queda hasta «clic derecho >
+  Ordenar». Ver `docs/PARCHE_771_ESCRITORIO.md`.
+
+<!-- SOMA_770_PESTANAS -->
+### Archivos: pestañas (770)
+- Varias carpetas en la misma ventana: Ctrl+T (o el +), «Abrir en una pestaña nueva» en el menú de una carpeta, Ctrl+W,
+  Ctrl+Tab; cada una con su historial, y se puede soltar algo arrastrado sobre una pestaña. Ver `docs/PARCHE_770_PESTANAS.md`.
+
+<!-- SOMA_769_RENOMBRAR_LOTE -->
+### Archivos: renombrar varios a la vez (769)
+- Con varios seleccionados, Renombrar numera («Vacaciones 1.jpg», «Vacaciones 2.jpg»...) o reemplaza un texto en todos; se ve
+  cómo quedarán, no deja nombres repetidos y Ctrl+Z lo deshace. Ver `docs/PARCHE_769_RENOMBRAR_LOTE.md`.
+
+<!-- SOMA_768_ARCHIVOS_AUDITORIA -->
+### Archivos: abrir con, favoritos, ocultos y expulsar un USB (768)
+- «Abrir con...» con las aplicaciones que le van primero; favoritos en la barra lateral; los archivos ocultos no se ven (Ctrl+H
+  los enseña); y un botón para expulsar un USB, que ya no se vuelve a montar hasta quitarlo. Ver
+  `docs/PARCHE_768_ARCHIVOS_AUDITORIA.md`.
+
+<!-- SOMA_767_BUSCAR -->
+### Archivos: buscar en las subcarpetas (767)
+- Intro en el cuadro de búsqueda busca también en todas las carpetas de dentro, sin distinguir mayúsculas ni tildes. Los
+  resultados salen según se encuentran, con su ubicación; Esc para y vuelve. Ver `docs/PARCHE_767_BUSCAR.md`.
+
+<!-- SOMA_766_FECHAS -->
+### Archivos: fechas y nombres largos (766)
+- Columna «Modificado» («Hoy 14:30», «Ayer», «3 dic 2024»), ordenar por fecha y la fecha en los detalles.
+- Nombres de hasta 255 bytes y rutas de hasta 511 (antes 63 y 159: con nombres largos se apuntaba a otra ruta). Lo que no cabe
+  no se enseña y se dice. Ver `docs/PARCHE_766_FECHAS.md`.
+
+<!-- SOMA_765_SOLTAR -->
+### Soltar archivos en las aplicaciones (765)
+- Arrastrar desde Archivos a otra ventana: el Terminal pega la ruta, el chat de SOMA y Correo adjuntan, y Bloc de notas, editor
+  de código, visor de imágenes, Paint y el lector de PDF lo abren. La tarjeta dice qué pasará (o «Aquí no»). Ver
+  `docs/PARCHE_765_SOLTAR.md`.
+
+<!-- SOMA_764_ARRASTRAR -->
+### Arrastrar y soltar (764)
+- En Archivos se arrastra lo seleccionado a otra carpeta: de la lista, de la barra lateral o el hueco de la carpeta que se ve,
+  en la misma ventana o en otra. Junto al puntero se ve qué se lleva y si se moverá o se copiará.
+- En el mismo disco mueve; entre discos copia. Ctrl obliga a copiar y Mayús a mover. Lo hace el motor del 762 (progreso,
+  cancelar, preguntar si ya existe).
+- El escritorio lleva el arrastre para todas las aplicaciones: las siguientes solo tienen que decir qué aceptan. Ver
+  `docs/PARCHE_764_ARRASTRAR.md`.
+
+<!-- SOMA_763_SELECCION_MULTIPLE -->
+### Archivos: seleccionar varios a la vez (763)
+- Ctrl+clic, Mayús+clic, un rectángulo arrastrando desde un hueco, Ctrl+A y Mayús con las flechas.
+- Copiar, cortar y eliminar valen para todos los seleccionados; la barra de estado y el panel de detalles dicen cuántos son y
+  cuánto ocupan.
+- Teclas de siempre: Supr, Ctrl+N (carpeta nueva), Ctrl+R (renombrar), Ctrl+F (buscar), Esc. Las letras ya no son órdenes:
+  teclear salta al nombre. Ver `docs/PARCHE_763_SELECCION_MULTIPLE.md`.
+
+<!-- SOMA_762_MOTOR_ARCHIVOS -->
+### Archivos: copiar y mover carpetas, en segundo plano (762)
+- Ya se pueden copiar y mover carpetas enteras, y archivos de cualquier tamaño (antes, como mucho 32 MiB y cargados enteros).
+- Se hace por detrás: si tarda, una tarjeta enseña el progreso con **Cancelar**, y se puede seguir usando Archivos.
+- Si ya hay uno con el mismo nombre, pregunta: reemplazar, conservar los dos o saltar (y «lo mismo con los demás»). Reemplazar
+  no pierde el original si algo falla. Pegar en la misma carpeta crea «nombre (copia)».
+- Mover en la misma unidad es al momento; entre Mi unidad, la carpeta de ROM y un USB, copia y borra lo que se copió bien.
+- Al acabar, un aviso dice lo que ha pasado y queda seleccionado lo pegado. Ver `docs/PARCHE_762_MOTOR_ARCHIVOS.md`.
+
+<!-- SOMA_761_ROMS_EDITABLES -->
+### Archivos: la carpeta de ROM se edita como Mi unidad (761)
+- En la carpeta de ROM de las Consolas ya se puede renombrar, borrar, mover, cortar y pegar desde Archivos; antes solo se podía
+  crear. Cortar en Mi unidad y pegar en la carpeta de ROM (o al revés) mueve el archivo aunque sean dos particiones.
+- El Bloc la abre y «Guardar como» guarda en ella. Borrar ahí es para siempre, con confirmación (la Papelera está en Mi unidad).
+- Los modelos de IA de `/modelos` siguen sin tocarse. Ver `docs/PARCHE_761_ROMS_EDITABLES.md`.
+
+<!-- SOMA_760_CARATULAS_YA -->
+### Consolas: las carátulas de la Juegoteca, al momento (760)
+- Al desplazarse, las carátulas tardaban segundos: cada una era un archivo suelto y costaba varias búsquedas en carpetas de miles
+  de archivos, que en el exFAT del pendrive se recorren sector a sector. Ahora van todas en un álbum
+  (`/usuario/.consolas/caratulas.alb`, con su índice): pintar una es una lectura. Con 2.000 carátulas, cada fila nueva pasa de
+  esperar unas 6.800 lecturas (~2 s) a ninguna.
+- En memoria caben unas 1.500 (antes 80), y la ventana pide por adelantado las filas de alrededor y, en reposo, el resto.
+- `megadrive caratulas rehace`: el álbum de cero (si cambias carátulas por fuera de SOMA con el mismo nombre).
+  `make banco-caratulas` lo mide. Ver `docs/PARCHE_760_CARATULAS_YA.md`.
+
+<!-- SOMA_759_BANCO_SNES -->
+### Consolas: medir antes de arreglar la Super Nintendo (759)
+- `make banco-emu`: cuánto cuesta emular un cuadro de Super Nintendo y cada modo de imagen, con una ROM pesada nueva
+  (`tests/snes_banco_759.py`: tres planos, 128 sprites, las 8 voces con eco) y el código compilado como en el proceso de la
+  partida. Emular cuesta unos 4 ms de los 16,7 de cada cuadro, y el sonido solo el 6 % de eso. El CRT cuesta 12 ms a
+  1280×960, unas 8 veces lo que los demás modos.
+- `megadrive medir`: mide mientras se juega cada cuánto llega un cuadro a la pantalla (tirones), lo que tarda emular y filtrar,
+  y cómo va el sonido; lo guarda en `/usuario/medida_consolas.txt`. La partida da los tiempos con el contador del procesador
+  (`EMU_VERSION` 7).
+- No cambia cómo se juega. Lo que dicen los números y el plan (761 el ritmo con sonido, 762 los modos de imagen):
+  `docs/PARCHE_759_BANCO_SNES.md`.
+
+<!-- SOMA_758_MAC_NATIVO -->
+### publicar.py: la comprobación en el Mac funciona de verdad (758)
+- Con el 757, `publicar.py` se negaba a subir con 277 pruebas «que no compilan en el Mac». No eran las pruebas: `mac_check.py`
+  dejaba cada compilación en una carpeta fija de `/tmp` que no creaba. Ahora cada una va a una carpeta temporal propia, lo
+  guardado por el 757 deja de valer, y si falla casi todo a la vez se dice «no comprobado» y no se bloquea la subida.
+  Ver `docs/PARCHE_758_MAC_NATIVO.md`.
+
+<!-- SOMA_757_CI_MAC_ENLAZA -->
+### La CI del Mac: las pruebas de red enlazan, y se comprueba antes de subir (757)
+- Seis pruebas de la pila de red (`test_tcp_reap`, `test_tcp_send`, `test_tcp_rx`, `test_tcp_446`, `test_arp_191`, `fuzz_net`) no
+  enlazaban en macOS: `ip.c` y `tcp.c` llaman al cortafuegos (611) con símbolos débiles, y el enlazador del Mac no acepta uno
+  sin definir. Ahora llevan un cortafuegos de mentira (`tests/stubs_cf_off.c`: todo permitido, sin sigilo), que es lo que hacían.
+- **`tools/mac_check.py`**: compila y **enlaza** para macOS (zig) todas las órdenes del compilador de `make test`, sin ejecutar
+  las pruebas y repitiendo solo lo que cambia (10 min la primera vez, segundos después). Antes solo se compilaba, y los fallos
+  del enlazador no se veían hasta GitHub. Va dentro de `tools/github_check.py` (en cada parche; sin zig no hay aprobado),
+  `tools/prepara_sesion.sh` instala zig, y `make comprueba-mac` también enlaza.
+- `publicar.py`, en el Mac, compila antes de subir las pruebas con el `cc` del propio Mac (`mac_check.py --nativo`; `--sin-mac`
+  para saltarlo). Prueba: `tests/test_mac_check_757.py`. Ver `docs/PARCHE_757_CI_MAC_ENLAZA.md`.
+
+<!-- SOMA_756_CI_MAC_GESTOR -->
+### La CI del Mac, en verde otra vez (756)
+- `test_gestor_app_733` (733) compilaba las fuentes de `web_font.c`, que van incrustadas con secciones ELF en ensamblador y no
+  ensamblan en macOS: la CI del Mac se paraba ahí. Ahora, como `test_memview_283` y `test_chatapp_285`, en el Mac se omite
+  diciéndolo (en Linux x86_64 sigue siendo obligatoria).
+- `tools/audit.py --strict` avisa de cualquier prueba del Makefile que compile un archivo así sin protegerla, para que la CI de
+  Linux lo diga antes que la del Mac. Prueba: `tests/test_audit_mac_756.py`. Ver `docs/PARCHE_756_CI_MAC_GESTOR.md`.
+
+<!-- SOMA_755_LEEME_IMAGEN -->
+### publicar.py --imagen deja la copia limpia (755)
+- Tras publicar la imagen, `imagen/LEEME.md` vuelve a ser el de git (construyeimagen.py lo reescribe con la fecha), y
+  aplicarparches.py ya no se encuentra cambios sin confirmar. Ver `docs/PARCHE_755_LEEME_IMAGEN.md`.
+
+<!-- SOMA_754_LIMPIEZA -->
+### Limpieza de la raiz (754)
+- Fuera `prompt.txt` (el mensaje de inicio de la epoca de los parches en Python; lo sustituye `docs/EMPEZAR_SESION.md`) y
+  `lcm-20261209-646-prueba.lcm` (modelo de prueba que nada usa). Ver `docs/PARCHE_754_LIMPIEZA.md`.
+
+<!-- SOMA_753_SESION -->
+### Empezar una sesion de cero (753)
+- `docs/EMPEZAR_SESION.md` (el mensaje para empezar con Claude y la parte del autor), `CLAUDE.md` al dia con el flujo de un
+  commit por parche y `tools/prepara_sesion.sh` (deja lista una maquina de trabajo). Ver `docs/PARCHE_753_SESION.md`.
+
+<!-- SOMA_752_PUBLICAR_MAC -->
+### publicar.py en el Mac (752)
+- En el Mac las pruebas se compilan dentro de Docker (el contenedor de `ejecutar.py`; el `x86_64-elf-gcc` del Mac no trae
+  `stdio.h` para las bibliotecas de video) y SOMA se arranca en el QEMU del Mac. Ver `docs/PARCHE_752_PUBLICAR_MAC.md`.
+
+<!-- SOMA_751_PUBLICAR -->
+### Aplicar parches y publicar sin dolores de cabeza (751)
+- `aplicarparches.py`: un commit por parche (`git am --3way`), solo con la copia limpia, reconoce lo ya aplicado por el numero
+  del commit y, si un parche no entra, lo deshace entero: nunca deja conflictos a medias.
+- `publicar.py`: comprueba (copia limpia, solo por delante de GitHub, sin archivos enormes ni claves), pasa `make ci-nucleo` y
+  hace `git push`; `--imagen` publica la imagen del pendrive como Release de GitHub (fuera de git). Ver
+  `docs/PARCHE_751_PUBLICAR.md`.
+
+<!-- SOMA_750_GITHUB -->
+### Listo para publicar en GitHub (750)
+- README (aviso de la publicacion 690-750 y el apartado Consolas con los 25 sistemas), CLAUDE.md (estado hasta el 750 y como se
+  trabaja en Consolas) y los temas `megadrive` de los dos exportadores, al dia.
+- `github_check --completo --clang` con los compiladores de GitHub; licencias de lo binario revisadas (C-BIOS, imagenes de
+  RetroArch, 2048gb). Ver `docs/PARCHE_750_GITHUB.md`.
+
+<!-- SOMA_749_NOTAS -->
+### Notas y descripcion con la letra de la interfaz (749)
+- Los campos de varias lineas con `prop` se parten por el ancho medido; cursor, seleccion, clic y flechas, en su sitio. Ver
+  `docs/PARCHE_749_NOTAS_PROPORCIONALES.md`.
+
+<!-- SOMA_748_FLUIDEZ -->
+### Consolas mas fluida (748)
+- Buscar mientras se escribe, hasta 4 veces mas rapido (titulos y datos del catalogo normalizados una vez; cuentas de una pasada).
+- Los tirones se cuentan: cuadros sin pintar (la consola va atrasada) y sin mostrar (la ventana no llego); en la barra, "N saltos".
+- Ficha centrada y legible en pantalla grande; nombres de consola sin cortar. Ver `docs/PARCHE_748_FLUIDEZ.md`.
+
+<!-- SOMA_747_GUIA -->
+### Consolas guia a quien empieza (747)
+- Bienvenida en tres pasos con su boton; los juegos que no tienes, en otra fila bajo "DEL CATALOGO"; la ficha de uno que no tienes
+  dice que hacer; "Ranura N"; los controles de cada consola en un recuadro al empezar; aviso de la BIOS que falta (Coleco, Neo Geo,
+  CPC, C64) antes de jugar; el menu de pausa explica que pasa con la partida.
+- Los campos de texto devuelven el recorte de quien los pinta. Ver `docs/PARCHE_747_GUIA.md`.
+
+<!-- SOMA_746_SIN_SOLAPES -->
+### Consolas: nada se pisa en ningun tamano de ventana (746)
+- Credito de la imagen de la consola bajo la imagen; filtros que se estrechan o quedan en icono; ficha de juego con botones que bajan
+  de fila y columna derecha que se desplaza; lista de consolas con aire y botones en una fila en ventana baja.
+- Prueba nueva: textos, botones e imagenes no se cruzan ni se cortan en 800x600, 1100x760 y 1920x1080. Ver `docs/PARCHE_746_SIN_SOLAPES.md`.
+
+<!-- SOMA_745_JUEGOTECA_PULIDA -->
+### Consolas, revisada desde el jugador (745)
+- El buscador y las rutas con la letra de la interfaz (no la de ancho fijo); en "Todos los juegos" y en cada consola, primero los
+  tuyos; "Como se juega" en la ficha de cada juego; la barra de mensajes termina en "..." sin partir letras; "Esc: menu" al empezar.
+  Con el plan de mejoras: `docs/PARCHE_745_JUEGOTECA_PULIDA.md`.
+
+<!-- SOMA_744_COMMODORE64 -->
+### El Commodore 64 en Consolas (744)
+- 6510, VIC-II linea a linea (modos, sprites con choques y prioridad, scroll fino, lineas malas, bordes que se abren, IRQ de
+  raster), SID (3 voces, ADSR, filtro), las dos CIA y cartuchos .crt; en ring 3. Carga .prg y .t64 (teclea RUN), .d64 (LOAD"*",8,1
+  atendido sin 1541) y .crt. Hacen falta las ROM del C64 (las de VICE) en roms/bios. Juegoteca: 2.672 juegos (No-Intro).
+  Detalle: `docs/PARCHE_744_COMMODORE64.md`.
+
+<!-- SOMA_743_CUADRO_RAPIDO -->
+### Menos tirones al jugar: la imagen, en cuanto esta, y solo la imagen (743)
+- Mientras se juega, un cuadro nuevo pinta solo la imagen del juego (antes, la ventana entera en cada cuadro, que retrasaba al
+  hilo de la consola) y despierta al escritorio para ensenarlo al momento. Saltitos en NES y Super Nintendo.
+  Detalle: `docs/PARCHE_743_CUADRO_RAPIDO.md`.
+
+<!-- SOMA_742_BUSCA_POCO_A_POCO -->
+### Buscar ROM poco a poco, sin parar el sistema y sin perder lo encontrado (742)
+- Lo encontrado entra en la biblioteca cada segundo y en la lista cada 10 s; si la busqueda se corta, se queda. Las ROM que ya
+  tenias (misma ruta y tamano) no se vuelven a leer. El hilo va con prioridad de fondo y descansa entre lecturas del pendrive.
+  Detalle: `docs/PARCHE_742_BUSCA_POCO_A_POCO.md`.
+
+<!-- SOMA_736_AMSTRAD_CPC -->
+### El Amstrad CPC en Consolas (736)
+- Z80, Gate Array, CRTC 6845 linea a linea, 128 KB, PPI con el AY y el teclado, disquetera uPD765 (DSK normales y extendidos)
+  e instantaneas SNA; en ring 3 (emusvc). Al abrir un disco teclea RUN"programa o |CPM. Hacen falta las ROM del CPC
+  (cpc6128.rom y amsdos.rom) en roms/bios. Juegoteca: 2.719 juegos (clean-cpc-db), 1.846 con caratula.
+  Detalle: `docs/PARCHE_736_AMSTRAD_CPC.md`.
+
+<!-- SOMA_741_CBIOS -->
+### El MSX funciona sin poner ninguna BIOS: C-BIOS incluida (741)
+- Sin BIOS del MSX en roms/bios no arrancaba ningun juego. SOMA trae C-BIOS 0.33 (BSD, 48 KB, incrustada) y la usa si no
+  encuentra otra; con la de tu MSX, se usa la tuya. Detalle: `docs/PARCHE_741_CBIOS.md`.
+
+<!-- SOMA_740_TODAS_LAS_ROM -->
+### Todas las ROM de cada carpeta, la carpeta de ROM en Archivos y los graficos del Atari 7800 (740)
+- Consolas leia solo las 96 primeras entradas de cada carpeta: unas 48 ROM por consola cuando cada una tiene su caratula al
+  lado. Ahora lee la carpeta entera (hasta 20.000 entradas). "Buscar en el disco" tambien.
+- Archivos entra en /modelos/roms (la carpeta de ROM desde el 732), con "ROM y BIOS" en la barra lateral; del resto de MODELOS
+  nada. Hasta 2.048 elementos por carpeta (antes 256), ordenados por mezcla.
+- Atari 7800: las DLI saltaban una zona tarde, 320B y 320D estaban cambiados y 160B salia el doble de ancho, y la CPU no corria
+  antes de la DMA de cada linea. Textos y graficos rotos en casi todos los juegos; probado con 95 homebrew.
+  Detalle: `docs/PARCHE_740_TODAS_LAS_ROM.md`.
+
+<!-- SOMA_739_RAPIDO -->
+### Consolas rapida con miles de juegos: miniaturas, imagenes de las consolas y sin cuelgues (739)
+- Sin cuelgues: los indices de caratulas, nombres del catalogo, coleccion y ROM van por hash (antes, millones de comparaciones
+  en el hilo de la ventana); los bucles largos ceden la CPU. Caben 8.192 ROM, 4.096 juegos en tu coleccion y 16.384 caratulas.
+- Miniaturas de las caratulas (/usuario/.consolas/miniaturas): la segunda vez se pintan sin leer ni decodificar el original.
+  Dos hilos preparan las imagenes, primero lo que se ve.
+- Cada consola con su imagen (retroarch-assets de libretro, CC BY 4.0, incrustada): en la lista, la cabecera y su ficha.
+  Detalle: `docs/PARCHE_739_CONSOLAS_RAPIDAS.md`.
+
+<!-- SOMA_738_ROM_DISCO_ZIP -->
+### Buscar la ROM de un juego en el disco, y las ROM en .zip (738)
+- En la ficha de un juego que no tienes, "Buscar en el disco": eliges su ROM (o su .zip) en tus carpetas o un pendrive y queda
+  como la de ese juego, donde esta (sin copiarla), tambien al volver a buscar.
+- Cualquier consola juega una ROM dentro de un .zip (guardada o deflate, con su CRC): el nucleo solo mira los nombres; se
+  descomprime en el proceso de las consolas (ring 3). La busqueda y las descargas los aceptan. Detalle:
+  `docs/PARCHE_738_ROM_DISCO_ZIP.md`.
+
+<!-- SOMA_737_LISTA_ROMS -->
+### Consolas ya no busca ROM al abrirse: la lista de tus ROM (737)
+- Al abrir Consolas se lee la lista de tus ROM (`/etc/juegoteca_roms.txt`, vacia la primera vez); no se recorren las
+  carpetas ni el USB. Solo "Buscar ROM nuevas" (o `megadrive roms busca`) busca, en su hilo, y guarda la lista. Lo que
+  abres, bajas u ordenas se apunta sin buscar; las imagenes al lado de cada ROM se miran solo al buscar.
+- Caratulas que se bajaban pero no se guardaban: el aviso dice el motivo de la unidad y, si la carpeta de ROM no deja, se
+  guardan en /usuario/caratulas. Detalle: `docs/PARCHE_737_LISTA_ROMS.md`.
+
+<!-- SOMA_735_CARATULAS_ATARI -->
+### Caratulas que no se encontraban y los textos del Atari 2600 (735)
+- "Buscar" caratula prueba los dos servidores (thumbnails.libretro.com y GitHub) aunque el primero conteste sin la imagen
+  (un 404 o una pagina de comprobacion): Aaahh!!! Real Monsters y otras ya se encuentran. Si se baja pero no se puede
+  guardar, se dice.
+- Atari 2600: el fosforo de la tele. Los juegos que pintan media pantalla en cada cuadro (los textos de Ms. Pac-Man) ya se
+  ven enteros: la imagen es la media de los dos ultimos cuadros. Detalle: `docs/PARCHE_735_CARATULAS_ATARI.md`.
+
+<!-- SOMA_734_DECONSTRUCTOR_MD -->
+### El Deconstructor de Mega Drive, y .bin, .md y .gen en el emulador (734)
+- "Deconstruir" ya funciona con juegos de Mega Drive: codigo del 68000 en ensamblador (un archivo por cada 64 KB, con
+  etiquetas), tiles de 16 colores en PNG, sprites, el plano A, paletas y musica (VGM del YM2612 y el SN76489, y WAV).
+  "Reconstruir la ROM" la vuelve a montar identica, o con tus cambios (la suma de la cabecera se rehace). En el proceso
+  `decosvc` (ring 3). Nuevo ensamblador y desensamblador del 68000 con ida y vuelta exacta.
+- El emulador abre .bin, .md y .gen con "SEGA" en cualquier sitio de la cabecera o sin cabecera (con los vectores del 68000
+  sensatos). Detalle: `docs/PARCHE_734_DECONSTRUCTOR_MD.md`.
+
+<!-- SOMA_733_GESTOR_DESCARGAS -->
+### Descargas desde el navegador y el Gestor de descargas (733)
+- Un enlace a un archivo (.zip, una ROM, un .iso, un video...) ya no da "Contenido no soportado": se baja en el Gestor de
+  descargas y la pestana ensena su avance. Nueva aplicacion "Descargas": a trozos con Range, pausar y reanudar desde donde se
+  dejo (tambien despues de apagar), cancelar, reintentar, velocidad y tiempo que queda. La red, en netsvc (ring 3). Ordenes
+  `descargar gestor|lista|pausa|sigue|cancela|quita|limpia|ventana`. Detalle: `docs/PARCHE_733_GESTOR_DESCARGAS.md`.
+
+<!-- SOMA_732_CONSOLAS_ARREGLOS -->
+### Consolas: una sola carpeta de ROM, caratula y descripcion a mano, y arranque sin bloqueos (732)
+- Una sola carpeta de ROM, `/modelos/roms` (la particion aislada): SOMA ya escribe en ella (solo en /roms; los modelos de IA
+  siguen de solo lectura). Lo que habia en `/usuario/roms` se lleva solo, comprobado, sin pisar nada y quitando repetidos.
+- En la ficha, "Elegir imagen" / "Cambiar caratula": una imagen tuya como caratula, con vista previa; gana a las descargadas.
+- En la ficha, "Editar descripcion": tu texto de cada juego en lugar de la sinopsis (y el jugador lo usa); se puede restaurar.
+- La busqueda de ROM va en un hilo (la ventana se abre al momento) y la caratula de al lado de cada ROM se mira una vez, no en
+  cada cambio: con muchas ROM ya no se para el sistema. Detalle: `docs/PARCHE_732_CONSOLAS_ARREGLOS.md`.
+
+<!-- SOMA_731_DECONSTRUCTOR -->
+### El Deconstructor: un juego de Game Boy, desmontado y vuelto a montar (731)
+- En la ficha de un juego tuyo de Game Boy o Game Boy Color, "Deconstruir" deja en `/usuario/deconstruidos/<juego>` su codigo
+  en ensamblador (un archivo por banco), sus graficos en PNG (tiles, sprites, fondos), paletas, ondas y musica (VGM y WAV), con
+  `juego.txt` y un LEEME. "Reconstruir la ROM" la vuelve a montar: identica si no se toca, y con tus cambios si se toca un .asm o
+  un PNG. La ida y vuelta se comprueba antes de guardar. En x86_64 todo en el proceso `decosvc` (ring 3). Ordenes `megadrive
+  deconstruye|reconstruye|deconstructor`. Detalle: `docs/PARCHE_731_DECONSTRUCTOR.md`.
+
+<!-- SOMA_730_SINOPSIS -->
+### La Juegoteca, completa: sinopsis y "de que va" (730)
+- 1.466 juegos con sinopsis (antes 449): 864 nuevas escritas para SOMA, las 174 cortas completadas, y la ficha copiada entre
+  nombres de region y entre la Neo Geo y la Neo Geo CD. Los 11.552 restantes llevan un resumen hecho con sus datos, que dice que
+  lo es. Franquicias de libretro (3.676), anio y genero de toda la Neo Geo, sin los "???" de la base. Auditoria
+  (`tools/juegoteca_auditoria.py`) en `make test`. El jugador entiende "de que va el Sonic de Mega Drive". Detalle:
+  `docs/PARCHE_730_SINOPSIS.md`.
+
+<!-- SOMA_729_PANTALLA_COMPLETA -->
+### El jugador: "en pantalla completa" (729)
+- "Quiero jugar al Sonic de Mega Drive en pantalla completa": abre el juego y maximiza Consolas. Detalle:
+  `docs/PARCHE_729_PANTALLA_COMPLETA.md`.
+
+<!-- SOMA_728_CAJAS -->
+### Consolas: cajas de juego hechas aqui (728)
+- Sin caratula descargada, cada juego tiene una caja como las de la epoca: lomo negro con la consola, dibujo segun el genero,
+  titulo con sombra, genero y anio. Y la ficha de un juego tuyo ya no ofrece descargarlo. Detalle: `docs/PARCHE_728_CAJAS.md`.
+
+<!-- SOMA_727_MANDO_SOFA -->
+### Consolas desde el sofa (727)
+- Menu de pausa (continuar, guardar, cargar, reiniciar, controles, Juegoteca, cerrar) con raton, teclado o mando; la Juegoteca
+  entera con el mando (cruceta con repeticion, A, B, Start, L/R para cambiar de consola); bienvenida con botones; vista "Juegos
+  libres" y boton "Gratis" (descargar y jugar con un clic); buscar con faltas; "Continuar donde lo dejaste"; pantalla de carga.
+  Detalle: `docs/PARCHE_727_MANDO_SOFA.md`.
+
+<!-- SOMA_726_JUGADOR -->
+### El jugador: el agente que lanza videojuegos (726)
+- "Quiero jugar al Sonic de Mega Drive", "pon el ultimo juego", "sorprendeme con algo de Neo Geo", "que juegos tengo", "guarda la
+  partida", "cierra el juego", "hazme un juego de Mega Drive de naves": desde el orbe, el chat, la voz o la Terminal, al momento y sin
+  modelo. Busca con faltas y numeros dichos con letra, prefiere tus juegos, ensena la ficha si no tienes la ROM, descarga los libres,
+  y vuelve donde lo dejaste (ranura 9). Detalle: `docs/PARCHE_726_JUGADOR.md`.
+
+<!-- SOMA_725_CONSOLAS_REVISION -->
+### Consolas: Crear juego con IA, caratulas, cortes de pantalla y Atari 7800 (725)
+- "Crear juego" abre Crear con IA del Programador con el lenguaje Mega Drive (nuevo, con ideas de juegos de la consola). Las
+  caratulas, si libretro no contesta, llegan de su repositorio de GitHub, y el aviso distingue "sin conexion" de "no hay". El
+  cuadro del juego se copia en el retrazado vertical (sin cortes). MARIA recuerda su modo de escritura; SuperGame de 144 KB.
+  Detalle: `docs/PARCHE_725_CONSOLAS_REVISION.md`.
+
+<!-- SOMA_724_BARRAS_NEOGEO -->
+### Consolas: barras que se arrastran y Neo Geo AES / MVS (724)
+- Las barras de desplazamiento (rejilla, lista de consolas y, nueva, la ficha de cada consola) se arrastran y, pulsando en la
+  pista, pasan una pagina. La Neo Geo se elige AES, MVS o Auto (boton de region, `megadrive neogeo auto|aes|mvs`, se recuerda) y
+  busca su BIOS; el MVS tiene su reloj uPD4990 en hora. Detalle: `docs/PARCHE_724_BARRAS_NEOGEO.md`.
+
+<!-- SOMA_723_CREADOR_MD -->
+### Consolas: crear juegos de Mega Drive en Python, con la IA (723)
+- "Crear juego" en la Juegoteca: un .py (from megadrive import *) en /usuario/roms/megadrive, abierto en el Programador para
+  pedirselo a la IA. Se compila al abrirlo (en ring 3) a una ROM con un motor 68000 y se juega como cualquier otra.
+  Ordenes: `megadrive crea [nombre|ayuda]`, `megadrive comprueba <ruta.py>`. Detalle: `docs/PARCHE_723_CREADOR_MD.md`.
+
+<!-- SOMA_722_ICONOS -->
+### Consolas: iconos vectoriales (722)
+- La barra y la Juegoteca, con iconos de linea suavizados (md_iconos.inc) en lugar de texto; cada uno dice su nombre en un globo
+  al pasar el raton y se ilumina. Detalle: `docs/PARCHE_722_ICONOS.md`.
+
+<!-- SOMA_721_DESCARGAS -->
+### Consolas: descargar juegos desde la ficha (721)
+- 65 juegos libres (homebrew de GB, GBC y GBA con licencia declarada, de Homebrew Hub) con "Descargar gratis": enlace fijado a un
+  commit y verificado con SHA-256. Para el resto, "Descargar..." desde una direccion que pegas tu (solo se guarda si es una ROM).
+  Todo va a /usuario/roms/<consola>. Orden: `megadrive libres [baja <titulo>]`. Detalle: `docs/PARCHE_721_DESCARGAS.md`.
+
+<!-- SOMA_720_CARPETA_ROMS -->
+### Consolas: la carpeta de ROM, con una por consola (720)
+- /usuario/roms/megadrive, /gameboy, /snes... (y /bios) se crean solas; "Carpeta ROM" las abre en Archivos y "Ordenar" lleva lo que
+  bajaste a /usuario/Descargas a la carpeta de su consola. Orden: `megadrive roms [abre | ordena]`.
+  Detalle: `docs/PARCHE_720_CARPETA_ROMS.md`.
+
+<!-- SOMA_719_CONSOLAS_RITMO -->
+### Consolas: las demas, sin ralentizaciones (719)
+- Atari Lynx: Suzy dormia a la CPU el triple de la cuenta mientras pintaba sprites (sus relojes se multiplicaban otra vez por 3); un
+  sprite de pantalla completa costaba mas de un cuadro. Ahora cobra como Handy (37 % de un cuadro).
+- Revisado el resto de consolas (DMA, motores de sprites, esperas): bien. Detalle: `docs/PARCHE_719_CONSOLAS_RITMO.md`.
+
+<!-- SOMA_718_MD_FLUIDEZ -->
+### Consolas: la Mega Drive, fluida con mucho en pantalla (718)
+- La DMA del VDP se cobraba siempre como si fuera con imagen (diez veces de mas): a la 68000 le quedaba el 16 % del cuadro y los
+  juegos con muchos objetos se ralentizaban. Ahora le queda el 89 %, como en la consola.
+- VDP mas del doble de rapido, con la imagen identica punto a punto. Solo se salta un cuadro si de verdad vamos atrasados, el
+  contador dice los cuadros que se ven y la ventana ya no pinta medias imagenes. Detalle: `docs/PARCHE_718_MD_FLUIDEZ.md`.
+
+<!-- SOMA_717_REVISION_USUARIO -->
+### Consolas: revision desde el punto de vista del usuario (717)
+- La Juegoteca se abre en «Mis juegos» (solo lo que tienes) en cuanto hay ROM; las cuentas de la barra lateral se calculan
+  una vez y no en cada repintado; las caratulas se buscan por un indice del catalogo. Filtros de imagen entre 2 y 4 veces
+  mas rapidos (Nitida, Suave, Lineas, LCD y Pixel art). Detalle: `docs/PARCHE_717_REVISION_USUARIO.md`.
+
+<!-- SOMA_716_MEGACD -->
+### Consolas: Mega-CD (716)
+- La CPU secundaria, la RAM de programa, la Word RAM (2M y 1M), el gate array, el CDC, el procesador de graficos, el PCM RF5C164 y
+  el CD de audio, sobre la Mega Drive; una BIOS propia en las dos CPU (arranque, llamadas del CD y memoria de partidas), para
+  jugar sin la de Sega. Su Juegoteca, con 248 juegos. Detalle: `docs/PARCHE_716_MEGACD.md`.
+
+<!-- SOMA_715_NEOGEO_CD -->
+### Consolas: Neo Geo CD (715)
+- Discos (.cue con sus .bin, o .iso) que llegan al proceso del juego como un contenedor; la Neo Geo CD (sus RAM, la ventana de
+  $E00000, la DMA, las interrupciones y el CD de audio) sobre la Neo Geo de `ng.c`; una BIOS propia, para jugar sin la de SNK; y los
+  estados guardados de mas de 1 MiB, a trozos. Su Juegoteca, con 97 juegos. Detalle: `docs/PARCHE_715_NEOGEO_CD.md`.
+
+<!-- SOMA_714_JUEGOTECA_COMPLETA -->
+### Juegoteca: el catálogo completo de cada consola (714)
+- Todos los juegos que salieron para cada sistema (12 581, de No-Intro y MAME por libretro-database), con año, desarrolladora,
+  editora, género, jugadores y el nombre exacto de su carátula; las fichas escritas a mano siguen encima. El buscador de
+  carátulas ya no adivina los nombres. Detalle: `docs/PARCHE_714_JUEGOTECA_COMPLETA.md`.
+
+<!-- SOMA_713_NGP -->
+### Consolas: Neo Geo Pocket y Pocket Color (713)
+- Un TLCS-900/H nuevo, el K2GE (planos, sprites y paletas de gris y de color), los temporizadores con la micro-DMA, el Z80 de
+  sonido con el T6W28, el reloj y la Flash; y una BIOS propia, para jugar sin la de SNK. Sus dos Juegotecas, con 5 y 16 juegos.
+  Detalle: `docs/PARCHE_713_NGP.md`.
+
+<!-- SOMA_712_LYNX -->
+### Consolas: Atari Lynx (712)
+- Un 65SC02 nuevo (pasa la prueba de Klaus Dormann), Mikey (temporizadores encadenados por eventos, la imagen, los cuatro canales
+  de sonido, el cartucho) y Suzy (el motor de sprites entero y la unidad de calcular); y una ROM de arranque propia que descifra el
+  cargador del cartucho con la clave pública del Lynx. Pantallas giradas. Su Juegoteca, con 16 juegos. Detalle:
+  `docs/PARCHE_712_LYNX.md`.
+
+<!-- SOMA_711_32X -->
+### Consolas: 32X (711)
+- Dos SH-2 nuevos (con la DIVU, la DMA, los temporizadores y el puerto serie del chip, y que se saltan sus esperas), el VDP del 32X
+  mezclado con la imagen de la Mega Drive por la prioridad de cada punto, el sonido PWM, la cola DREQ y las interrupciones; y
+  BIOS propias, para jugar sin las de Sega. La Mega Drive se engancha con `struct md_ext`. Su Juegoteca, con 16 juegos. Detalle:
+  `docs/PARCHE_711_32X.md`.
+
+<!-- SOMA_710_GBA -->
+### Consolas: Game Boy Advance (710)
+- Un ARM7TDMI nuevo, la imagen de los seis modos con sprites afines, ventanas y mezclas, la DMA, los temporizadores, Direct Sound
+  y los canales de la Game Boy (ahora compartidos en `dmg_son.c`), SRAM, Flash y EEPROM; y una BIOS propia, para jugar sin la de
+  Nintendo. Pasan las pruebas de jsmolka de ARM, Thumb, memoria, BIOS y partidas. Su Juegoteca, con 16 juegos. Detalle:
+  `docs/PARCHE_710_GBA.md`.
+
+<!-- SOMA_709_WONDERSWAN -->
+### Consolas: WonderSwan y WonderSwan Color (709)
+- Un V30MZ nuevo (el 80186 de NEC), la imagen de los dos modelos, sus interrupciones y temporizadores a 75 cuadros por segundo, el
+  sonido, la SRAM y la EEPROM, y los juegos en vertical girados. Su Juegoteca: 9 juegos de cada una. Detalle:
+  `docs/PARCHE_709_WONDERSWAN.md`.
+
+<!-- SOMA_708_ATARI7800 -->
+### Consolas: Atari 7800 (708)
+- MARIA con sus listas de zonas y de objetos, los seis modos, el de caracteres, el DMA con huecos y la DLI; el RIOT, los dos botones
+  y los cartuchos SuperGame. El sonido de la TIA lo comparte ahora con el 2600. Su Juegoteca, con 16 juegos. Detalle:
+  `docs/PARCHE_708_ATARI7800.md`.
+
+<!-- SOMA_707_GAMEBOY -->
+### Consolas: Game Boy y Game Boy Color (707)
+- Un emulador para las dos (SM83, la imagen con sus modos, la Color con sus paletas, bancos, HDMA y doble velocidad, el sonido en
+  estéreo, MBC1, MBC2, MBC3 con reloj y MBC5 con la RAM a pilas); cpu_instrs de Blargg pasa entero. Su Juegoteca: 16 juegos de
+  Game Boy y 13 de la Color. Detalle: `docs/PARCHE_707_GAMEBOY.md`.
+
+<!-- SOMA_706_PCENGINE -->
+### Consolas: PC Engine / TurboGrafx-16 (706)
+- Las HuCards (también la de 3 Mbit y Street Fighter II), con el HuC6280, su VDC, su VCE y su sonido en estéreo, el multitap y los
+  volcados de América al revés; su Juegoteca, con 16 juegos. Detalle: `docs/PARCHE_706_PCENGINE.md`.
+
+<!-- SOMA_705_MSX -->
+### Consolas: MSX (705)
+- Cartuchos de MSX1 (sin mapeador y MegaROM Konami, Konami SCC, ASCII 8 y 16), con el AY-3-8910, el SCC y el teclado del PC
+  entero; con tu BIOS o la libre C-BIOS en `roms/bios`. Su Juegoteca, con 16 juegos. Detalle: `docs/PARCHE_705_MSX.md`.
+
+<!-- SOMA_704_COLECOVISION -->
+### Consolas: ColecoVision (704)
+- Con tu BIOS en `roms/bios`, el teclado numérico de los mandos en la fila de las cifras y el MegaCart; su Juegoteca, con 16
+  juegos. Detalle: `docs/PARCHE_704_COLECOVISION.md`.
+
+<!-- SOMA_703_SG1000 -->
+### Consolas: SG-1000 (703)
+- La primera consola de Sega, con un TMS9918A y un SN76489AN nuevos que también usarán la ColecoVision y el MSX, y su Juegoteca.
+  La barra lateral de la Juegoteca se agrupa por fabricantes. Detalle: `docs/PARCHE_703_SG1000.md`.
+
+<!-- SOMA_702_JUEGOTECA_PULIDA -->
+### Juegoteca (7): repaso de uso (702)
+- Teclado en la cuadrícula y en la ficha (flechas, Intro, Espacio, números para la nota, escribir para buscar), Jugar desde la
+  tarjeta, *Seguir jugando*, desplazamiento suave, tarjetas que se levantan bajo el ratón y la ficha con el color de su carátula.
+  Detalle: `docs/PARCHE_702_JUEGOTECA_PULIDA.md`.
+
+<!-- SOMA_701_JUEGOTECA_ORDENES -->
+### Juegoteca (6): las órdenes (701)
+- `megadrive juegoteca`, `busca`, `nota`, `favorito`, `estado` y `apunta` desde la terminal; `megadrive <título>` abre tu ROM por
+  su nombre en la enciclopedia; el buscador mira también editoras y otros nombres. Detalle (con lo que queda para los archivos
+  protegidos): `docs/PARCHE_701_JUEGOTECA_ORDENES.md`.
+
+<!-- SOMA_700_ENCICLOPEDIA_NINTENDO_SNK -->
+### Juegoteca (5): la enciclopedia de Nintendo y SNK (700)
+- 71 juegos de NES, Super Nintendo y Neo Geo (los de Neo Geo, con su nombre de MAME). La enciclopedia llega a 157 juegos de
+  las siete consolas. Detalle: `docs/PARCHE_700_ENCICLOPEDIA_NINTENDO_SNK.md`.
+
+<!-- SOMA_699_ENCICLOPEDIA_SEGA_ATARI -->
+### Juegoteca (4): la enciclopedia de Sega y Atari (699)
+- 86 juegos de Mega Drive, Master System, Game Gear y Atari 2600, con sinopsis, curiosidades y su nombre en libretro. Detalle:
+  `docs/PARCHE_699_ENCICLOPEDIA_SEGA_ATARI.md`.
+
+<!-- SOMA_698_CARATULAS -->
+### Juegoteca (3): las carátulas (698)
+- Las carátulas de tus carpetas (`caratulas`, `covers`, las de libretro, o al lado de cada ROM con su nombre) en las tarjetas y
+  la ficha, decodificadas en imgdec (ring 3) por un hilo aparte sin parar la ventana. Con *Descargar carátulas* (o
+  `megadrive caratulas descarga`), las que faltan llegan de libretro-thumbnails por netsvc. Detalle: `docs/PARCHE_698_CARATULAS.md`.
+
+<!-- SOMA_697_JUEGOTECA_VENTANA -->
+### Juegoteca (2): la ventana (697)
+- Consolas abre en la Juegoteca: vistas por consola, favoritos y jugados hace poco, carátulas (atenuadas si no tienes el juego),
+  buscador, género y orden; la ficha de cada juego (sinopsis, Jugar, favorito, estado, tu nota, tiempo, tus notas) y la de cada
+  consola. Detalle: `docs/PARCHE_697_JUEGOTECA_VENTANA.md`.
+
+<!-- SOMA_696_JUEGOTECA -->
+### Juegoteca (1): la enciclopedia y tu colección (696)
+- Fichas de las siete consolas y de sus juegos (año, estudio, género, sinopsis, curiosidades), tus ROM reconocidas por su nombre
+  (No-Intro, GoodTools, MAME) y tu colección: favorito, nota, estado, tiempo jugado, última partida y notas. Detalle:
+  `docs/PARCHE_696_JUEGOTECA.md`.
+
+<!-- SOMA_695_FILTROS -->
+### Consolas: modos de imagen (695)
+- Botón **Imagen**: nítida, suave (bilineal), líneas de barrido, **CRT** (máscara de apertura, curvatura, viñeta), LCD y píxel
+  art (Scale2x/3x). Se calculan en el proceso de ring 3 de la partida, en su núcleo, ya al tamaño de la ventana. Detalle:
+  `docs/PARCHE_695_FILTROS.md`.
+
+<!-- SOMA_694_NEOGEO_ZIP -->
+### Neo Geo: los .zip de MAME y neogeo.zip (694)
+- Los juegos como los guarda MAME (un archivo por chip) y la BIOS en `neogeo.zip`, leídos en el proceso de ring 3 con su CRC
+  comprobado. Los cartuchos cifrados (KOF 99 en adelante, Metal Slug 3...) todavía no. Detalle: `docs/PARCHE_694_NEOGEO_ZIP.md`.
+
+<!-- SOMA_693_NEOGEO_SONIDO -->
+### Neo Geo: el sonido (693)
+- El YM2610 entero: 4 canales FM (los del YM2612 de la Mega Drive), el SSG, los 6 ADPCM-A y el ADPCM-B, desde la ROM V del
+  juego. Detalle: `docs/PARCHE_693_NEOGEO_SONIDO.md`.
+
+<!-- SOMA_692_NEOGEO -->
+### Consolas: la Neo Geo (692)
+- Séptima consola, en su proceso de ring 3: 68000 y Z80, LSPC (381 sprites con contracción, encadenado y autoanimación, capa
+  fija, paletas, temporizador de línea), BIOS que pone el usuario (AES o MVS por su nombre) y archivos `.neo` de hasta 96 MiB,
+  que llegan al proceso a trozos sin pasar enteros por el núcleo. El sonido, en el 693. Detalle: `docs/PARCHE_692_NEOGEO.md`.
+
+<!-- SOMA_691_ATARI_MANDOS -->
+### Atari 2600: interruptores, paddles y SECAM (691)
+- Encima del juego, la tira «Consola:» con Reset, Select, las dos dificultades y color/blanco y negro; los paddles con el ratón
+  y la norma NTSC/PAL/SECAM. `megadrive consola ...` desde la Terminal. Detalle: `docs/PARCHE_691_ATARI_MANDOS.md`.
+
+<!-- SOMA_690_ATARI2600 -->
+### Consolas: el Atari 2600 (690)
+- Sexta consola, en su proceso de ring 3: TIA dibujada por relojes de color (jugadores, misiles, bola, campo de juego, HMOVE,
+  colisiones), su sonido, la RIOT y los cartuchos 1K/2K/4K/F8/F6/F4 (+SuperChip), FA, E0, E7 y 3F; NTSC, PAL y SECAM.
+  Interruptores de la consola en el teclado (Intro = Reset, Mayús = Select, Q/W = dificultad, E = color). Detalle:
+  `docs/PARCHE_690_ATARI2600.md`.
+
+<!-- SOMA_689_CI -->
+### Arreglo: «Compilar y arrancar (x86_64)» de GitHub (689)
+- `fault-check` esperaba la Terminal de antes del 652 (ahora la salida larga se queda en su primera página). `make ci-nucleo`
+  repite ese trabajo de GitHub con una orden. Detalle: `docs/PARCHE_689_CI.md`.
+
+<!-- SOMA_688_SORT -->
+### `sort -u -f -k -t` (688)
+- `sort -rn -t , -k 2 balance.csv` ordena por la segunda columna; `-u` quita repetidos, `-f` sin mayúsculas. Detalle:
+  `docs/PARCHE_688_SORT.md`.
+
+<!-- SOMA_687_UNIX2 -->
+### `date +FORMATO`, `history N`, `ls -S` (687)
+- `date +%A %e de %B` → «jueves 10 de diciembre»; `history 3` las 3 últimas; `ls -S` por tamaño; `tree` con colores. Detalle:
+  `docs/PARCHE_687_UNIX2.md`.
+
+<!-- SOMA_686_SUBORDENES -->
+### Tab completa las subórdenes (686)
+- `papelera <Tab>` → lista, mueve, recupera, vacia; sacadas de la descripción de cada orden (43 órdenes). Detalle:
+  `docs/PARCHE_686_SUBORDENES.md`.
+
+<!-- SOMA_685_COLORES -->
+### `ls` y `listar` con colores (685)
+- Carpetas en azul, comprimidos en rojo, imágenes y medios en magenta, programas en verde; tamaños atenuados. Detalle:
+  `docs/PARCHE_685_COLORES.md`.
+
+<!-- SOMA_684_PARECIDO -->
+### «¿Querías decir…?» para las rutas (684)
+- «cd Documento» → «¿Querías decir cd Documentos? (Intro lo hace)»; igual con archivos y rutas largas. Detalle:
+  `docs/PARCHE_684_PARECIDO.md`.
+
+<!-- SOMA_683_EDICION -->
+### Editar la línea como en bash, sin romper la ñ (683)
+- Flechas y Retroceso letra a letra (antes partían la ñ y los acentos), Supr, Ctrl+←/→, Ctrl+U/K/W/L y `!$`. Detalle:
+  `docs/PARCHE_683_EDICION.md`.
+
+<!-- SOMA_681_QUIETA -->
+### La Terminal en reposo casi no gasta procesador (681)
+- El cursor deja de parpadear tras 10 s sin teclear (y sin foco) y el latido de seguridad es cada 4 s con todo quieto: de ~160 a
+  15 recomposiciones por minuto. Detalle: `docs/PARCHE_681_QUIETA.md`.
+
+<!-- SOMA_682_CI -->
+### Arreglo: `make pruebas-lcm` no enlazaba (682)
+- `shell_confirma_on` sin definir en la prueba del LCM (parche 678): la subida a GitHub se paraba. Detalle: `docs/PARCHE_682_CI.md`.
+
+<!-- SOMA_680_MEMORIA -->
+### La Terminal gasta mucha menos memoria (680)
+- 228 KB → 89,5 KB por Terminal (el texto, seguido), las pestañas de detrás no guardan su imagen (−14,6 MiB con 4 pestañas), y
+  líneas de hasta 511 bytes y 1500 líneas. Detalle: `docs/PARCHE_680_MEMORIA.md`.
+
+<!-- SOMA_679_PESTANAS_VIVAS -->
+### Varias Terminales con SOMA trabajando (679)
+- Cada pestaña enseña y para solo lo suyo; lo que se pide mientras SOMA está ocupada se apunta y se hace después, en su
+  pestaña. Detalle: `docs/PARCHE_679_PESTANAS_VIVAS.md`.
+
+<!-- SOMA_678_DIARIO -->
+### El día a día con SOMA desde la Terminal (678)
+- «lee la receta de la paella» sin modelo; las preguntas de SOMA («¿Lo hago?») se contestan en la Terminal; «vacía la
+  papelera» pregunta. Detalle: `docs/PARCHE_678_DIARIO.md`.
+
+<!-- SOMA_677_EXPERTO -->
+### cut, sed, awk, tr, seq, grep -c/-v y --help (677)
+- Lo que echaba de menos quien viene de Linux, sin pasar por el modelo; y un alias tuyo gana a los sinónimos. Detalle:
+  `docs/PARCHE_677_EXPERTO.md`.
+
+<!-- SOMA_676_INTERMEDIO -->
+### Comodines en grep/cat/head y redirecciones en la carpeta actual (676)
+- `grep X *.txt` enseña los archivos que lo tienen; `echo a > f.txt` escribe en la carpeta actual y `>>` añade. Detalle:
+  `docs/PARCHE_676_INTERMEDIO.md`.
+
+<!-- SOMA_675_PRINCIPIANTE -->
+### Lo que tropezaba un principiante (675)
+- «cuánto ocupa Documentos» daba 0 bytes; «copia X a Fotos» daba el uso de las copias de seguridad; «mueve X a Documentos»
+  desde otra carpeta renombraba el archivo; escribir el nombre de una carpeta ya entra en ella. Detalle:
+  `docs/PARCHE_675_PRINCIPIANTE.md`.
+
+<!-- SOMA_674_VARIABLES -->
+### Variables y for en la Terminal (674)
+- `X=1`, `export`, `$X`, `for f in *.txt; do cat $f; done`, `{1..5}`; while, if y `$(...)` explican qué usar. Detalle:
+  `docs/PARCHE_674_VARIABLES.md`.
+
+<!-- SOMA_673_PESTANAS -->
+### Pestañas y paneles en la Terminal (673)
+- Ctrl+T otra Terminal en pestaña, Ctrl+D al lado, Ctrl+AvPag/RePag cambia; o «nueva pestaña», «divide». Y ya no se cuela una
+  línea «soma ~>» al cambiar de Terminal. Detalle: `docs/PARCHE_673_PESTANAS.md`.
+
+<!-- SOMA_672_DICTADO -->
+### Dictar órdenes en la Terminal (672)
+- Mantén Alt y habla: «cat acta punto txt» se escribe `cat acta.txt`, «guion r» `-r`, «barra» `/`; «intro» al final la envía.
+  Detalle: `docs/PARCHE_672_DICTADO.md`.
+
+<!-- SOMA_671_CONFIRMA -->
+### SOMA pregunta antes de lo que no se puede deshacer (671)
+- Borrar para siempre, vaciar la Papelera, formatear, sobrescribir un archivo, apagar...: SOMA lo propone y la Terminal pregunta
+  «¿Lo hago? (s/n)». Además: «borra X para siempre», `write "mi nota.txt"`, `rm -f "con espacios"`. Detalle:
+  `docs/PARCHE_671_CONFIRMA.md`.
+
+<!-- SOMA_670_BUSCAR -->
+### Ctrl+F: buscar en la Terminal (670)
+- Resalta y enseña la última vez que sale lo que se escribe, con «2 de 7»; Intro va a la anterior; Esc vuelve. Detalle:
+  `docs/PARCHE_670_BUSCAR.md`.
+
+<!-- SOMA_669_UNIX -->
+### Para quien viene de Linux (669)
+- `&&` y `;` paso a paso, tuberías con la carpeta actual (`ls | sort`, `cat x | wc -l`), `grep -r`, `find -name`, `du -sh`,
+  `mkdir -p`, `cp -r`, comodines en `mv`/`cp`/`rm` y `head -3` funcionan en Mi unidad. Detalle: `docs/PARCHE_669_UNIX.md`.
+
+<!-- SOMA_668_SINONIMOS -->
+### Habla como quieras (668)
+- `dir`, `cls`, `type`, `del`, `borrar`, `abre`, `atrás`, `salir`, `exit`, `top`, `free`, `man`, `sudo`, `!!`, «¿dónde estoy?»...
+  se traducen a la orden de SOMA y se dice cuál es, para aprenderla. Nueva orden `abrir`. Salido de un *role play* con tres
+  perfiles de usuario. Detalle: `docs/PARCHE_668_SINONIMOS.md`.
+
+<!-- SOMA_667_SESION -->
+### La Terminal sigue donde la dejaste (667)
+- Al abrir la Terminal, también tras reiniciar, empieza en la carpeta donde estabas («Sigues en ~/Documentos/clase»).
+  Detalle: `docs/PARCHE_667_SESION.md`.
+
+<!-- SOMA_666_RECETAS -->
+### Recetas: las últimas órdenes como una orden nueva (666)
+- `alias rapido -u 2` guarda las 2 últimas órdenes como `rapido`, que las repite paso a paso; un alias con `;` también.
+  `listar a*` ya lista la carpeta actual. Detalle: `docs/PARCHE_666_RECETAS.md`.
+
+<!-- SOMA_665_AVISOS -->
+### Respuestas de SOMA con formato y aviso al terminar (665)
+- Las respuestas de SOMA en la Terminal salen con títulos, negritas, código y listas con color; si algo largo termina mientras
+  estás en otra ventana, un aviso lo dice. Detalle: `docs/PARCHE_665_AVISOS.md`.
+
+<!-- SOMA_664_VISTA -->
+### `cat` de un CSV como tabla y de un Markdown con formato (664)
+- En la Terminal, `cat balance.csv` enseña una tabla alineada y `cat notas.md`, títulos, negritas y código con color (para los
+  agentes y las tuberías, el texto tal cual). Detalle: `docs/PARCHE_664_VISTA.md`.
+
+<!-- SOMA_663_SIGUIENTE -->
+### La siguiente orden, sugerida (663)
+- Tras `extraer` propone entrar en la carpeta creada; tras `cd`, `ls`; tras `mkdir X`, `cd X`; tras `write`, `cat`. Tab la
+  escribe. Detalle: `docs/PARCHE_663_SIGUIENTE.md`.
+
+<!-- SOMA_662_EXPLICA -->
+### `? <orden>`: qué haría, sin hacerlo (662)
+- `? comprimir notas.zip clase -n 9` o `explica rm -f acta.txt`: SOMA explica qué haría la orden (y si borra o cambia algo),
+  sin ejecutarla. Detalle: `docs/PARCHE_662_EXPLICA.md`.
+
+<!-- SOMA_661_CLIC -->
+### Doble clic en la salida (661)
+- Un doble clic sobre una carpeta de la salida entra y la lista; sobre un archivo, lo abre con su aplicación; sobre un enlace,
+  en el Navegador. Detalle: `docs/PARCHE_661_CLIC.md`.
+
+<!-- SOMA_660_BLOQUES -->
+### Cada orden, un bloque (660)
+- El `>` de una orden que falla se pone en rojo; si tardó, lo dice (`(10 s)`); Copiar sin selección copia la salida de la
+  última orden. Detalle: `docs/PARCHE_660_BLOQUES.md`.
+
+<!-- SOMA_659_PROGRESO -->
+### Barras de progreso y Ctrl+C en las órdenes largas (659)
+- `comprimir` y `extraer` enseñan una barra con el porcentaje, lo hecho y lo que queda, y Ctrl+C las para. Detalle:
+  `docs/PARCHE_659_PROGRESO.md`.
+
+<!-- SOMA_658_MENU -->
+### Tab abre un menú para elegir (658)
+- Con varias opciones, Tab abre un menú junto al cursor (flechas o Tab, Intro escribe, Esc cierra), con la descripción de cada
+  orden. Detalle: `docs/PARCHE_658_MENU.md`.
+
+<!-- SOMA_657_ALIAS -->
+### Alias guardados y `cd` que recuerda (657)
+- `alias docs = cd ~/Documentos` (se guarda; `alias` los lista, `alias -q` los quita). `cd we` lleva a la carpeta más visitada
+  cuyo nombre contiene «we»; `ir` es lo mismo que `cd`. Detalle: `docs/PARCHE_657_ALIAS.md`.
+
+<!-- SOMA_656_TUBERIA -->
+### Tuberías en lenguaje natural (656)
+- `cat acta.txt | traduce al inglés`, `dmesg | ¿hay algún error?`, `listar Documentos | ¿cuál es el más grande?`: si detrás
+  de la `|` no hay una orden, el modelo hace lo que se pide con lo que ha salido. Detalle: `docs/PARCHE_656_TUBERIA.md`.
+
+<!-- SOMA_655_ERRORES -->
+### Los errores, en rojo y explicados (655)
+- Un error sale en rojo con «escribe ? y te explico qué ha pasado». `?` corrige nombres de archivo mal escritos sin modelo o,
+  si no, el modelo explica qué ha pasado y propone la orden corregida, que Intro ejecuta. Detalle: `docs/PARCHE_655_ERRORES.md`.
+
+<!-- SOMA_654_COLOR -->
+### La línea de órdenes en color y el uso mientras se escribe (654)
+- Orden conocida en verde, desconocida en rojo, frase para SOMA en cian, opciones y comillas con su color; tras «orden » sale
+  su uso atenuado. Detalle: `docs/PARCHE_654_COLOR.md`.
+
+<!-- SOMA_653_DESHAZ -->
+### `rm` manda a la Papelera y `deshaz` vuelve atrás (653)
+- En Mi unidad, `rm` manda a la Papelera (`rm -f` borra de verdad) y `mv` renombra sin copiar (también carpetas). `deshaz`
+  vuelve atrás lo último movido, renombrado o mandado a la Papelera, también si se pidió con una frase. Detalle:
+  `docs/PARCHE_653_DESHAZ.md`.
+
+<!-- SOMA_652_PAGINA -->
+### Salidas largas paginadas y un `help` que se entiende (652)
+- Lo que no cabe en la Terminal se queda al principio con una barra «más» (Espacio avanza, Intro o q van al final);
+  `help all` ya no sale cortado.
+- `help` es una página corta por tareas, y todas las órdenes tienen tema (antes 142 en «Otros»). Detalle:
+  `docs/PARCHE_652_PAGINA.md`.
+
+<!-- SOMA_651_HISTORIAL -->
+### El historial de la Terminal: sugerencias, Ctrl+R y entre reinicios (651)
+- Mientras se escribe, la orden del historial que empieza igual aparece atenuada (Tab o la flecha derecha la escriben);
+  Ctrl+R busca hacia atrás; el historial se guarda entre reinicios y `history` lo enseña. Las órdenes con claves no se guardan
+  en el disco. Detalle: `docs/PARCHE_651_HISTORIAL.md`.
+
+<!-- SOMA_650_CI_MAC -->
+### La CI de macOS, en verde y vigilada (650)
+- La CI de GitHub en el Mac (Apple Silicon) fallaba en pruebas que en Linux pasan: `sprintf` (obsoleta en el SDK de macOS; con
+  `-Werror`, error) en cuatro pruebas y `__builtin_setjmp`, que clang no tiene en AArch64, en las ocho del motor matemático.
+  Arreglado (`snprintf`; `src/core/salto.h` usa `setjmp` de la libc en AArch64 con libc y los builtins en el núcleo).
+- Encontrado sin Mac: todas las pruebas compiladas además contra las cabeceras de macOS (zig cc) y ejecutadas en AArch64 con
+  qemu. Queda como `make comprueba-mac` y `make comprueba-arm`, y `tools/audit.py --strict` (en `make ci`) avisa en Linux de
+  lo que rompería el Mac. Detalle: `docs/PARCHE_650_CI_MAC.md`.
+- De paso, dos fallos de memoria que en x86 no se veían: la IA de la Hoja leía más allá del final de su respuesta (la tabla
+  podía salir con una fila de basura) y el aviso «Nota 1: escribe aquí» del Procesador de textos partía de un búfer sin
+  inicializar.
+
+<!-- SOMA_649_TERMINAL_VIVA -->
+### Ctrl+C para parar y ver qué hace SOMA (649)
+- Mientras SOMA trabaja en algo pedido desde la Terminal, la línea dice qué hace y cuánto lleva («SOMA: pensando · 12 s
+  (Ctrl+C para parar)», «ejecutando listar ~/Documentos»), en su sitio. Ctrl+C para la misión, corta `python`, o descarta
+  la línea a medias (con selección sigue copiando). Al terminar, cuánto ha tardado. Detalle: `docs/PARCHE_649_TERMINAL_VIVA.md`.
+
+<!-- SOMA_648_AYUDA -->
+### Ayuda interactiva en la Terminal (648)
+- «? como comprimo una carpeta», «para que sirve grep», «¿que orden muestra la memoria?»: la orden exacta, su uso, un ejemplo
+  y como pedirselo a SOMA con una frase. Sin modelo para lo habitual (tareas comunes, la orden nombrada, el LCM); con el modelo
+  y la documentacion real de las ordenes que mas tienen que ver para lo demas. La orden queda como sugerencia atenuada en la
+  linea (Tab la escribe). Detalle: `docs/PARCHE_648_AYUDA.md`.
+
+<!-- SOMA_647_TERMINAL -->
+### Una Terminal comoda (647)
+- `cd` y `pwd`: la Terminal empieza en Mi unidad, el indicador ensena la carpeta (`soma ~/Documentos>`) y las ordenes de
+  archivos entienden rutas relativas, `~`, `.` y `..`.
+- Tab completa ordenes y rutas y ensena las opciones; «lsit» -> «¿querias decir listar?» (Intro la acepta); historial de 64
+  sin repetidos; Ctrl+U; `ls` en Mi unidad con su tabla; `tree` y `find` en Mi unidad; `cat` con salto final; textos al dia
+  (ls, grep, somafetch, stat) y el banner con el modelo elegido. Salido de un barrido de todas las ordenes en QEMU.
+  Detalle: `docs/PARCHE_647_TERMINAL.md`.
+
+<!-- SOMA_646_ORQUESTA -->
+### SOMA orquesta lo que se le pide, y la Terminal entiende frases (646)
+- Probado como una persona en QEMU con 47 peticiones de todo tipo y el modelo sustituido por un puente que deja ver cada llamada.
+- La Terminal del escritorio entiende frases: «muestrame los archivos de Documentos que empiecen por a» (o `soma <mision>`) va
+  a SOMA y lo que hace y responde sale en la propia terminal (antes «Comando no reconocido», o la respuesta en otra ventana).
+  «copia la receta a Proyectos» ya no se confunde con la orden `copia`. La terminal de texto hace lo mismo.
+- `listar [carpeta] [patron] [-c] [-d] [-f] [-r]`: archivos de una carpeta de Mi unidad con filtros (`listar Documentos a*`,
+  `listar Descargas *.pdf -c`); la carpeta se dice como se diga («documentos», «clase», «Proyectos/web»). `ls` con comodines.
+- Con las palabras de la persona y sin modelo: listar y contar con filtros, crear carpetas, renombrar, mover, copiar, borrar
+  (a la Papelera), comprimir, leer y buscar por contenido; resumir, traducir o explicar un archivo, con su contenido en una
+  llamada al modelo (`src/agent/orquesta.c`, `arch_lista.c`, `ar_archivos` y `ar_accion_archivo` en `agent_ruta.c`).
+- El bucle del modelo sabe donde estan los archivos (`/usuario`, no el antiguo `/mis_archivos`), conoce `listar`, `buscar` y
+  las ordenes de las aplicaciones, y tiene `pide "<peticion>"` para encargar una parte a la aplicacion especialista: «lee el
+  acta y hazme una presentacion con los acuerdos» se hace por pasos (listar, cat, write, pide). Las peticiones con dos tareas
+  van al bucle; la respuesta directa ya no «hace» agendas ni contactos de palabra.
+- La carta «en Word» va al Procesador de textos (no al Maquetador); «ocho diapositivas» son ocho, con las conclusiones; el
+  Bloc de notas en vivo ya no abre la base de datos de la agenda; `cat`, `cp` y `mv` con rutas largas.
+- Preguntar por lo que hay en pantalla («que significa el error que sale en la terminal», «que es ese icono», «haz una captura
+  y dime que ves») copia la pantalla y se la pasa al modelo con vision desde cualquier sitio (antes solo desde el panel y con
+  pocas frases), y el bucle del modelo tiene `mirar pantalla "<pregunta>"` para usarlo como un paso mas.
+- El LCM se reentreno con los manifiestos de agenda, contactos, hoja, html, js, noticias, red local, Wikipedia y cc (el de
+  fabrica no los conocia: 0 %). Aprende lo nuevo (agenda 94 %, contactos 100 %...) pero la puerta lo rechaza por poco (errores
+  1,84 -> 2,05 %): no se instala. La base para la puerta se genera en `lcm/modelos/base_metricas.json` (no se sube). Detalle:
+  `docs/PARCHE_646_ORQUESTA.md`.
+
+<!-- SOMA_645_GITHUB_ESTABLE -->
+### GitHub sin sorpresas y publicacion 641-645 (645)
+- Las comprobaciones que cuentan van en maquinas fijas (ubuntu-24.04, macos-26): GitHub ya no las cambia por su cuenta. Un
+  trabajo de aviso sigue a ubuntu-latest y macos-latest sin bloquear.
+- `tools/github_check.py` reproduce la CI antes de subir con el gcc de GitHub, gcc 15 y gcc 12 (`tools/compiladores_github.sh`
+  los instala); `CLAUDE.md` lo hace obligatorio en cada parche. Fuera cinco `a-*.d` que se colaron en el 643-644.
+- Los tres fallos que quedaban en GitHub: el lanzador prepara el TLS en un hilo y no deja sin respuesta a la prueba 278 (macOS);
+  `test_sbc_608` se omite sin ffmpeg (Ubuntu 26.04 ya no lo trae); `fault-check` vuelve a Ubuntu 24.04.
+  Detalle: `docs/PARCHE_645_GITHUB_ESTABLE.md`.
+
+<!-- SOMA_644_LANZADORES -->
+### Todas las aplicaciones en el menu (644)
+- Las categorias de Inicio se cortaban a las 9 aplicaciones: en Crear no salian Montaje ni Presentaciones, y en El equipo
+  faltaban SSH, VPN, Primeros pasos, El Minero y Red local. Ahora cabe el catalogo entero, el compilador lo comprueba y
+  `escritorio lateral prueba` mira categoria a categoria que no falte ninguna. Detalle: `docs/PARCHE_644_LANZADORES.md`.
+
+<!-- SOMA_643_PROGRAMAS_MODULO -->
+### Los programas grandes fuera del nucleo (643)
+- La IA local, el reproductor de video, el navegador aislado, la voz, JavaScript, C, Python y el modelo del traductor de ordenes
+  (LCM) salen de la imagen del nucleo x86_64 y van en el modulo de arranque `programas.mod`, con su huella SHA-256 compilada en
+  el nucleo. La imagen baja de 41 a 29 MiB (31 % del limite) y ya no crece cuando crecen estos programas. Sin el modulo el sistema
+  arranca igual. Detalle: `docs/PARCHE_643_PROGRAMAS_MODULO.md`.
+
+<!-- SOMA_642_GCC15 -->
+### GitHub con gcc 15 (642, prioridad 0)
+- GitHub Actions usa ahora gcc 15 y todo fallaba. Arreglado: `put()` en `red.c`, `smb.c` y 17 copias mas (el limite del bufer se
+  ve a simple vista; hace lo mismo), el nombre del proyecto de Montaje con `soma_str_put`, y `test_fuentes_517` (una declaracion
+  que faltaba y dos escapes `\x` ambiguos). Probado con gcc 15.2, gcc 13 y gcc 12. Detalle: `docs/PARCHE_642_GCC15.md`.
+
+<!-- SOMA_641_NUCLEO_96 -->
+### Mas sitio para el nucleo x86_64 (641)
+- La zona baja reservada pasa de 48 a 96 MiB: la imagen del nucleo puede llegar a 94 MiB (hoy 41, el 43,6 %). Probado con el mapa
+  de memoria del T480s, QEMU con UEFI (2 GiB y 512 MiB) y todas las comprobaciones de la CI. La prueba larga (soak) ya no falla
+  por una cache que se queda varias rondas. Detalle: `docs/PARCHE_641_NUCLEO_96.md`.
+
+<!-- SOMA_640_GITHUB -->
+### Puesta al dia para GitHub (640)
+- README con el aviso de la publicacion 622-639, CLAUDE.md al dia, temas `montaje` y `presentaciones` en los exportadores.
+- Las comprobaciones de GitHub Actions vuelven a pasar: dos pruebas que no compilaban (h264 616, vplay 252), una comparacion que
+  clang no aceptaba, aarch64 (funcion duplicada y la imagen que llegaba al monton: el mapa de QEMU virt sube 32 MiB), la imagen
+  x86_64 al 89 % (cinco buferes grandes al monton), el aviso de clave equivocada del LLM, las tablas de paginas en las pruebas de
+  fugas y la pantalla de un programa de ring 3 que el escritorio tapaba. Detalle: `docs/PARCHE_640_GITHUB.md`.
+
+<!-- SOMA_639_PRES_PRO -->
+### Presentaciones (6): tablas, graficos, patron y alinear (639)
+- Tablas (con estilo y una rejilla para escribir los datos) y graficos de columnas, barras, lineas, tarta y anillo; logo, pie de
+  pagina y numero en todas las diapositivas; alinear en la diapositiva. En PowerPoint salen como tablas, graficos y campos de
+  verdad, con las animaciones de entrada, y se vuelven a leer. La IA convierte tablas Markdown y bloques ```grafico.
+  Detalle: `docs/PARCHE_639_PRES_PRO.md`.
+
+<!-- SOMA_638_TACTIL_ELAN -->
+### Pantalla tactil ELAN del T480s (638)
+- Los informes de la ELAN 04f3:2398 (10 dedos, 116 bytes) llegaban partidos en paquetes de 64 y no se podian leer: ahora cada
+  transferencia pide el informe entero. Detalle: `docs/PARCHE_638_TACTIL_ELAN.md`.
+
+<!-- SOMA_637_TACTIL_REAL -->
+### Pantalla tactil de verdad (637)
+- Los toques valen tambien si la pantalla sigue en su modo raton (no acepto el modo multitactil), se lee el Contact ID que la
+  Melfas/LG de los ThinkPad declara constante, y `tactil` dice si hay pantalla, si acepto el modo y cuantos informes manda;
+  `tactil descriptor` saca su descriptor. Detalle: `docs/PARCHE_637_TACTIL_REAL.md`.
+
+<!-- SOMA_636_PRES_IA -->
+### Presentaciones (5): crear una presentacion con una frase (636)
+- «Crear con IA» en la ventana, `presenta ia <frase>` o el agente: el tema, cuantas, el estilo, para quien, 4:3, animaciones,
+  PDF o PowerPoint. El contenido sale de un archivo, del documento abierto, del modelo de IA, de la Wikipedia local o, si no
+  hay nada, de un esqueleto (y lo dice). Queda abierta, guardada sin pisar otra, y Ctrl+Z la deshace. Detalle:
+  `docs/PARCHE_636_PRES_IA.md`.
+
+<!-- SOMA_635_PRES_PPTX -->
+### Presentaciones (4): PowerPoint (635)
+- Abrir .pptx (leido SOLO en el servicio aislado mimesvc, ring 3: marcadores con el sitio del diseno o del patron, vinetas y
+  niveles, formas, imagenes, grupos, fondos, transiciones y notas) y exportar .pptx que abren PowerPoint, python-pptx y
+  LibreOffice (tema, adornos, textos, formas, imagenes recortadas, transiciones, notas). Detalle: `docs/PARCHE_635_PRES_PPTX.md`.
+
+<!-- SOMA_634_PRES_PRESENTAR -->
+### Presentaciones (3): presentar (634)
+- Pantalla completa con las transiciones (fundido, empuja, barrido, zoom) y las animaciones paso a paso; salta las ocultas; ir a
+  una diapositiva por su numero; pantalla en negro o blanco; vista del orador con la siguiente, las notas y el reloj. Boton
+  Presentar, Ctrl+Intro u orden `presenta presentar`. Detalle: `docs/PARCHE_634_PRES_PRESENTAR.md`.
+
+<!-- SOMA_633_PRES_VENTANA -->
+### Presentaciones (2): la ventana (633)
+- El editor: miniaturas que se ordenan arrastrando, la diapositiva con asas y guias que pegan, texto que se edita en su sitio
+  (viñetas, niveles con Tab), inspector del elemento y de la diapositiva, disenos y temas con vista previa, imagenes, formas,
+  notas, deshacer, copiar y pegar elementos, guardar, abrir y PDF. Icono en el panel. Detalle: `docs/PARCHE_633_PRES_VENTANA.md`.
+
+<!-- SOMA_632_PRES_NUCLEO -->
+### Presentaciones (1): el nucleo (632)
+- Presentaciones, el equivalente de PowerPoint: diapositivas con texto (vinetas, niveles, autoajuste), imagenes (decodificadas
+  en ring 3) y 7 formas; 8 temas, 8 disenos con huecos, transiciones, animaciones y notas; archivo .pres; exportar a PNG y PDF;
+  orden `presenta`. Detalle: `docs/PARCHE_632_PRES_NUCLEO.md`.
+
+<!-- SOMA_631_MONTAJE_RING3 -->
+### Montaje (10): exportar en ring 3 (631)
+- La codificacion H.264 + AAC al exportar pasa a un proceso aislado de ring 3 (vplay en modo codificar), en paralelo con la
+  composicion del siguiente fotograma; el nucleo valida todo lo que devuelve. La ventana repinta el progreso solo cuando avanza.
+  Musica y voces en off, en dos filas de la pista. Detalle: `docs/PARCHE_631_MONTAJE_RING3.md`.
+
+<!-- SOMA_630_MONTAJE_ACABADO -->
+### Montaje (9): el acabado (630)
+- Tira de miniaturas en la linea de tiempo (cada cuadro, su instante), cuatro estilos de titulo (abajo, centro, rotulo en banda,
+  creditos que suben) con varias lineas, voz en off grabada con el microfono sobre la vista previa (baja la musica sola),
+  WAV en el reproductor aislado y sonido normalizado a -16 dBFS al exportar. Detalle: `docs/PARCHE_630_MONTAJE_ACABADO.md`.
+
+<!-- SOMA_629_MONTAJE_IA -->
+### Montaje (8): el montaje automatico con IA (629)
+- "SOMA, haz un montaje con los videos de ayer": entiende la peticion (fechas, duracion, estilo, formato, musica, titulo), busca
+  el material por fecha, puntua cada fotograma, oye el pulso de la musica, elige lo mejor cortado al ritmo, monta y contesta.
+  Boton Automatico en la ventana y orden `montaje auto`. Detalle: `docs/PARCHE_629_MONTAJE_IA.md`.
+
+<!-- SOMA_628_MONTAJE_PRO -->
+### Montaje (7): herramientas profesionales (628)
+- Deshacer/rehacer (48 pasos), formatos 16:9, 9:16 y 1:1 con encaje por clip, preajustes de exportacion y calidad alta, J/K/L,
+  bordes con flechas, marcadores, iman, autoguardado y atajos (?). Detalle: `docs/PARCHE_628_MONTAJE_PRO.md`.
+
+<!-- SOMA_627_MONTAJE_FILTROS -->
+### Montaje (6): filtros, color y velocidad (627)
+- Por clip: 8 filtros (B/N, Sepia, Vivo, Calido, Frio, Cine, Antiguo, Drama), brillo, contraste, saturacion, temperatura y vineta,
+  y velocidad de 0,25x a 4x (el sonido la sigue). Dialogo Ajustes (A) con vista previa en vivo; etiquetas en la linea de tiempo.
+  Detalle: `docs/PARCHE_627_MONTAJE_FILTROS.md`.
+
+<!-- SOMA_626_MONTAJE_SONIDO -->
+### Montaje (5): el sonido (626)
+- Sonido de los clips con volumen, silencio y fundidos; musica de fondo (hasta 8, con bucle) que baja sola bajo las voces; forma
+  de onda en la linea de tiempo; vista previa con sonido; exportar con sonido AAC. Pestana Musica, pista de musica arrastrable,
+  dialogo Sonido (V), silenciar (M). Detalle: `docs/PARCHE_626_MONTAJE_SONIDO.md`.
+
+<!-- SOMA_625_AAC -->
+### Montaje (4): codificador AAC propio (625)
+- Codificador AAC-LC en enteros (MDCT por FFT, factores de escala por banda, Huffman 1-11, reserva de bits) y pista AAC en el
+  MP4 con lista de edicion. La grabacion de pantalla con sonido sale ahora en .mp4 (AAC) en vez de .mov (PCM).
+  Detalle: `docs/PARCHE_625_AAC.md`.
+
+<!-- SOMA_624_MONTAJE_APP -->
+### Montaje (3): la ventana del editor de video (624)
+- Aplicacion Montaje al estilo de iMovie: biblioteca con miniaturas, visor con vista previa real, linea de tiempo con arrastrar
+  para mover y recortar, cortar con S, transiciones, titulos y exportar con progreso. Icono en el panel y orden `montaje`.
+  Detalle: `docs/PARCHE_624_MONTAJE_APP.md`.
+
+<!-- SOMA_623_MONTAJE_PROYECTO -->
+### Montaje (2): proyecto, transiciones, titulos y exportar a MP4 (623)
+- Proyecto de hasta 64 clips (videos recortados o fotos con Ken Burns), transiciones corte/fundido/negro/desliza, titulos,
+  archivo .montaje, y exportacion en segundo plano a MP4 H.264 (480p a 1080p) con el codificador propio. Ordenes `montaje ...`.
+  Detalle: `docs/PARCHE_623_MONTAJE_PROYECTO.md`.
+
+<!-- SOMA_622_MONTAJE_DECOD -->
+### Montaje (1): fotogramas para editar (622)
+- El reproductor aislado tiene un modo "fotogramas": decodifica desde el punto pedido y entrega los fotogramas de uno en uno, sin
+  reloj, reducidos (promedio de area exacto) si se pide. Dos instancias a la vez (vpf_*). Orden `montaje fotogramas`. Base del
+  editor de video. Detalle: `docs/PARCHE_622_MONTAJE_DECOD.md`.
+
+<!-- SOMA_621_GITHUB -->
+### Puesta al dia para GitHub (621)
+- README con el aviso de la publicacion 539-620, CLAUDE.md al dia, tres temas nuevos en los exportadores (captura, equipo y
+  sistema) y el indice de documentos. Detalle: `docs/PARCHE_621_GITHUB.md`.
+- Arreglo: las pilas de los hilos pasan de 2 GiB a 384 GiB. En equipos con los dispositivos PCI desde 2 GiB (QEMU con OVMF y 2 GiB
+  de RAM) la pagina de guarda de una pila podia quitar el mapa de la Ethernet y parar el arranque (uno de cada diez, desde el 606).
+- `somafetch` ya no dice v0.2.
+
+<!-- SOMA_620_EMOJI -->
+### Emoji (620)
+- Emoji en color (Noto Emoji, 354) en todo el texto del sistema y un selector con Control+. (o la orden `emoji`): categorias,
+  recientes, flechas y Tab; lo elegido se escribe donde se estaba escribiendo. Detalle: `docs/PARCHE_620_EMOJI.md`.
+
+<!-- SOMA_619_HUELLA -->
+### Lector de huellas: deteccion (619)
+- Reconoce el lector del T480s (Synaptics 06cb:009a) y otros de ThinkPad, lo ensena en Ajustes > Privacidad y con la orden
+  `huella`, y la pantalla de bloqueo queda preparada para el dedo (sin controlador todavia: no se le manda nada al sensor).
+  Detalle: `docs/PARCHE_619_HUELLA.md`.
+
+<!-- SOMA_618_PRUEBAS -->
+### Pruebas al dia (618)
+- Tres pruebas que se habian quedado atras tras el 604 y el 607 (permiso del microfono, menu de GRUB con el modulo de fuentes y
+  region de fuentes del disco). Detalle: `docs/PARCHE_618_PRUEBAS.md`.
+
+<!-- SOMA_617_TACTIL -->
+### Pantalla tactil (617)
+- Pantallas tactiles USB (la del T480s y las de formato Windows) y punteros absolutos (la tableta de QEMU): tocar = clic,
+  arrastrar, mantener o dos dedos = clic derecho, dos dedos = desplazar. Orden `tactil`. Detalle: `docs/PARCHE_617_TACTIL.md`.
+
+<!-- SOMA_616_GRABACION_HD -->
+### Grabacion de pantalla en HD nativo (616)
+- Videos de la pantalla a tamano real y 30 tramas/s en H.264 (MP4; MOV con sonido), escritos mientras se graban (sin el limite
+  de 48 MiB). Codificador y contenedor propios, comparados bit a bit con ffmpeg. Detalle: `docs/PARCHE_616_GRABACION_HD.md`.
+
+<!-- SOMA_615_BATERIA -->
+### Bateria en la barra (615)
+- En un portatil, la pila con su % junto a la hora (ambar al 20 %, roja al 10 %, rayo al cargar); avisos al 20, 10 y 5 % y al
+  cargarse; un clic da la carga, el tiempo y el modo de energia. Detalle: `docs/PARCHE_615_BATERIA.md`.
+
+<!-- SOMA_614_CAPTURA_BARRA -->
+### Captura de pantalla en la barra (614)
+- Una camara en la barra: foto ya o en 5 s, video con o sin sonido y parar; grabando se ve un punto rojo. Detalle:
+  `docs/PARCHE_614_CAPTURA_BARRA.md`.
+
+<!-- SOMA_613_SMB -->
+### Carpetas compartidas de la red (613)
+- Orden `smb`: listar, bajar y subir archivos de Windows, Samba o un NAS (SMB2, NTLMv2, firma), en un proceso aislado; las
+  credenciales se pueden guardar. Detalle: `docs/PARCHE_613_SMB.md`.
+
+<!-- SOMA_612_BUSQUEDA -->
+### Busqueda global (612)
+- Al escribir en el orbe salen tambien los archivos de Mi unidad y los correos que lo contienen (por nombre y por contenido, sin
+  tildes ni mayusculas). Orden `buscar`. Detalle: `docs/PARCHE_612_BUSQUEDA.md`.
+
+<!-- SOMA_611_CORTAFUEGOS -->
+### Cortafuegos de entrada (611)
+- Servidor web y ping: todos, red local o nadie; cortar todo lo que entra; sigilo. Conexiones abiertas en Red local >
+  Conexiones; orden `cortafuegos`. Detalle: `docs/PARCHE_611_CORTAFUEGOS.md`.
+
+<!-- SOMA_610_REGISTRO -->
+### Registro del sistema (610)
+- El registro se guarda (cada minuto y al apagar) y se conserva el del arranque anterior; si la sesion no se cerro bien, se
+  avisa. Monitor del sistema > Registro, con filtros; orden `registro`. Detalle: `docs/PARCHE_610_REGISTRO.md`.
+
+<!-- SOMA_609_AVISOS -->
+### Centro de avisos (609)
+- Campana en la barra: los avisos con su hora, cuantos hay sin leer, «No molestar» y «Borrar todo». Orden `avisos`.
+  Detalle: `docs/PARCHE_609_AVISOS.md`.
+
+<!-- SOMA_608_BLUETOOTH_AUDIO -->
+### Auriculares Bluetooth (608)
+- Ajustes > Bluetooth: emparejar auriculares o un altavoz y todo el sonido va por ellos (A2DP, SBC a 44,1 kHz). Se reconectan
+  solos; `bluetooth audio` y `bluetooth conecta <n>`. Detalle: `docs/PARCHE_608_BLUETOOTH_AUDIO.md`.
+
+<!-- SOMA_607_FUENTES -->
+### Fuentes del sistema sin limite de espacio (607)
+- Las fuentes de SOMA van como modulo de arranque (`fuentes.srcfs`): sin los 4 MiB ni las 1023 entradas de la region del disco,
+  y tambien en el pendrive, donde antes no habia. Detalle: `docs/PARCHE_607_FUENTES.md`.
+
+<!-- SOMA_606_KASLR -->
+### Direcciones al azar y paginas de guarda (606)
+- El monton del nucleo y las pilas de los hilos cambian de sitio en cada arranque; las pilas de arranque, IST y de cada nucleo
+  tienen pagina de guarda. Detalle: `docs/PARCHE_606_KASLR.md`.
+
+<!-- SOMA_605_COPIAS -->
+### Copias de seguridad (605)
+- `copia hacer /usb/<medio> clave <contrasena>`: Mi unidad, cifrada (PBKDF2 + AES-GCM) e incremental (solo lo cambiado).
+  `copia restaura`: un archivo o todo, en su sitio o aparte. Detalle: `docs/PARCHE_605_COPIAS.md`.
+
+<!-- SOMA_604_PERMISOS -->
+### Permisos e indicador de privacidad (604)
+- Ajustes > Privacidad: camara, microfono, pantalla, Mi unidad y USB para las aplicaciones, el agente de IA y tus programas
+  (por defecto, todo como antes). En la barra se ve lo que esta en uso. Orden `permisos`. Detalle: `docs/PARCHE_604_PERMISOS.md`.
+
+<!-- SOMA_603_PAPELERA -->
+### Papelera (603)
+- Eliminar en Mi unidad mueve a /usuario/Papelera: Recuperar (vuelve a su sitio), Eliminar para siempre y Vaciar. Mayus+Supr
+  borra para siempre. Orden `papelera`. Detalle: `docs/PARCHE_603_PAPELERA.md`.
+
+<!-- SOMA_602_PLANIFICADOR -->
+### Planificador con prioridades y apropiacion (602)
+- Cuatro prioridades (audio, escritorio y entrada, normal, fondo), en turno de verdad entre iguales y con envejecimiento. Un
+  proceso de ring 3 se desaloja en cuanto el audio o el escritorio tienen trabajo: el retraso de un hilo interactivo con un
+  programa acaparando la CPU baja de 6,9 ms a 0,0 ms de media. Orden `planificador`. Detalle: `docs/PARCHE_602_PLANIFICADOR.md`.
+
+<!-- SOMA_601_ACCESIBILIDAD -->
+### Accesibilidad (601)
+- Lector de pantalla (dice la ventana al cambiar; Control+Alt+L lee la activa, en orden y por columnas), alto contraste, colores
+  invertidos o grises, lupa de 2x a 6x y teclas pegajosas. Ajustes > Accesibilidad y orden `accesibilidad`.
+  Detalle: `docs/PARCHE_601_ACCESIBILIDAD.md`.
+
+<!-- SOMA_600_IMPRESION -->
+### Imprimir sin controladores (600)
+- Impresoras de red IPP Everywhere: `imprimir buscar | usar <ip> | <archivo> [copias N] [doble] [gris] | estado`, y Imprimir en
+  el procesador de textos. PDF si la impresora lo acepta; si no, PWG Raster a 300 ppp. Detalle: `docs/PARCHE_600_IMPRESION.md`.
+
+<!-- SOMA_599_PROGRAMADOR_GRANDE -->
+### El Programador sin el tope de 64 KB (599)
+- Programas de hasta 2 MB (unas 50 000 lineas; antes 64 KB). El editor de SOMA Studio crece segun hace falta (32 MB, sin tope de
+  lineas; antes 256 KB y 65 536 lineas). SOMA-LANG: 4096 variables y 2048 funciones. La peticion al modelo crece con el prompt.
+  Los normalizadores dejan de ser cuadraticos. `wc` cuenta el archivo entero. Detalle: `docs/PARCHE_599_PROGRAMADOR_GRANDE.md`.
+
+<!-- SOMA_598_LLM_SIN_CORTES -->
+### Respuestas del modelo sin cortes (598)
+- SOMA ya no limita lo que escribe el modelo (antes 8192/16384 tokens, o lo que pidiera cada aplicacion: 3000, 6000...; el motor
+  local, 1024): solo el limite del propio modelo, o el que se fije con `llm-limites salida`. Todo va en streaming con plazo de
+  inactividad (antes un plazo de reloj de 35 s a 5 min devolvia la respuesta a medias o nada). Si el modelo para por su limite, se
+  le pide que siga (hasta 8 veces) y se junta. Nueva orden `llm-cortes`; la traza dice el limite enviado, por que paro y si SOMA
+  corto. Detalle: `docs/PARCHE_598_LLM_SIN_CORTES.md`.
+
+<!-- SOMA_597_BLUETOOTH_AJUSTES -->
+### Bluetooth: sin congelar el escritorio y su página en Ajustes (597)
+- `bluetooth` ya no para el escritorio (va en segundo plano). Nueva página Ajustes > Bluetooth: encender, mis dispositivos (estado
+  y Olvidar), buscar y emparejar, y el código de los teclados en grande. Detalle: `docs/PARCHE_597_BLUETOOTH_AJUSTES.md`.
+<!-- SOMA_596_BLUETOOTH_REARRANQUE -->
+### Bluetooth: no tocar el adaptador mientras rearranca (596)
+- Tras Intel Reset no se manda nada al adaptador hasta que vuelve; luego se reaniman EP0 y los extremos (o se reexplora el USB si
+  el puerto se desactivó) y se pregunta la versión. Detalle: `docs/PARCHE_596_BLUETOOTH_REARRANQUE.md`.
+<!-- SOMA_595_BLUETOOTH_SIN_AVISO -->
+### Bluetooth: seguir aunque no llegue el aviso de arranque (595)
+- Si el aviso no llega, se pregunta la versión y, si el firmware ya está en marcha, se sigue. `bluetooth diag` da los códigos xHCI
+  de los fallos y cuándo pasaron. Detalle: `docs/PARCHE_595_BLUETOOTH_SIN_AVISO.md`.
+<!-- SOMA_594_BLUETOOTH_ARRANQUE -->
+### Bluetooth: el arranque del firmware en el T480s (594)
+- El firmware ya se cargaba y se aceptaba en el T480s; faltaba ver su aviso de arranque, que puede llegar por bulk: el modo
+  cargador sigue hasta que arranca. Detalle: `docs/PARCHE_594_BLUETOOTH_ARRANQUE.md`.
+<!-- SOMA_593_BLUETOOTH_DIAG -->
+### Bluetooth: `bluetooth diag` (593)
+- Lo que contestó el adaptador al cargar el firmware y lo que pasó en el USB (extremos, trozos recibidos, último envío). Para
+  encontrar por qué el T480s no carga el firmware. Detalle: `docs/PARCHE_593_BLUETOOTH_DIAG.md`.
+<!-- SOMA_592_BLUETOOTH_CARGADOR -->
+### Bluetooth: el firmware en el T480s de verdad (592)
+- En modo cargador el Intel 8265 contesta a Secure Send por bulk con eventos sueltos (no dentro de un ACL): por eso el T480s decía
+  «el adaptador rechazo la cabecera del firmware». El error dice ahora si no contestó o con qué estado. Detalle:
+  `docs/PARCHE_592_BLUETOOTH_CARGADOR.md`.
+<!-- SOMA_591_BLUETOOTH_SC -->
+### Bluetooth (3): emparejamiento seguro y teclados con código (591)
+- LE Secure Connections (ECDH P-256 con la clave del dispositivo comprobada en la curva, f4/f5/f6) y código de 6 cifras para los
+  teclados: SOMA lo enseña en pantalla y se teclea en el teclado. Detalle: `docs/PARCHE_591_BLUETOOTH_SC.md`.
+<!-- SOMA_590_BLUETOOTH_LE -->
+### Bluetooth (2): ratones y teclados de bajo consumo (590)
+- `bluetooth empareja` y `bluetooth olvida`: ratones y teclados Bluetooth LE emparejados (sin código), cifrados y con su HID por
+  GATT; se reconectan solos. Todo lo que llega por radio, en el proceso aislado; el núcleo acota cada movimiento y tecla. Las
+  claves, en `/etc/secreto/bluetooth.conf`. Detalle: `docs/PARCHE_590_BLUETOOTH_LE.md`.
+<!-- SOMA_589_BLUETOOTH -->
+### Bluetooth (1): encender y buscar (589)
+- El adaptador Bluetooth del T480s (Intel 8265, con su firmware) y cualquier adaptador USB estándar: orden `bluetooth` para
+  encender, apagar y buscar dispositivos cercanos (clásicos y de bajo consumo). La pila va en un proceso aislado de ring 3;
+  el núcleo solo mueve paquetes. Por defecto, apagado. Detalle: `docs/PARCHE_589_BLUETOOTH.md`.
+<!-- SOMA_588_COMPRESOR_AISLADO -->
+### El Compresor, fuera del núcleo (588)
+- ZIP, TAR, 7z, RAR y los comprimidos de un solo archivo se reconocen, listan, descomprimen y descifran en un proceso aislado de
+  ring 3 (`arcsvc`), uno por operación; el núcleo solo le da los bytes y decide dónde se escribe. Un archivo que rompa un lector
+  ya no tumba el sistema. Detalle: `docs/PARCHE_588_COMPRESOR_AISLADO.md`.
+<!-- SOMA_587_HORA_RED -->
+### La hora por la red (587)
+- El sistema pone la hora solo al arrancar y cada 12 horas con la cabecera Date de varios servidores HTTPS (certificado verificado,
+  dos que coincidan), por el cliente aislado. Desde entonces se comprueba la caducidad de los certificados. Orden `hora red`.
+  Detalle: `docs/PARCHE_587_HORA_RED.md`.
+<!-- SOMA_586_ACTUALIZA_SEGURA -->
+### Actualizar sin miedo: la versión nueva a prueba y la vuelta a la anterior (586)
+- Al grabar una versión nueva en el pendrive, la de antes se guarda y la nueva arranca a prueba: si no llega al escritorio, el
+  siguiente arranque vuelve solo a la anterior. Entrada «SOMA - Versión anterior» en el menú y orden `actualizacion`.
+  Detalle: `docs/PARCHE_586_ACTUALIZA_SEGURA.md`.
+<!-- SOMA_585_CAJA_FUERTE -->
+### La caja fuerte: una carpeta de Mi unidad cifrada (585)
+- Lo que se guarda en `/usuario/Caja fuerte` va cifrado (AES-128-GCM) con la clave del llavero de la sesión y solo se lee tras
+  desbloquear. Orden `caja`. Los nombres no se cifran; hasta 32 MB por archivo. Detalle: `docs/PARCHE_585_CAJA_FUERTE.md`.
+<!-- SOMA_584_REPOSO -->
+### Reposo con la pantalla apagada (584)
+- Con la tapa cerrada o `reposo`: el escritorio deja de dibujar (de 20 a 1 despertar por segundo), se apaga la luz, el procesador
+  ahorra, se pausa el vídeo y, al volver, se pide la contraseña si la hay. Suspender a RAM (S3) espera a un controlador de la
+  gráfica Intel. Detalle: `docs/PARCHE_584_REPOSO.md`.
+<!-- SOMA_583_MEDIA_WEBM -->
+### MKV y WebM (VP9 y Opus) en el reproductor aislado (583)
+- SOMA Media abre MKV y WebM con vídeo H.264, H.265 o VP9 (libvpx) y sonido AAC u Opus (libopus), en el proceso aislado de
+  ring 3, con saltos por los Cues. Detalle: `docs/PARCHE_583_MEDIA_WEBM.md`.
+<!-- SOMA_582_MEDIA_HEVC -->
+### H.265 (HEVC) en el reproductor aislado (582)
+- SOMA Media reproduce MP4 con vídeo H.265 de 8 bits (`hvc1` y `hev1`) con libhevc, el decodificador de Android, en el proceso
+  aislado de ring 3. Detalle: `docs/PARCHE_582_MEDIA_HEVC.md`.
+<!-- SOMA_581_MEDIA_AUDIO -->
+### MP3, FLAC y Ogg Vorbis en el reproductor aislado (581)
+- SOMA Media reproduce MP3 (minimp3), FLAC (dr_flac) y Ogg Vorbis (stb_vorbis) en el proceso aislado de ring 3, con pausa y
+  saltos. Con un vídeo pesado, el sonido va primero y la imagen se ve aunque sea a saltos. Detalle: `docs/PARCHE_581_MEDIA_AUDIO.md`.
+<!-- SOMA_580_MEDIA_MP4 -->
+### MP4 (H.264 y AAC) en el reproductor, aislado y hasta 1080p (580)
+- SOMA Media reproduce MP4, M4V, MOV y M4A en el reproductor aislado de ring 3 (el de YouTube), con pantalla completa, pausa y
+  saltos. El reproductor aislado pasa de 854×480 a 1080p; los fotogramas ocupan memoria solo si el vídeo la usa.
+  Detalle: `docs/PARCHE_580_MEDIA_MP4.md`.
+<!-- SOMA_579_MEDIA_COMPLETA -->
+### El reproductor, a pantalla completa y con la imagen suave (579)
+- SOMA Media pasa a pantalla completa con F, doble clic, el botón de la imagen o `media completa`: imagen ajustada sin deformar,
+  barra que se esconde sola, teclas y ratón para pausar, saltar y salir (Esc). El vídeo ampliado se escala en bilineal (antes, a
+  bloques), en la ventana y a pantalla completa. Detalle: `docs/PARCHE_579_MEDIA_COMPLETA.md`.
+<!-- SOMA_578_PRUEBAS_AL_DIA -->
+### Las pruebas, al día (578)
+- Las pruebas de la e1000e vuelven a enlazar tras el 575, y la de la región de fuentes avisa (en vez de fallar) con menos de
+  512 KiB libres; falla por debajo de 384. Detalle: `docs/PARCHE_578_PRUEBAS_AL_DIA.md`.
+<!-- SOMA_577_EMULADORES_FUERA -->
+### Los emuladores de consolas, fuera del núcleo (577)
+- Mega Drive, Master System, Game Gear, NES y Super Nintendo emulan en un proceso de ring 3 por partida (`emusvc`), con la ROM
+  como única entrada y sin archivos, red, pantalla ni sonido; el núcleo x86_64 ya no lleva ningún emulador (152 KB menos de
+  código). Cada cuadro sigue yendo a un núcleo secundario, ahora como hilo de ese proceso, y responde él mismo. Si una ROM rompe
+  el emulador, se avisa y se para el juego; el sistema sigue. `make consolas-check` lo prueba con las cuatro consolas.
+  Detalle: `docs/PARCHE_577_EMULADORES_FUERA.md`.
+<!-- SOMA_576_DIRECCIONES_AZAR -->
+### Los programas de ring 3, en direcciones al azar (576)
+- Los programas de usuario (los servicios aislados que leen lo que llega de Internet: web, imágenes, PDF, correo, red, TLS; Python,
+  JavaScript y el compilador de C) se enlazan como PIE estático y el núcleo los carga en un sitio al azar de su área de 12 MiB; la
+  pila de todo proceso, en una página al azar de 4 MiB. Un fallo de memoria en uno de ellos ya no se explota con direcciones sabidas
+  de antemano. El informe de un fallo dice dónde se cargó y la dirección dentro del ELF. `soma.aslr=off` lo apaga.
+  Detalle: `docs/PARCHE_576_DIRECCIONES_AZAR.md`.
+<!-- SOMA_575_AVISOS -->
+### La red, ACPI y los servicios aislados avisan en vez de sondear (575)
+- La tarjeta de red (virtio-net con MSI-X; Intel e1000e, la del T480s por cable, con MSI) avisa con una interrupción al recibir, y
+  `netd` en reposo pasa de 10-40 a 1 despertar por segundo. El SCI de ACPI llega por el IOAPIC (tapa, botón de encendido, EC) y
+  `acpisci` pasa de 10 a 1. El servicio aislado de ring 3 ya no mira cada 100 ms si tiene trabajo. Escritorio vacío en QEMU: de
+  ~90 a ~30 despertares por segundo. Sin modo APIC, todo como antes. Detalle: `docs/PARCHE_575_AVISOS.md`.
+<!-- SOMA_574_RENDIMIENTO -->
+### Rendimiento: el antes y el después, y cómo medirlo en el T480s (574)
+- `docs/RENDIMIENTO.md` recoge lo conseguido en QEMU (escritorio vacío: de ~2.000 a ~90 despertares por segundo y del 90 % al
+  97-99 % en HLT; ventanas quietas de ~63 % a 93-95 %) y el procedimiento para medir el consumo en vatios en el T480s con `bateria`.
+  `make perf-check` pasa a exigir lo de ahora con margen (8 % vacío, 25 % con una ventana, 250 despertares).
+<!-- SOMA_573_IA_CIFRADA -->
+### La IA de la red local, cifrada (573)
+- El lanzador del servidor de IA abre un puerto con TLS (8443, `tools/ia_tls.py`) delante del servidor de siempre, con un
+  certificado propio para su IP. En SOMA, `llm-config tls` pide el certificado al lanzador, lo fija en `/etc/tls_confianza.pem`
+  (solo se confía en ese) y cambia el servidor a `https://`. HTTP sigue funcionando. Detalle: `docs/PARCHE_573_IA_CIFRADA.md`.
+<!-- SOMA_572_COPIA_CON_RED -->
+### Las copias con la memoria de los procesos, con red (572)
+- Las copias entre el núcleo y un proceso de ring 3 se hacen con `rep movsb` y una tabla de recuperación: si la página del
+  proceso falta en el momento de copiar, el fallo ya no tumba el sistema; la llamada devuelve EFAULT. Antes dependía solo de la
+  comprobación previa. Además, la copia es más rápida que el bucle byte a byte. Detalle: `docs/PARCHE_572_COPIA_CON_RED.md`.
+<!-- SOMA_571_FUZZ_ARCHIVOS -->
+### Fuzzers para lo que llega de fuera: discos, comprimidos, consolas y partituras (571)
+- `make fuzz-archivos` estropea volúmenes exFAT, NTFS y ext4, archivos ZIP, TAR, GZ, XZ, BZ2, 7z y RAR, ROM y partidas guardadas de
+  NES, Master System, Super Nintendo y Mega Drive, y partituras ABC, y los lee con ASan y UBSan (una pasada corta va en `make test`).
+  Ha encontrado y quedan arreglados: en NTFS, una lectura fuera del registro con el nombre de un atributo dañado, un desbordamiento
+  al recorrer un índice dañado, una fuga de memoria y un desplazamiento indefinido; en las partidas guardadas de Super Nintendo,
+  lecturas fuera de la tabla de muestras de una voz; en NES y Mega Drive, tres operaciones indefinidas con datos dañados.
+  Detalle: `docs/PARCHE_571_FUZZ_ARCHIVOS.md`.
+<!-- SOMA_570_CONSOLA_CON_LLAVE -->
+### La terminal de texto pide la contraseña de la sesión (570)
+- Con contraseña de sesión puesta, elegir «SOMA - Terminal (modo texto)» en el menú de arranque daba una terminal completa (por
+  teclado o por la consola serie) sin pasar por la pantalla de bloqueo. Ahora la terminal pide la contraseña antes de aceptar
+  órdenes, y lo mismo si el escritorio se cierra estando bloqueado. Sin contraseña puesta no cambia nada.
+  Detalle: `docs/PARCHE_570_CONSOLA_CON_LLAVE.md`.
+<!-- SOMA_569_REPOSO_VACIO -->
+### Menos despertares con el escritorio vacío (569)
+- Con el escritorio vacío y SOMA sin trabajo, el bucle del escritorio duerme hasta 50 ms (antes 8: 125 despertares por segundo).
+  El servidor web ya no mira 20 veces por segundo si hay visitas: la pila TCP le avisa. `netd`, tras 30 s sin tráfico, mira cada
+  100 ms, y cualquier envío lo vuelve a poner a 1 ms; sin tarjeta WiFi, su gestor mira cada 2 s. En QEMU: de 219 a 88 despertares por segundo y del 96 % al 98 % en HLT.
+  Detalle: `docs/PARCHE_569_REPOSO_VACIO.md`.
+<!-- SOMA_568_BARRA_CAJONES -->
+### El Monitor del sistema en la barra; Ajustes y Calendario, siempre colgados de ella (568)
+- Nuevo icono del Monitor del sistema a la izquierda de la red: abre el monitor como cajón pegado a la barra, igual que Ajustes,
+  el Calendario, la ayuda y el menú de apagar. Ajustes, el Calendario y el Monitor salen así también desde el panel de SOMA o
+  Inicio (Ajustes, en la página en la que estuviera). Mientras cuelgan de la barra no tienen botones de ventana: se recogen con
+  su icono, Esc o un clic fuera; arrastrando el título se despegan y vuelven a ser ventanas normales, con sus botones.
+  Detalle: `docs/PARCHE_568_BARRA_CAJONES.md`.
+<!-- SOMA_567_PANEL_SUAVE -->
+### El panel de SOMA entra sin sacudir el escritorio (567)
+- Al abrir o cerrar el panel con ventanas abiertas, antes se estrechaba la copia entera del escritorio (fondo incluido) y al final
+  se pintaba de golpe el fondo a su tamaño y las ventanas recolocadas. Ahora el fondo se queda quieto, tal y como queda, y solo se
+  mueven las ventanas con su sombra; al terminar, su copia se funde en 120 ms con las ventanas pintadas de verdad.
+  Detalle: `docs/PARCHE_567_PANEL_SUAVE.md`.
+<!-- SOMA_566_PROGRAMADOR_PEQUENOS -->
+### El programador, para modelos pequeños (566)
+- SOMA-LANG acepta comas finales, `lista.push(a, b, c)` y llamar a funciones declaradas más abajo, y sus errores dicen qué se
+  esperaba («Sobran argumentos: se esperaba ')' y aparece ','» en vez de «)»). El programador ya no se rinde en silencio cuando el
+  modelo contesta sin código, da pistas concretas y, si la tarea es un juego, recibe un ejemplo de juego verificado.
+  Detalle: `docs/PARCHE_566_PROGRAMADOR_PEQUENOS.md`.
+<!-- SOMA_565_IA_SIN_RAZONAR -->
+### «El modelo no ha contestado» cuando sí contestó (565)
+- Con un modelo que razona antes de contestar, Partituras (y Documentos, Hoja, Oficina, Noticias, Problemas e Investigar) decía
+  que el modelo no había contestado si gastaba todo el espacio razonando. Ahora se le pide otra vez, con el doble de espacio y que
+  conteste directamente; y si tampoco, el aviso explica lo que ha pasado. Detalle: `docs/PARCHE_565_IA_SIN_RAZONAR.md`.
+<!-- SOMA_564_CAPTURA_AVISADA -->
+### El servicio de captura duerme hasta que le piden algo (564)
+- Sin grabar, el hilo de las capturas de pantalla ya no mira cada 50 ms si tiene trabajo: duerme hasta que se lo piden (y la
+  captura se hace al momento). 20 despertares por segundo menos en reposo. Detalle: `docs/PARCHE_564_CAPTURA_AVISADA.md`.
+<!-- SOMA_563_AJUSTES_FUENTE -->
+### La versión de Ajustes, sin recorrer las fuentes (563)
+- Corrige un coste del 559: con Ajustes abierto y quieto, buscar la fuente en la lista se llevaba el 5 % de la CPU. Ahora la CPU
+  activa baja del 13 % al 7 %. Lo que se ve es idéntico. Detalle: `docs/PARCHE_563_AJUSTES_FUENTE.md`.
+<!-- SOMA_562_RELOJ_SIN_TIC -->
+### Reposo sin tic fijo (562)
+- Con la CPU sin trabajo, el reloj ya no interrumpe cada milisegundo: se programa para cuando despierte el primer hilo dormido y,
+  al despertar, se recupera el tiempo transcurrido. En reposo, las interrupciones del reloj bajan de 1.000 a ~210 por segundo, y
+  el reloj va más exacto que antes (desviación de 0-2 por mil frente al TSC). `irq reposo on|off`. Solo x86_64.
+  Detalle: `docs/PARCHE_562_RELOJ_SIN_TIC.md`.
+<!-- SOMA_561_HILOS_AVISADOS -->
+### Hilos que duermen hasta que se les avisa (561)
+- Los hilos de las teclas especiales y de la aplicación Memoria ya no miran cada 20-40 ms si tienen trabajo: duermen hasta que se
+  les avisa. La espera del escritorio deja de despertar de más. Con el escritorio vacío, los despertares bajan a ~240 por segundo
+  (eran ~1.180 en el 559) y la CPU activa en QEMU, al 3 %. Lo que se ve es idéntico. Detalle: `docs/PARCHE_561_HILOS_AVISADOS.md`.
+<!-- SOMA_560_ESCRITORIO_ESPERA -->
+### El escritorio espera a que pase algo (560)
+- Con todo quieto, el bucle del escritorio duerme hasta el siguiente latido (como mucho 8 ms) en vez de 1 ms, y las teclas, el
+  ratón, el texto de la consola y los turnos de pantalla lo despiertan al instante. Los despertares del sistema en reposo bajan
+  de ~1.180 a ~400-590 por segundo. Si algo cambia en pantalla duerme 1 ms como antes. `escritorio espera on|off`.
+  Detalle: `docs/PARCHE_560_ESCRITORIO_ESPERA.md`.
+<!-- SOMA_559_AJUSTES_QUIETOS -->
+### Ajustes dice cuándo cambia (559)
+- En sus páginas sin datos vivos (Apariencia, Fuentes, Pantalla, Iconos, Acerca de, Avisos), abierta y quieta, la CPU pasa a
+  estar activa el 16 % del tiempo (antes, el 37 %), sin más memoria. Las páginas con datos vivos se pintan como siempre. Lo que
+  se ve es idéntico. Detalle: `docs/PARCHE_559_AJUSTES_QUIETOS.md`.
+<!-- SOMA_558_PROGRAMAR_QUIETO -->
+### Programar dice cuándo cambia, y las copias de ventana solo se guardan en el latido (558)
+- Con Programar abierto y quieto, la CPU pasa a estar activa el 11 % del tiempo (antes, el 35 %). Mientras SOMA trabaja o corre
+  un programa se pinta como siempre. A cambio, la copia de la ventana ocupa 4,4 MiB de RAM mientras está abierta.
+- Corrige que una ventana con versión pudiera quedarse con un estado viejo si una tecla o un clic repintaba el escritorio a mitad
+  (Programar no mostraba «Programa lanzado.» tras abrir una página en el Navegador). Detalle: `docs/PARCHE_558_PROGRAMAR_QUIETO.md`.
+<!-- SOMA_557_MEDIA_QUIETA -->
+### Media dice cuándo cambia (557)
+- Con Media abierta y quieta, la CPU pasa a estar activa el 16,5 % del tiempo (antes, el 33 %). Mientras reproduce se pinta
+  como siempre. Lo que se ve es idéntico. A cambio, la copia de la ventana ocupa 1,9 MiB de RAM mientras está abierta.
+  Detalle: `docs/PARCHE_557_MEDIA_QUIETA.md`.
+<!-- SOMA_556_YOUTUBE_QUIETO -->
+### YouTube dice cuándo cambia (556)
+- Con YouTube abierto y quieto, la CPU pasa a estar activa el 15 % del tiempo (antes, el 37,5 %). Mientras reproduce, carga o
+  busca se pinta como siempre. Lo que se ve es idéntico. A cambio, la copia de la ventana ocupa 4,4 MiB de RAM mientras está
+  abierta. Detalle: `docs/PARCHE_556_YOUTUBE_QUIETO.md`.
+<!-- SOMA_555_MEDIOS_QUIETOS -->
+### Captura, Cámara y Grabadora dicen cuándo cambian (555)
+- Con una de ellas abierta y quieta, la CPU pasa a estar activa el 12-14 % del tiempo (antes, el 36-38 %). Mientras graban o
+  transcriben se siguen pintando como siempre. Lo que se ve es idéntico. A cambio, la copia de la ventana ocupa 1,6-1,8 MiB de
+  RAM mientras está abierta. Detalle: `docs/PARCHE_555_MEDIOS_QUIETOS.md`.
+<!-- SOMA_554_TRES_QUIETAS -->
+### Wikipedia, Discos y Noticias, en el latido tranquilo (554)
+- Con una de ellas abierta y quieta, la CPU pasa a estar activa el 15 % del tiempo (antes, el 35-37 %; Noticias sin red, el
+  21 %). Sus animaciones, la fecha y los «hace 5 min» se siguen pintando igual. Lo que se ve es idéntico. A cambio, la copia
+  de la ventana ocupa 3-4,4 MiB de RAM mientras está abierta.
+  Detalle: `docs/PARCHE_554_TRES_QUIETAS.md`.
+<!-- SOMA_553_MAQUETADOR_QUIETO -->
+### El Maquetador dice cuándo cambia (553)
+- Con un documento abierto en la ventana del Maquetador y quieta, la CPU pasa a estar activa el 12 % del tiempo (antes, el
+  33-35 %). Corrige además que el Procesador de textos que queda detrás no cambiara a la fuente al pulsar Tab en el Maquetador.
+  Detalle: `docs/PARCHE_553_MAQUETADOR_QUIETO.md`.
+<!-- SOMA_552_NAVEGADOR_QUIETO -->
+### El navegador dice cuándo cambia (552)
+- Con una página quieta, la CPU pasa a estar en reposo el 84 % del tiempo (antes, el 26-28 %; la CPU del anfitrión baja del
+  72 % al 18 %). Las páginas que cargan o tienen algo en marcha se siguen dibujando como siempre. Lo que se ve es idéntico.
+  Detalle: `docs/PARCHE_552_NAVEGADOR_QUIETO.md`.
+<!-- SOMA_551_ARCHIVOS_QUIETOS -->
+### Archivos dice cuándo cambia (551)
+- Con Archivos abierto y quieto, la CPU pasa a estar en reposo el 86 % del tiempo (antes, el 70 %). Mientras se hacen las
+  miniaturas de la cuadrícula se sigue dibujando como siempre. Lo que se ve es idéntico.
+  Detalle: `docs/PARCHE_551_ARCHIVOS_QUIETOS.md`.
+<!-- SOMA_550_NOTAS_QUIETAS -->
+### Notas dice cuándo cambia (550)
+- Con Notas abierta y quieta, la CPU pasa a estar en reposo el 86 % del tiempo (antes, el 70 %): solo se repinta cuando
+  escribes, cuando SOMA escribe en vivo o cuando parpadea el cursor. Lo que se ve es idéntico.
+  Detalle: `docs/PARCHE_550_NOTAS_QUIETAS.md`.
+<!-- SOMA_549_PDF_QUIETO -->
+### El lector de PDF dice cuándo cambia; abrir archivos ya no deja la ventana atrasada (549)
+- Con el lector de PDF abierto y quieto, la CPU pasa a estar en reposo el 90 % del tiempo (antes, el 67 %).
+- Corrige un fallo de los parches 546 y 548 que salió con el PDF: si se abría un archivo desde la consola o el agente y el
+  escritorio dibujaba la ventana mientras se decodificaba, se quedaba la versión sin el documento hasta tocar algo. Ahora la
+  versión sube también al terminar de abrir (PDF, visor de imágenes y Dibujar). Detalle: `docs/PARCHE_549_PDF_QUIETO.md`.
+<!-- SOMA_548_IMAGENES_QUIETAS -->
+### El visor de imágenes dice cuándo cambia (548)
+- Con el visor abierto y quieto, la CPU pasa a estar en reposo el 84 % del tiempo (antes, el 63 %). Mientras se hacen las
+  miniaturas de la galería se sigue dibujando como siempre. Lo que se ve es idéntico. Detalle: `docs/PARCHE_548_IMAGENES_QUIETAS.md`.
+<!-- SOMA_547_TERMINAL_QUIETA -->
+### La Terminal dice cuándo cambia (547)
+- Con la Terminal abierta y quieta, la CPU pasa a estar en reposo el 95 % del tiempo (antes, el 70 %): solo se repinta cuando
+  llega texto, cuando escribes o cuando parpadea el cursor. Lo que se ve es idéntico. Detalle: `docs/PARCHE_547_TERMINAL_QUIETA.md`.
+<!-- SOMA_546_APPS_QUIETAS -->
+### Dibujar dice cuándo cambia (546)
+- Con Dibujar abierto y quieto, la CPU pasa a estar en reposo el 95 % del tiempo (antes, el 64-70 %): su ventana ya no se
+  recompone 25 veces por segundo. Mientras la IA dibuja, se repinta como siempre. Lo que se ve es idéntico.
+  Detalle: `docs/PARCHE_546_APPS_QUIETAS.md`.
+<!-- SOMA_545_LATIDO_QUIETO -->
+### Con todo quieto, el escritorio solo repinta la barra (545)
+- Si ninguna ventana ha cambiado (y todas son de aplicaciones que avisan de sus cambios), el latido del escritorio solo vuelve a
+  pintar la barra en lugar de la pantalla entera. Con el Monitor, la Hoja o la Calculadora abiertos y quietos, la CPU pasa a estar
+  en reposo el 86-90 % del tiempo (antes, el 69-70 %). Lo que se ve es idéntico, píxel a píxel. `escritorio latido on|off`.
+  Detalle: `docs/PARCHE_545_LATIDO_QUIETO.md`.
+<!-- SOMA_544_PIXELES_IGUALES -->
+### Ni un píxel distinto: `make pixeles-ref` y `make pixeles-check` (544)
+- Captura cada pantalla en QEMU con el reloj fijo y sin red, antes y después de un cambio, y dice si alguna difiere en un solo
+  píxel (lo que se mueve solo, como el orbe de la barra o un cursor, no cuenta). Detecta un cambio de una unidad en un color.
+  Detalle: `docs/PARCHE_544_PIXELES_IGUALES.md`.
+<!-- SOMA_543_RAM_MINIMA -->
+### Si falta memoria para arrancar, el menú lo dice (543)
+- Con menos de 64 MiB de RAM, GRUB no puede cargar el núcleo. Antes solo salía «error: out of memory» y «you need to load the
+  kernel first», y nada por la consola serie; ahora el menú de QEMU explica en castellano que falta memoria y cuánta hace falta,
+  también por la serie. Detalle: `docs/PARCHE_543_RAM_MINIMA.md`.
+<!-- SOMA_542_PRUEBA_DUENOS -->
+### Las pruebas de memoria ya no culpan a quien no es (542)
+- Las pruebas de ventanas (`escritorio prueba`, `escritorio prueba todas` y la matriz de Horizonte) descuentan lo que reservan las
+  demás aplicaciones mientras se mide: los 3,9 MiB que el navegador reserva al terminar de cargar después de cerrarse se le
+  apuntaban al visor de imágenes, que no tiene ninguna fuga.
+- `soak-check` ya no confunde una caché que va y viene con una fuga, y falla si en la segunda mitad la prueba de ventanas marca
+  alguna aplicación. Detalle: `docs/PARCHE_542_PRUEBA_DUENOS.md`.
+<!-- SOMA_541_FUZZ_WEB_ENLAZA -->
+### El fuzzing del motor web vuelve a funcionar y entra en `make ci` (541)
+- `make fuzz-web` no enlazaba desde el parche 526 (le faltaba el lienzo propio del texto del canvas) y nadie lo vio porque no se
+  ejecutaba en la CI. Ahora enlaza y pasa 20 000 casos; `make test` (y por tanto `make ci`) hace una pasada corta de `fuzz-web` y
+  `fuzz-js`, obligatoria en Linux x86_64. Detalle: `docs/PARCHE_541_FUZZ_WEB_ENLAZA.md`.
+<!-- SOMA_540_FWCFG_UNA_VEZ -->
+### El escritorio ya no pregunta a QEMU en cada vuelta si es una prueba (540)
+- Se pregunta una vez y se recuerda. En QEMU con una entrada de prueba el escritorio vacío gastaba un 25 % más de CPU del
+  anfitrión (13 % en lugar de 17-18 %). En un equipo real no cambia nada. Detalle: `docs/PARCHE_540_FWCFG_UNA_VEZ.md`.
+<!-- SOMA_539_MEDIDA_BASE -->
+### Medir el consumo: `make perf-check` (539)
+- `tools/perfil_reposo.py` arranca SOMA en QEMU y, con el escritorio vacío y con cada aplicación abierta y quieta, mide cuánto
+  tiempo está la CPU detenida, en qué funciones se va el resto, cuántas veces por segundo despierta cada hilo y cuánta memoria
+  cuesta abrir y cerrar la aplicación. Es la referencia de los parches que bajan el consumo. Detalle: `docs/PARCHE_539_MEDIDA_BASE.md`.
+<!-- SOMA_538_GITHUB -->
+### Listo para GitHub: README, CLAUDE.md, exportadores e índice al día (538)
+- El README cuenta lo nuevo de los parches 509 a 537 (el navegador, la memoria, la Wikipedia con `zim_a_soma.py`, la fluidez y
+  Seppia con 1M de contexto); `CLAUDE.md`, el índice de documentos y los temas de los exportadores, al día. Detalle: `docs/PARCHE_538_GITHUB.md`.
+<!-- SOMA_537_SEPPIA_1M -->
+### Seppia con 1M de contexto (537)
+- Seppia se arranca con la configuración nueva del lanzador del Mac (`seppia serve`, 1 048 576 tokens de contexto, UD-IQ4_XS,
+  KV Seal3, DFlash2 INT8, visión BF16, puerto 8006, en su GPU): se reutiliza si ya está en marcha con ella, no se toca si hay otra
+  y antes se mira la VRAM. SOMA adopta solo el contexto que anuncia el modelo y la salida recomendada, 16 384 tokens
+  (`llm-limites` dice «automáticos»; `llm-limites auto` vuelve a eso), y a Seppia le pide con temperature 1.0 y top_p 0.95.
+  Detalle: `docs/PARCHE_537_SEPPIA_1M.md`.
+<!-- SOMA_536_SEPPIA -->
+### Seppia (Qwen4-35B-A3B), el modelo de IA por defecto (536)
+- `ejecutar.py` (menú de modelos de QEMU) y Ajustes > IA (el lanzador del servidor) ofrecen Seppia el primero y por defecto: lo
+  arrancan con `~/seppia/start-q8.sh` o reutilizan el que ya esté en marcha, y SOMA lo usa en el puerto de siempre (8087) gracias a
+  un reenvío a su puerto 8003. Detalle: `docs/PARCHE_536_SEPPIA.md`.
+<!-- SOMA_535_WIKI_PC -->
+### La Wikipedia se prepara en el ordenador: `zim_a_soma.py` (535)
+- SOMA ya no usa ni convierte archivos `.zim`: se convierten una vez en el ordenador con `python3 zim_a_soma.py ARCHIVO.zim`
+  (deja la carpeta `.swk` en `/Volumes/USUARIO/Wikipedia` y la comprueba).
+- El sistema de archivos ya no recorre desde el principio la cadena de clusters en cada lectura de un archivo grande: se acaban
+  los tirones de 1-2 s al leer artículos. Detalle: `docs/PARCHE_535_WIKI_PC.md`.
+<!-- SOMA_534_COLUMNAS -->
+### Columnas CSS en el navegador (534)
+- `columns`, `column-count`, `column-width`, `column-gap`, `column-rule`, `column-fill` y `break-inside`: el texto se reparte en
+  columnas equilibradas como en Chrome (periódicos, revistas, referencias de Wikipedia). Detalle: `docs/PARCHE_534_COLUMNAS.md`.
+<!-- SOMA_533_JS -->
+### JavaScript más rápido en bucles, cuentas y llamadas (533)
+- Las variables locales se leen sin buscarlas por nombre y las cuentas con enteros no pasan por los decimales de software: un
+  tercio menos de trabajo en bucles y llamadas. Detalle: `docs/PARCHE_533_JS.md`.
+<!-- SOMA_532_ZOOM -->
+### Zoom de página y Ctrl+F en el navegador (532)
+- Ctrl + / Ctrl − / Ctrl 0 y Ctrl + rueda, con los pasos de Chrome; Ctrl+F busca en la página. Detalle: `docs/PARCHE_532_ZOOM.md`.
+<!-- SOMA_531_ALPINE -->
+### Alpine.js funciona (531)
+- Las funciones `async` tienen su `AsyncFunction` y `new AsyncFunction(...)` crea funciones async de verdad (Alpine monta así sus
+  expresiones). Detalle: `docs/PARCHE_531_ALPINE.md`.
+<!-- SOMA_530_CSS -->
+### `CSS.supports`, `@supports`, `min()`/`max()`/`clamp()` con % y CSS anidado (530)
+- `@supports` se evalúa (antes se aplicaba siempre) y `CSS.supports` dice la verdad.
+- `min(100%, 1200px)` y compañía se resuelven con el ancho real del contenedor, y las reglas anidadas (`&`) funcionan.
+  Detalle: `docs/PARCHE_530_CSS.md`.
+<!-- SOMA_529_MONTON -->
+### El montón del núcleo devuelve la memoria que ya no usa (529)
+- Cuando se libera el último bloque del montón y es grande, sus páginas vuelven al sistema. Tras cerrar el navegador:
+  87 MiB, frente a 143 MiB antes del 527. Detalle: `docs/PARCHE_529_MONTON.md`.
+<!-- SOMA_528_WIKI_SWK -->
+### La Wikipedia en un formato propio, troceado y ligero (528)
+- La aplicación ya no lee el `.zim`: lo convierte una vez a una carpeta `.swk`. Puede hacerlo SOMA en segundo plano o el
+  ordenador con `tools/zim_a_soma.c`, que es mucho más rápido.
+- Buscar cuesta una página de 4 KiB y leer un artículo, un bloque de unas decenas de KiB; el escritorio sigue fluido.
+  Detalle: `docs/PARCHE_528_WIKI_SWK.md`.
+<!-- SOMA_527_MEMORIA -->
+### Cerrar el navegador devuelve su memoria (527)
+- Al cerrar la ventana se para el proceso del motor web y se sueltan el fotograma y las pestañas. Tras cerrarlo quedan +41 MiB
+  en vez de +82 MiB. Detalle: `docs/PARCHE_527_MEMORIA.md`.
+<!-- SOMA_526_CANVAS -->
+### Canvas 2D de verdad (526)
+- `<canvas>` dibuja: trazados, relleno y trazo con antialias, degradados, recorte, texto, imágenes, `getImageData`, `Path2D`,
+  `OffscreenCanvas`. Chart.js pinta sus gráficas igual que Chrome.
+- `<img>` o `<canvas>` con `display: block` junto a texto ya no quedan a 0 × 0. El alfa de los colores CSS se redondea como en Chrome.
+  Detalle: `docs/PARCHE_526_CANVAS.md`.
+<!-- SOMA_525_CAPAS -->
+### La rueda corre la página aunque tenga cabecera fija o pegajosa (525)
+- La página se pinta en dos capas: el fondo se corre al momento y lo fijo se copia encima, quieto. Ya no hay que esperar un
+  repintado por cada paso de rueda. Detalle: `docs/PARCHE_525_CAPAS.md`.
+<!-- SOMA_524_CADENAS -->
+### `s += x` deja de ser cuadrático (524)
+- Concatenar en un bucle alarga la cadena en su sitio si solo la tiene esa variable: 50 000 vueltas de 5,5 s a 13 ms.
+  Detalle: `docs/PARCHE_524_CADENAS.md`.
+
+<!-- SOMA_523_NAVEGADOR -->
+### Navegador: la rueda responde aunque la página trabaje; Vue y marked (523)
+- El motor atiende el desplazamiento en mitad de scripts, hojas de estilo e imágenes (1,7 s → 0,3 s en una portada pesada);
+  arreglados dos fallos del analizador de JavaScript (Vue 3 y marked ya cargan). Análisis frente a Chrome y plan:
+  `docs/NAVEGADOR_ANALISIS_523.md`; detalle: `docs/PARCHE_523_NAVEGADOR.md`; banco de pruebas: `tools/banco_web/`.
+
+<!-- SOMA_522_RED_REPOSO -->
+### La red deja de gastar CPU sin tráfico (522)
+- httpd ya no da vueltas 1 ms cada 21 ms (un 5 % de la CPU); netd y scrcapd se despiertan menos en reposo. Toca `httpd.c` y
+  `thread.c` (netd) con permiso. Detalle: `docs/PARCHE_522_RED_REPOSO.md`.
+
+<!-- SOMA_521_HEAP -->
+### `heap` ya no se queda memoria (521)
+- `heap` solo informa (la autoprueba, que reserva memoria hasta reiniciar, con `heap prueba`); el terminal dice «SOMA 0.3
+  pre-beta» y la arquitectura real. Detalle: `docs/PARCHE_521_HEAP.md`.
+
+<!-- SOMA_520_LETRA -->
+### Letras bien espaciadas (520)
+- Cada letra se coloca al cuarto de píxel (antes, al píxel entero): se acabaron los huecos desiguales entre letras («car dillo»).
+  Detalle: `docs/PARCHE_520_LETRA.md`.
+
+<!-- SOMA_519_TAPADAS -->
+### Las ventanas tapadas no se pintan (519)
+- Lo que tapan las ventanas de encima ya no se pinta: con 13 ventanas, fotogramas de 55 a 46 ms y sin vueltas de 100 ms.
+  `escritorio tapadas off|on` para comparar. Detalle: `docs/PARCHE_519_TAPADAS.md`.
+
+<!-- SOMA_518_SOMBRAS -->
+### Con muchas ventanas abiertas el escritorio ya no va a tirones (518)
+- Las sombras de las ventanas se recalculaban enteras en cada fotograma con más de 5 ventanas (la mitad del tiempo del fotograma):
+  ahora su máscara no depende del tamaño y se comparte. Con 10 ventanas, fotogramas de 105 a 58 ms. `escritorio latencia` dice
+  quién pide las recomposiciones. Detalle: `docs/PARCHE_518_SOMBRAS.md`.
+
+<!-- SOMA_517_FUENTES -->
+### Más fuentes en el escritorio, la interfaz, los documentos y el editor; letra más suave (517)
+- 13 familias libres nuevas más Liberation Serif, con negrita de verdad, elegibles en los cuatro sitios y en el menú de fuentes del
+  procesador de textos (y en DOCX/ODT/HTML con su nombre); el rasterizador muestrea el doble y suaviza mejor los bordes.
+  Detalle: `docs/PARCHE_517_FUENTES.md`; licencias: `docs/FUENTES_517_LICENCIAS.md`.
+
+<!-- SOMA_516_PROGRAMADOR -->
+### El Programador arregla solo las llaves, paréntesis y comillas (516)
+- Si el código del modelo no compila por la estructura (una `}` olvidada o de más, la `{` de un `while`, un `(` o una comilla sin
+  cerrar), se repara mirando la sangría sin gastar otra llamada al modelo; si hace falta preguntarle, se le dice en qué línea está
+  el bloque sin cerrar. Detalle: `docs/PARCHE_516_PROGRAMADOR.md`.
+
+<!-- SOMA_515_FLUIDEZ -->
+### La Wikipedia (y cualquier lectura larga del pendrive) sin bloquear el sistema (515)
+- Las lecturas largas del pendrive se hacen a trozos y ceden la CPU (el USB esperaba girando y el núcleo es cooperativo: todo se
+  congelaba); las imágenes de la Wikipedia reservan su hueco y no rehacen el artículo; `escritorio latencia` mide los parones.
+  Detalle: `docs/PARCHE_515_FLUIDEZ.md`.
+
+<!-- SOMA_514_SIN_GELATINA -->
+### Sin la gelatina al arrastrar (514)
+- Las ventanas vuelven a moverse rígidas al arrastrarlas; se quita la orden `escritorio gelatina`.
+  Detalle: `docs/PARCHE_514_SIN_GELATINA.md`.
+
+<!-- SOMA_513_WIKI -->
+### Wikipedia rehecha (513)
+- Abrir, buscar y cargar sin congelar el equipo; la lista por título se lee del archivo a demanda; búsqueda también por ruta
+  (redirecciones); enlaces que se pulsan, Atrás y Adelante, Al azar, índice de secciones, desplazamiento con rueda, barra y teclado.
+  Detalle: `docs/PARCHE_513_WIKIPEDIA.md`.
+
+<!-- SOMA_512_PANEL -->
+### El panel de SOMA: la lista se desplaza siempre, botón SOMA a su medida y la VPN a la vista (512)
+- La lista del panel se arrastra con su barra o con el dedo; el botón «SOMA libre» mide lo que dice; la VPN y SSH, también en
+  Internet. Detalle: `docs/PARCHE_512_PANEL.md`.
+
+<!-- SOMA_511_CORREO -->
+### El Correo deja de repintarse sin parar (511)
+- Un cambio provocaba otro en la vuelta siguiente y la ventana se repintaba siempre; en QEMU ralentizaba todo.
+  Detalle: `docs/PARCHE_511_CORREO.md`.
+
+<!-- SOMA_510_ANIM_LIBRE -->
+### Animaciones que no paran el ratón, la gota cae al suelo y la gelatina se nota (510)
+- Durante apartar, traer, maximizar, cerrar y los cajones el puntero se mueve y un clic las termina. La gota de cerrar cae hasta
+  perderse por abajo. La gelatina del arrastre, con un muelle más blando, se ve con un ratón de verdad.
+  Detalle: `docs/PARCHE_510_ANIMACIONES.md`.
+
+<!-- SOMA_509_TEMA_APPS -->
+### El tema claro en todas las aplicaciones (509)
+- Hoja, navegador, Partituras, PDF, Imágenes, Media, YouTube, Cámara, Captura y las demás siguen el tema claro; lo que es
+  contenido (el papel de la hoja y de la partitura, la página web) se ve igual con los dos. La barra ya no se oscurece al pasar el
+  ratón. Detalle: `docs/PARCHE_509_TEMA_APPS.md`.
+
+<!-- SOMA_508_GITHUB -->
+### Listo para publicar en GitHub (parches 468 a 507) (508)
+- README (título, aviso de la publicación, Horizonte con la cola, la pantalla, el movimiento, la apariencia, las ventanas fluidas y
+  los cajones de la barra), `CLAUDE.md` al día, temas `horizonte` y `cola` en los exportadores, el índice de documentos y los
+  pasos de la CI repetidos en local. Detalle: `docs/PARCHE_508_GITHUB.md`.
+
+<!-- SOMA_507_CAJONES -->
+### Cajones de la barra: red, reloj y ayuda (507)
+- El icono de red abre Ajustes por Redes como un cajón pegado a la barra; el reloj, el Calendario; la «?», la ayuda. Se recogen con
+  un clic fuera, Esc o su icono, y se despegan arrastrando el título. Detalle: `docs/PARCHE_507_CAJONES_BARRA.md`.
+
+<!-- SOMA_506_NOTICIAS -->
+### Noticias: fotos siempre encuadradas (506)
+- Cada foto se recorta y reduce a su hueco, sin taparle el texto a nadie; la primera noticia va en grande y, mientras llegan las
+  fotos, hay un hueco con su dibujo. Detalle: `docs/PARCHE_506_NOTICIAS.md`.
+
+<!-- SOMA_505_GENIO -->
+### Ventanas fluidas y el desplazamiento del Procesador (505)
+- Apartar y traer como un fluido que se pega y se despega de la barra; cerrar en una gota gelatinosa que cae y levanta ondas;
+  arrastrar como gelatina, gastando menos que antes. `escritorio gelatina off` quita solo la gelatina del arrastre.
+  La rueda vuelve a desplazar los documentos maquetados en el Procesador. Detalle: `docs/PARCHE_505_GENIO.md`.
+
+<!-- SOMA_504_APARIENCIA -->
+### Tema claro en las ventanas y Apariencia al momento (504)
+- Con el tema claro, la barra de título de las ventanas ya no sale oscura. En Apariencia, el fondo y el tema se aplican al pulsarlos
+  y la tarjeta sigue abierta, sin ralentizar el sistema. Las pruebas del orbe vuelven a compilar (`make pruebas-lcm`).
+  Detalle: `docs/PARCHE_504_APARIENCIA.md`.
+
+<!-- SOMA_503_CAJONES -->
+### Menús que brotan de la barra, al estilo de Caelestia (503)
+- Apagar, el clic derecho en las fichas o en SOMA, Todo lo abierto y el panel de SOMA son «cajones» del color de la barra, unidos
+  a ella con curvas hacia dentro, que crecen desde la barra al abrirse y vuelven a ella al cerrarse.
+  Detalle: `docs/PARCHE_503_CAJONES.md`.
+
+<!-- SOMA_502_TEMA -->
+### Tema claro (de día) y tema oscuro (de noche) (502)
+- Panel de SOMA > «Fondo de pantalla y tema» o `escritorio tema claro|oscuro`. El claro invierte la luminancia de los colores de la
+  interfaz conservando el tono; las imágenes y el contenido de documentos, PDF, web, vídeo… no cambian. El oscuro queda idéntico.
+  Detalle: `docs/PARCHE_502_TEMA.md`.
+
+<!-- SOMA_501_FONDO -->
+### Fondo de pantalla (501)
+- Seis fondos dibujados por SOMA a tu resolución (Aurora, Atardecer, Océano, Nebulosa, Bosque, Grafito) o cualquier JPEG/PNG.
+  Panel de SOMA > «Fondo de pantalla», clic derecho en el escritorio vacío o `escritorio fondo …`. Detalle:
+  `docs/PARCHE_501_FONDO.md`.
+
+<!-- SOMA_500_VOZ_OSD -->
+### Dictado con orbe vivo y tarjetas de volumen y brillo (500)
+- Al mantener Alt, un orbe que late con la voz y dos arcos que ruedan, con la onda de lo que se oye; al transcribir, el orbe
+  azul con tres puntos que giran. El volumen y el brillo del teclado salen en una tarjeta con icono y barra que corre.
+  Detalle: `docs/PARCHE_500_VOZ_OSD.md`.
+
+<!-- SOMA_499_PAINT_REVISA -->
+### SOMA revisa sus dibujos con la visión antes de dártelos (499)
+- Antes de pintar un dibujo de la IA, el modelo con visión lo mira y, si no se reconoce o está mal compuesto, el ilustrador lo
+  corrige (hasta 2 rondas), como ya hacían el Programador y el Maquetador. Detalle: `docs/PARCHE_499_PAINT_REVISA.md`.
+
+<!-- SOMA_498_MOVIMIENTO -->
+### Las ventanas se deslizan (y el destello ya no se queda atrás) (498)
+- Al abrir y cerrar el panel, el escritorio se estrecha y se ensancha a la vez que el panel entra y sale; maximizar, restaurar,
+  columnas y deshacer deslizan la ventana. Antes saltaban de un fotograma al siguiente.
+- El destello del borde de una ventana que trabaja se quedaba donde estaba la ventana antes de apartarse (y encima del panel):
+  ahora la sigue. `escritorio movimiento off|on`. Detalle: `docs/PARCHE_498_MOVIMIENTO.md`.
+
+<!-- SOMA_497_PANTALLA -->
+### SOMA mira la pantalla cuando se lo pides (497)
+- «Analiza lo que estoy viendo», «explícame este error», «¿cómo hago esto?», «¿en qué botón le doy?»: SOMA envía al modelo con
+  visión lo que había en pantalla al abrir el panel (sin el panel) y contesta con lo que ve. Detalle: `docs/PARCHE_497_PANTALLA.md`.
+
+<!-- SOMA_496_COLA -->
+### Cola de peticiones a SOMA, con pausa (496)
+- Lo que se pide con SOMA ocupada ya no se pierde: va a una cola que se ve en el panel (y con `agentes cola`).
+- «Pausar lo de ahora y hacer esto ya»: se para en su próximo punto seguro y después se reanuda con lo hecho. Los dibujos siguen
+  en Paint en paralelo. La cola reparte por carriles del modelo (programado; el agente atiende una misión a la vez).
+- Arreglado: una misión con «)» colgaba al agente (`ar_wants_save`). Detalle: `docs/PARCHE_496_COLA.md`.
+
+<!-- SOMA_495_PANEL_TEXTO -->
+### Se ve todo lo que escribes a SOMA y la conversación se desplaza (495)
+- El campo del panel crece hasta 4 líneas y admite los 255 caracteres de SOMA (antes una línea cortada y 159 caracteres).
+- La conversación se mueve con la rueda, las flechas y arrastrando la barra (antes se descartaba el desplazamiento).
+  Detalle: `docs/PARCHE_495_PANEL_TEXTO.md`.
+
+<!-- SOMA_494_WIKI_PENDRIVE -->
+### La Wikipedia copiada al pendrive ya se encuentra (494)
+- Las ZIM recientes de Kiwix (formato 6.3) se abren: la lista por título se lee de dentro del archivo. Se ignoran los `._` que deja
+  macOS, valen las ZIM partidas (`.zimaa`…) y se busca también en la raíz de USUARIO, en MODELOS y en los discos USB.
+- Si hay un `.zim` que no se puede abrir, o ninguno, la Biblioteca lo dice. Detalle: `docs/PARCHE_494_WIKI_PENDRIVE.md`.
+
+<!-- SOMA_493_NOTICIAS -->
+### Noticias: DuckDuckGo primero, el maquetador investiga y las fuentes enlazadas (493)
+- «Buscar con IA» busca en DuckDuckGo y solo completa con Google Noticias; las categorías leen antes canales de medios.
+- «busca las noticias actuales sobre X y hazme un resumen utilizando el maquetador» ya funciona: el maquetador busca primero,
+  cita y enlaza las fuentes, y si no encuentra nada no se lo inventa. En el panel de SOMA, un clic en un enlace abre el Navegador.
+  Detalle: `docs/PARCHE_493_NOTICIAS.md`.
+
+<!-- SOMA_492_ARRANQUE -->
+### Elegir al arrancar: escritorio, terminal o a prueba de fallos (492)
+- El menú de GRUB, más claro: **Escritorio**, **Terminal (modo texto)** y **Modo a prueba de fallos** (drivers opcionales
+  apagados, sin `init.sh` ni `autoexec`, con tus archivos; la barra lo dice). Lo demás, en «Más opciones», sin perder ninguna.
+- En QEMU el menú sale 3 s; las pruebas automáticas no esperan. Detalle: `docs/PARCHE_492_ARRANQUE.md`.
+
+<!-- SOMA_491_LIMPIEZA -->
+### Fuera el código heredado del escritorio clásico (491)
+- Unas 1750 líneas menos: iconos en órbita, vórtice al cerrar, capa de fondo, botones de apagar y cuadro de estado del escritorio,
+  la ruta de teclas del orbe de fondo y los consejos de `ayuda.h`. Las aplicaciones hacen lo mismo.
+- Arreglado de paso: la órbita invisible de las ventanas apartadas seguía respondiendo a clics en el escritorio vacío.
+- El fotograma con ventanas, algo más ligero (fondo 5,6 → 3,7 ms en QEMU). Detalle: `docs/PARCHE_491_LIMPIEZA.md`.
+
+<!-- SOMA_490_HZ_SIN_CONSEJOS -->
+### Sin la tarjeta de consejos al iniciar (490)
+- Al encender ya no sale «Consejo 1 de 6» abajo en el centro ni la bienvenida leída en voz alta: se abre el panel de SOMA, que
+  ya dice qué hacer. El código del recorrido se ha quitado. F1 y «Más: la ayuda de SOMA» siguen igual (sin la casilla de los
+  consejos). Detalle: `docs/PARCHE_490_HZ_SIN_CONSEJOS.md`.
+
+<!-- SOMA_489_HZ_UNICO -->
+### Un único escritorio, con la barra arriba (489)
+- **El escritorio clásico y el orbe de agujero negro se han quitado** (unas 2900 líneas menos): SOMA Horizonte con el panel de SOMA
+  es el único escritorio, en todas las plataformas.
+- **La barra, arriba por defecto**; abajo en Ajustes > Pantalla y ratón, en la ayuda F1 o con `escritorio barra abajo`.
+- **El orbe de SOMA sustituye al campo «¿Qué quieres hacer?»** a la izquierda de la barra (los dos abrían el panel).
+  Detalle: `docs/PARCHE_489_HZ_UNICO.md`.
+
+<!-- SOMA_488_HZ_IA_APPS -->
+### La barra dice también cuándo piensa la IA de una aplicación (488)
+- «componiendo en Partituras», «escribiendo tu documento», «pensando en tu hoja» en la barra y en el panel de SOMA, en vez de
+  «libre» mientras la IA trabaja. Informe de la sesión de uso de esta tanda (483-488), comparado con Windows, macOS y GNOME, y lo que
+  queda: `docs/EXPERIENCIA_DE_USO.md`. Detalle: `docs/PARCHE_488_HZ_IA_APPS.md`.
+
+<!-- SOMA_487_HZ_PRIMEROS -->
+### Primeros pasos y consejos en lenguaje de todos (487)
+- En el paso de la IA, el botón principal ya no se salta la IA con una dirección escrita: Siguiente → Probar → Elegir → Siguiente.
+- Sin jerga («LAN», «llama.cpp», «embeddings», «UTC (Linux, Mac)», «/voces», «primeros_pasos»), con tildes («España») y el consejo
+  de los botones de la ventana sin el símbolo que la fuente no tenía. Detalle: `docs/PARCHE_487_HZ_PRIMEROS.md`.
+
+<!-- SOMA_486_HZ_WEB -->
+### Navegar sin sustos (486)
+- **Con Horizonte, Esc ya no cierra el escritorio** (antes, en el navegador o con el escritorio vacío, dejaba la pantalla en modo texto).
+- Página de inicio del navegador para personas (buscador y accesos), Alt+Izquierda/Derecha para atrás y adelante, menús con tildes.
+  Las páginas de error son de un archivo protegido (`web_page.c`): anotado. Detalle: `docs/PARCHE_486_HZ_WEB.md`.
+
+<!-- SOMA_485_HZ_FRASES -->
+### El buscador entiende frases (485)
+- «quiero escribir una partitura», «escribir una carta al ayuntamiento», «mandar un correo a Juan»: el panel de SOMA (e Inicio)
+  propone la aplicación justo debajo de «Preguntárselo a SOMA». Las preguntas siguen sin proponer ninguna.
+- «Buscarlo en Mis archivos» sin repetirse; Inicio opaco. Detalle: `docs/PARCHE_485_HZ_FRASES.md`.
+
+<!-- SOMA_484_HZ_PANEL -->
+### El panel de SOMA (484)
+- **SOMA deja el fondo y pasa a un panel lateral.** La tecla Windows (o el campo o el orbe de la barra, o empezar a escribir con el
+  escritorio vacío) lo abre a la izquierda; las ventanas se apartan a la derecha y, al cerrarlo, vuelven a su sitio exacto. En
+  pantallas estrechas va por encima. Tiene el buscador de Inicio, las categorías, todas las aplicaciones y la conversación con
+  SOMA: la respuesta llega en el panel, con formato, y se puede copiar, guardar en Documentos o parar.
+- **Fondo en calma y menos CPU:** sin orbe animado; con el escritorio vacío el latido baja a 4 por segundo (19,2 % → 12,2 % de CPU
+  del anfitrión para QEMU en reposo). `escritorio lateral off` vuelve al Inicio centrado y al orbe de fondo.
+  Detalle: `docs/PARCHE_484_HZ_PANEL.md`.
+
+<!-- SOMA_483_HZ_DATOS -->
+### Tus archivos, a salvo y con su nombre (483)
+- **Procesador de textos: un documento nuevo ya no pisa a otro.** Al guardarlo por primera vez toma el nombre de su primera
+  línea («Carta al ayuntamiento.docx»); si existe, «... 2.docx». Guardar en `/tmp` avisa de que se borrará al apagar.
+- **Partituras:** nombres con espacios y tildes, sin pisar otra partitura del mismo título; partes «Título (Instrumento).spt».
+- **Archivos:** recuento real de cada carpeta, «Tu unidad USUARIO» en vez de «RamFS», tipo y vista previa de partituras, y
+  vistas previas que dicen qué es cada archivo y con qué se abre. Detalle: `docs/PARCHE_483_HZ_DATOS.md`.
+
+<!-- SOMA_482_HZ_ACTIVA -->
+### Horizonte (H10c): activación (482)
+- **Horizonte y el orbe mínimo por defecto en las instalaciones nuevas.** Quien ya tenía `/etc/escritorio.conf` con su elección
+  la conserva; quien lo tenía sin ella ve una vez «SOMA tiene un escritorio nuevo: Probar el nuevo · Seguir como estoy».
+- El clásico sigue: `escritorio horizonte off` o «Escritorio de siempre» en la ayuda (F1). Los arranques de prueba no cambian.
+- `docs/HORIZONTE_FINAL.md`: qué se ha hecho, la matriz, las cifras, lo no ejecutado, los límites y el guion de pruebas con
+  personas. `CLAUDE.md` con el mapa de Horizonte. Ver `docs/PARCHE_482_HZ_ACTIVA.md`.
+<!-- SOMA_481_HZ_CORRIGE -->
+### Horizonte: corrección de una prueba (481)
+- `make ci` se paraba en `test_ayuda_maquina_294` desde el 473 (le faltaba el sustituto de `her_hz_on`). SOMA funcionaba bien;
+  ahora la prueba compila y comprueba los textos de la ayuda con y sin Horizonte. Ver `docs/PARCHE_481_HZ_CORRIGE.md`.
+<!-- SOMA_480_HZ_PULIDO -->
+### Horizonte: pulido visual (480)
+- El icono vectorial de cada aplicación en la barra, Inicio, Todo lo abierto, Alt+Tab, las pestañas y el título. Teclas
+  dibujadas en los pies, iconos en el menú del clic derecho y en Deshacer.
+- Etiquetas al pasar el ratón por cada elemento de la barra.
+- La barra se reutiliza ya dibujada: con 10 ventanas, Horizonte cuesta lo mismo que el clásico. Ver `docs/PARCHE_480_HZ_PULIDO.md`.
+<!-- SOMA_479_HZ_VALIDA -->
+### Horizonte (H10a): validación de la serie (479)
+- `escritorio prueba horizonte`: para cada aplicación, abrir, maximizar, restaurar, columna, pila, apartar, Deshacer, traer y
+  cerrar, con la memoria y el montón. Resultado: 34 de 34 bien. Escenarios `matriz` y `estabilidad` (50 encendidos y apagados).
+- Corregido: con Horizonte, el saludo de bienvenida habla de «¿Qué quieres hacer?» y de Inicio.
+- Ver `docs/PARCHE_479_HZ_VALIDA.md` (incluye las cifras de rendimiento).
+<!-- SOMA_478_HZ_SOMA -->
+### Horizonte (H09): SOMA visible y discreta (478)
+- La barra dice qué hace SOMA con un icono: libre, te escucha, buscando/pensando/escribiendo... (la fase real), respondiendo,
+  leyendo en voz alta, **respuesta lista** (con un único pulso del orbe) o parando. Sin abrir nada ni quitar el foco.
+- Clic derecho en SOMA: Parar (la vía de Esc) y Ver la conversación.
+- `tools/hz_llm_falso.py`: modelo falso para probarlo en QEMU. Escenario `soma`. Ver `docs/PARCHE_478_HZ_SOMA.md`.
+<!-- SOMA_477_HZ_PILAS -->
+### Horizonte (H08b): pilas con pestañas (477)
+- Dos o más ventanas en la misma columna forman una **pila**: comparten sitio y el título enseña una pestaña por cada una; un
+  clic en la pestaña la trae encima. Se forma soltando en una columna ocupada o con «apilar» en el campo.
+- Una ficha por pila en la barra («Terminal +1»). Las de debajo no se apartan ni se dibujan: con 10 ventanas en dos pilas,
+  28 fotogramas/s frente a 19 con 10 flotantes. Apagar Horizonte las devuelve a su sitio.
+- Escenario `pilas`. Ver `docs/PARCHE_477_HZ_PILAS.md`.
+<!-- SOMA_476_HZ_COLUMNAS -->
+### Horizonte (H08a): columnas (476)
+- Arrastra el título de una ventana al borde izquierdo o derecho: se ofrece el hueco y al soltar ocupa esa columna (con 1920 px,
+  también el centro, desde el borde de arriba). El separador entre dos columnas se arrastra respetando los mínimos.
+- Sacarla: arrastrando su título o «Sacar de la columna». Entra en Deshacer. Sin ratón: «izquierda», «derecha»... en el campo,
+  el clic derecho de su ficha o `escritorio columna izquierda|derecha|centro|soltar [N]`.
+- Si no cabe, se avisa y no cambia nada; al cambiar de resolución se recalcula o vuelven a flotar.
+- Pruebas: `test_hz_columnas_476` y el escenario `columnas`. Ver `docs/PARCHE_476_HZ_COLUMNAS.md`.
+<!-- SOMA_475_HZ_TECLAS -->
+### Horizonte (H07): tecla SOMA, tarjeta de rescate, Alt+Tab y la ayuda (475)
+- Con una aplicación que se queda el teclado delante (Consolas, SSH, programas SOMA-LANG, `python` en el Terminal), la tecla
+  SOMA abre una tarjeta: Volver, Ir al inicio, Todo lo abierto, Ayuda, Apagar. No pausa ni cierra nada.
+- **Alt+Tab**: mantén Alt y pulsa Tab; tira de ventanas por uso reciente; al soltar Alt, delante. Tab solo no cambia.
+- F1 y la «?» de la barra abren «Cómo se usa Horizonte», con cada tecla e icono dibujados. `escritorio ayuda`.
+- Sin tocar `console.c`. Escenario `teclas`. Ver `docs/PARCHE_475_HZ_TECLAS.md`.
+<!-- SOMA_474_HZ_ABIERTO -->
+### Horizonte (H06): Todo lo abierto (474)
+- Lista de todo lo abierto (a la vista por uso reciente, apartadas y SOMA con **Parar** si trabaja): se abre desde el hueco de
+  la zona de fichas, «+N», el clic derecho en la barra, Inicio o `escritorio abierto`. Escribir filtra; cada fila dice su
+  estado real (sin guardar, trabajando, maximizada, vídeo en pausa) y tiene su × (Supr), con la confirmación de siempre.
+- Teclado completo y rueda; el orden no cambia mientras está abierta. Los consejos ya no tapan las superficies de Horizonte.
+- `escritorio ventanas` dice el estado de SOMA. Corrección: cerrar desde la consola una apartada con cambios sin guardar pide
+  confirmación. Escenario `abierto`. Ver `docs/PARCHE_474_HZ_ABIERTO.md`.
+<!-- SOMA_473_HZ_VENTANAS -->
+### Horizonte (H05): botones de ventana, Deshacer y clic derecho (473)
+- Con Horizonte, cada ventana lleva **– □ ×** (apartar, maximizar al área útil, cerrar) que dicen su nombre al pasar el ratón.
+  Doble clic en el título maximiza o restaura; arrastrar una maximizada la restaura bajo el ratón.
+- Apartar y maximizar muestran 8 s un aviso con **Deshacer**. Cerrar una aplicación con cambios sin guardar pide una segunda ×.
+- Clic derecho en una ficha de la barra o en un icono de la órbita: Poner delante, Apartar, Maximizar, Cerrar.
+- `escritorio ventanas N apartar|traer|maximizar|cerrar` y `escritorio ventanas deshacer`; escenario `botones`.
+  Ver `docs/PARCHE_473_HZ_VENTANAS.md`.
+<!-- SOMA_472_HZ_CAMPO -->
+### Horizonte (H04): el campo «¿Qué quieres hacer?» e Inicio (472)
+- Con Horizonte, la tecla Windows y el campo de la barra abren **Inicio** (y se abre solo al arrancar sin ventanas). Lo escrito
+  se busca en un catálogo con nombres en castellano, alias y verbos, sin IA y siempre igual (erratas incluidas); cada aplicación
+  muestra su orden de consola. Si nada coincide claramente, Intro se lo pregunta a SOMA como en el orbe; `>` lo manda al
+  Terminal; también abrir Mis archivos y buscar en Internet.
+- Sin texto: ocho categorías y un recorrido de cinco tarjetas. Se puede dictar (Alt) en el campo. El Esc que cierra no llega a
+  la ventana de debajo. `escritorio buscar TEXTO`.
+- Pruebas: `test_hz_catalogo_472` (C y Python) y el escenario `campo`. Ver `docs/PARCHE_472_HZ_CAMPO.md`.
+<!-- SOMA_471_HZ_BARRA -->
+### Horizonte (H03): la barra (471)
+- **Barra inferior**, apagada por defecto (`escritorio horizonte on|off`, se recuerda): campo «¿Qué quieres hacer?», una ficha
+  por ventana (la de delante resaltada, las apartadas con borde discontinuo; un clic la trae), «+N» con la lista de todo lo
+  abierto, orbe de SOMA, red, hora, ayuda y apagar (Apagar, Reiniciar y Bloquear, con confirmación).
+- Con la barra, las ventanas viven en el área útil: al abrirse, moverse, redimensionarse, traerse o cambiar la resolución.
+  Apagarla en caliente no cierra nada. Apagada, el escritorio es el de siempre.
+- `escritorio tamano 1280x720` (resolución de trabajo, como en Ajustes) para probar a otras resoluciones.
+- Pruebas: `test_hz_geom_471` (anfitrión) y el escenario `barra` de `make hz-check`. Ver `docs/PARCHE_471_HZ_BARRA.md`.
+<!-- SOMA_470_HZ_IDENT -->
+### Horizonte (H02): cada ventana con su número fijo (470)
+- Cada ventana recibe al abrirse un número que conserva al apartarla y traerla y que no se reutiliza; registro de uso reciente.
+  Es la base de la barra, la lista de todo lo abierto, Deshacer, Alt+Tab y las pilas. Sin cambios visibles.
+- `escritorio ventanas` (lista con números y orden de uso) y `escritorio prueba todas`: las 35 aplicaciones que son ventanas se
+  abren, se apartan, se traen y se cierran dos veces, con la memoria de vuelta. Ver `docs/PARCHE_470_HZ_IDENT.md`.
+<!-- SOMA_469_HZ_ORBE -->
+### Horizonte (H01): el orbe mínimo (469)
+- **Orbe nuevo, opcional:** disco negro con aro claro, halo suave y tres órbitas finas (cian tú, violeta SOMA, gris el equipo)
+  que pasan por delante y por detrás del disco y solo se avivan cuando su actor hace algo. `escritorio orbe minimo|clasico`; se
+  recuerda en `/etc/escritorio.conf`. Por defecto, el clásico.
+- Conserva todo lo del orbe: escribir y dictar, teleprompter, iconos en órbita, cerrar en el centro, orbe al frente.
+- Más barato: en QEMU, la CPU con el escritorio vacío baja del 40 % al 28 % y desaparecen los fotogramas de más de 50 ms.
+- Pruebas: `test_hz_orbe_469` (anfitrión) y el escenario `orbe` de `make hz-check`. Ver `docs/PARCHE_469_HZ_ORBE.md`.
+<!-- SOMA_468_HZ_RED -->
+### Horizonte (H00): red de seguridad del escritorio (468)
+- Primer parche de la serie **SOMA Horizonte** (barra inferior, campo «¿Qué quieres hacer?», orbe minimalista, ventanas con
+  Apartar y Cerrar, columnas y pilas). Este no cambia el sistema: añade cómo comprobar que los siguientes no rompen nada.
+- `tests/test_hz_inventario_468.py` (en `make test`): la tabla de aplicaciones del escritorio contra `tests/hz_inventario_468.txt`
+  (36 con icono y 1 sin icono); falla si cambia sin actualizar el inventario o si se repite una etiqueta.
+- `tools/hz_recorrido.py` y `make hz-check`: recorrido del escritorio en QEMU con órdenes por `opt/soma/cmds` (ventanas y
+  rendimiento) y capturas con `HZ_CAPTURAS=dir`.
+- Informe de auditoría (inventario, rutas, franja inferior, línea base y correcciones al plan). Ver `docs/PARCHE_468_HZ_RED.md`.
+<!-- SOMA_467_GITHUB -->
+### Listo para GitHub: parches 431 a 466 (467)
+- README al día: el aviso de lo nuevo arriba (431 a 467) y secciones nuevas **Wikipedia sin conexión** y **Red local**; en las
+  aplicaciones, Media, los archivos .py/.c/.js, Wikipedia, Red local y las consolas en el núcleo; Noticias que busca con IA; el
+  hardware nuevo (I219, WiFi n/ac, rueda, apagado); la estructura con los archivos nuevos.
+- `CLAUDE.md`: guía para seguir el proyecto en una conversación nueva con Claude (qué es, mapa del código, cómo se compila y se
+  prueba, la CI, las reglas de macOS, cómo son los parches, el estado y lo pendiente).
+- `docs/INDICE.md`: un renglón por documento de parche, generado por `tools/indice_docs.py` (`--comprobar` dice si está al día).
+- Exportadores: temas nuevos `compresor`, `partituras`, `problemas`, `wiki`, `redlocal` y `procesador`.
+- Arreglos para que la CI no falle: `fault-check` esperaba el texto viejo de `media list` (cambió en el 435); las pruebas de la
+  I219 (441 a 443) llevan ensamblador x86 y solo corren en x86_64 (el Mac de la CI es ARM); dos pruebas de Partituras pasaban a
+  `pt_carga` una partitura sin inicializar (con clang se caían).
+- Repetidos en local todos los pasos de `.github/workflows/ci.yml`. Ver `docs/PARCHE_467_GITHUB.md`.
+<!-- SOMA_466_UNIDADES -->
+### Problemas: análisis dimensional de las unidades (466)
+- `magnitudes.c`: las unidades como las escriben los modelos (m/s^2, km/h, kg·m/s², J/(kg*K), cm³, kWh, ºC, %, €, con prefijos y en
+  palabras) como exponentes de las magnitudes del SI y un factor; la unidad de cada fórmula de la calculadora (sumas de cosas
+  distintas, senos y logaritmos con unidades, raíces y potencias, ángulos en grados sin pasar a radianes).
+- El resolutor comprueba, sin IA, que cada paso da la unidad que dice y que no falta (o sobra) un cambio de unidades; las
+  comprobaciones, con los dos lados iguales. Si algo no cuadra se le devuelve al modelo una vez con el fallo exacto; si sigue, se
+  calcula y se avisa. El cuaderno pone «Unidades: ✓ m/s» en cada paso y el análisis dimensional entre las comprobaciones.
+- Pruebas: `test_unidades_466` (81). Ver `docs/PARCHE_466_UNIDADES.md`.
+<!-- SOMA_465_PROBLEMAS_MAQUETA -->
+### Problemas con gráficas y figuras, y al Maquetador (465)
+- El plan puede pedir **gráficas** (`GRAFICA: h - g*x^2/2 | 0 | t | altura frente al tiempo`: con los símbolos del problema y el
+  intervalo calculado) y **figuras** (`FIGURA: polígono | A(0, 0), B(a, 0), C(0, b) | ...`, circunferencias, segmentos y puntos):
+  la calculadora las muestrea y calcula sus coordenadas, y el cuaderno las pinta (las figuras a escala real, con sus vértices).
+- **Maquetar**: el problema resuelto como documento LaTeX (enunciado, las siete fases, tabla de datos, cada paso con su sustitución,
+  valor exacto y aproximado, figuras con pie y la respuesta) en Documentos/Problemas, con las figuras en PNG para imprimir; se
+  abre en el Maquetador y de ahí a PDF. Las unidades en el texto, con superíndices (m/s²).
+- Pruebas: `test_problema_465` (gráficas con símbolos, asíntotas, intervalos sin valores, triángulo con lados calculados,
+  circunferencia, segmento, el documento maquetado por tex.c sin errores) y `test_calc_problema_464` ampliado (las imágenes en el
+  cuaderno, Maquetar escribe el .tex y los PNG y lo abre). Ver `docs/PARCHE_465_PROBLEMAS_MAQUETA.md`.
+<!-- SOMA_464_PROBLEMAS -->
+### La Calculadora resuelve problemas paso a paso (464)
+- Nuevo modo **Problemas**: el enunciado de un problema de matemáticas o de física y, en directo, siete fases (planteamiento,
+  datos, plan, cómo se comprobará, cálculo, comprobación y respuesta) en una línea de tiempo que late y un cuaderno con las
+  fórmulas en LaTeX; ocho ejemplos de un clic, copiar el cuaderno en Markdown con LaTeX.
+- **La IA no calcula nada.** Escribe el plan como fórmulas (`t = sqrt(2*h/g)`); SOMA lo revisa (símbolos que existen, fórmulas que se
+  leen, ninguna cifra que no salga del enunciado) y, si algo falla, se lo devuelve con los fallos exactos. La calculadora exacta
+  hace cada paso (fórmula, fórmula con los datos y resultado exacto y decimal), elige la solución con sentido de una ecuación,
+  resuelve sistemas y comprueba el resultado; la IA redacta la respuesta escribiendo `{t}` y SOMA pone el valor calculado.
+- Mientras la IA escribe el plan se ve llegar (streaming); entre paso y paso, una pausa breve para seguirlo. Desde el orbe, los
+  problemas con enunciado (también los de física con un solo dato) van a este resolutor y se abren en la Calculadora.
+- `mate_tex.c`: de la sintaxis del motor a LaTeX (fracciones, raíces, griegas, subíndices, coma decimal, integrales, límites,
+  sumatorios, matrices). Pruebas: `test_problema_464` (68, con planes mutados y ASan), `test_calc_problema_464` (pintado) y
+  `test_matematico_373` ampliado. Ver `docs/PARCHE_464_PROBLEMAS.md`.
+<!-- SOMA_463_PARTITURA_IA -->
+### Partituras compone con la IA (463)
+- Menú **IA** (tecla **I**) y orbe: «crea una melodía allegro en do mayor con un compás de 3 por 4 y doce compases y que se escriba
+  en el pentagrama» deja la obra escrita y lista para oírla (desde el orbe se guarda en Audio y se abre la ventana). Peticiones
+  de un clic sobre la que hay: continuar, acompañamiento de piano, cifrado, segunda voz, variación. Ctrl+Z lo deshace.
+- El modelo escribe **ABC**; SOMA lo lee tolerando lo que suelen añadir (charla, vallas de código, líneas de prosa), comprueba
+  la suma de cada compás y el número de compases pedido (cifras o palabras, «ocho compases más» cuenta los que ya hay) y, si
+  falla, le devuelve la obra una vez con los errores exactos; se queda la mejor y lo que aún no cuadra se rellena y se avisa.
+- Nuevo formato **ABC**: abrir (`.abc` con doble clic), exportar y la orden `partitura ia <petición>`. Mientras compone, el pie
+  de la ventana lo dice con notas que saltan, la fase y los segundos. Pruebas: `test_partitura_abc_463` (114 comprobaciones con
+  ASan, mutaciones incluidas) y `test_partitura_gui_451` ampliado. Ver `docs/PARCHE_463_PARTITURA_IA.md`.
+<!-- SOMA_462_RAR -->
+### El Compresor abre RAR (462)
+- **RAR 5** (WinRAR 5-7) y **RAR 2.9/3.x/4.x** (WinRAR 3-4): LZ, **PPMd** (RAR 4), los filtros (x86, ARM y Delta en RAR 5; x86,
+  Itanium, Delta, RGB y audio en RAR 4), sólidos, **contraseña** (AES-256 y AES-128, también con los nombres cifrados: la
+  ventana la pide al abrirlo), sumas CRC-32 y BLAKE2sp, nombres Unicode y autoextraíbles. Crear RAR no (licencia de WinRAR).
+- Los descompresores van por trozos en el servicio aislado zdec; el modelo PPMd viaja con el estado (hasta 40 MiB) con cada
+  acceso comprobado. Los filtros se aplican en el núcleo, sobre bloques acotados.
+- Se dice que no: varios volúmenes, RAR 1.5/2.0. Pruebas: `test_arc_462.py` (21 muestras de rar 5.50, el estado estropeado,
+  datos dañados con ASan y, si está, el `rar` del equipo) y `test_arc_gui_460` ampliado. Ver `docs/PARCHE_462_RAR.md`.
+<!-- SOMA_461_FORMATOS -->
+### El Compresor abre 7Z, XZ, BZ2, ZST y LZMA (461)
+- **7-Zip**: LZMA, LZMA2, BZip2, Deflate y copia, filtros BCJ/ARM/PowerPC/SPARC/Delta, sólido o no, cabeceras comprimidas y
+  **contraseña AES-256** (también con los nombres cifrados: la ventana la pide al abrirlo).
+- **xz** (varios flujos y bloques, CRC32/CRC64/SHA-256), **bzip2** (varios flujos), **Zstandard** (varias tramas, XXH64) y
+  **lzma**, sueltos o con un TAR dentro (`.tar.xz`, `.tar.bz2`, `.tar.zst`, `.txz`, `.tbz2`, `.tzst`, `.tlz`).
+- Los tres descompresores nuevos van por trozos en el servicio aislado zdec, sin estado entre llamadas: el estado y la ventana
+  de historia (hasta 40 MiB) viajan con cada trozo y el núcleo comprueba lo que vuelve.
+- Pruebas: `test_arc_461.py` (contra liblzma, bz2, zstandard, py7zr, `xz` y `7z`; estado estropeado y archivos dañados con
+  ASan) y `test_arc_gui_460` ampliado. Ver `docs/PARCHE_461_FORMATOS.md`.
+<!-- SOMA_460_COMPRESOR -->
+### El Compresor: ZIP, TAR, GZ y TAR.GZ (460)
+- Aplicación nueva **Compresor**: ver lo que hay dentro por carpetas, extraer todo o lo elegido (si ya existe: guardar los dos,
+  reemplazar o saltar), **probar**, y crear comprimidos (formato, compresión de rápida a máxima y contraseña). Trabaja en un hilo
+  con barra de progreso y Cancelar.
+- Lee ZIP (guardado y deflate, ZIP64, nombres UTF-8 y CP437, autoextraíbles, **contraseña ZipCrypto y AES** de WinZip), TAR
+  (ustar, GNU y pax), GZ (varios miembros) y TAR.GZ. Escribe ZIP (con **AES-256** si se pone contraseña), TAR, TAR.GZ y GZ. 7Z,
+  XZ, BZ2 y ZST llegan en el 461 y RAR en el 462.
+- Lo que llega de fuera se descomprime en el servicio aislado (deflate por trozos con el estado en una estructura plana: entradas
+  de cualquier tamaño con memoria fija). Los nombres se sanean (nada fuera de la carpeta), los enlaces no se crean y las bombas se
+  paran. El compresor deflate propio comprime como zlib.
+- Gestor de archivos: doble clic en un comprimido lo abre; botón derecho: **Extraer aquí**, **Extraer en una carpeta**,
+  **Comprimir en ZIP** y **Comprimir...**; las ventanas se actualizan solas al acabar.
+- Órdenes `comprimir`, `extraer` (`-c` contraseña, `-s` reemplazar, `-p` probar), `comprimido` y `compresor`. Pruebas:
+  `test_arc_460` (C), `test_arc_460.py` (contra zip, tar, zipfile, tarfile, gzip y pyzipper) y `test_arc_gui_460`. Ver
+  `docs/PARCHE_460_COMPRESOR.md`.
+<!-- SOMA_459_NOTAS -->
+### Notas al pie en el Procesador de textos (459)
+- Botón **Nota al pie** (o el botón derecho): la llamada numerada en el texto y su nota abajo de la página, con su raya, como en
+  Word. Se escribe en la nota con formato, vínculos e imágenes; Esc o un clic en el texto vuelve. Un clic en una nota la edita;
+  doble clic o Ctrl+clic en la llamada lleva a ella.
+- Se numeran solas por orden; borrar la llamada borra la nota y copiar texto con llamadas copia sus notas. La página guarda sitio
+  para sus notas (una línea que no cabe con su nota pasa a la siguiente). Salen en el PDF.
+- **Archivos**: DOCX (`footnotes.xml`, también las de Word y LibreOffice), ODT (`text:note`), Markdown (`[^1]`), HTML (también las
+  de pandoc), LaTeX (`\footnote`), SOMA-DOC 8 y, en texto, `[1]` con las notas al final.
+- `textos nota <n> <texto>` y `textos notas`. Pruebas: `test_doc_459`, `test_doc_fmt_459` (con LibreOffice y pdflatex si están) y
+  `test_docgui_459`. Ver `docs/PARCHE_459_NOTAS.md`.
+<!-- SOMA_458_CONVIERTE -->
+### Convertir entre el documento editable y el maquetado (458)
+- En la vista de maquetación, **Convertir en editable** (o *Archivo*): un LaTeX o un HTML pasa a ser un documento del Procesador
+  (`<nombre>.docx`, sin guardar; el original no se toca), con títulos, marcas, color, vínculos, listas, citas, tablas (con su fila
+  de encabezado), imágenes (las de al lado del archivo también), saltos de página, la página y las fórmulas como texto (griegas,
+  símbolos, superíndices y subíndices). Se lee aislado en ring 3, como DOCX y ODT. `textos abrir archivo.tex|.html` hace lo mismo.
+- Al revés: *Archivo > Maquetar en HTML* o *Maquetar en LaTeX*, o **Maquetar el editable** en la vista de maquetación: se escribe
+  junto al documento y se abre maquetado (de ahí, PDF o revisar con IA). El HTML lleva las imágenes dentro; el LaTeX las deja
+  aparte (`<nombre>-img1.png`), usa solo lo que entiende el motor del maquetador y compila con `pdflatex`. También
+  `textos guardar archivo.html|.tex`.
+- El motor LaTeX del maquetador entiende `\sout` (tachado), `\textcolor[HTML]{…}`, `\textasciitilde` y `\textasciicircum`;
+  los HTML maquetados muestran imágenes `data:` y un `<div class="salto-pagina">` vacío también salta de página.
+- Pruebas: `test_doc_fmt_458` (ida y vuelta, `pdflatex`, un LaTeX y un HTML de verdad, basura con ASan), `test_tex_458` y
+  `test_docgui_458`. Ver `docs/PARCHE_458_CONVIERTE.md`.
+<!-- SOMA_457_MAQUETA -->
+### El Maquetador, dentro del Procesador de textos: una sola aplicación (457)
+- El Procesador de textos reúne lo de las dos aplicaciones. Además de editar DOCX, ODT y Markdown, **abre, crea con IA, revisa y
+  exporta documentos maquetados** en HTML y LaTeX (con fórmulas): informes, artículos, presentaciones 16:9, revistas, cartas,
+  currículos y correos, paginados como en papel (A4, A5, carta, 16:9, email).
+- Botón **Maquetación** (segunda fila) o *Archivo*: la vista del documento maquetado en la misma ventana, con **Documento** /
+  **Fuente** (con colores), zoom, **Recargar**, **Editar la fuente** (en el Bloc de notas), **Copiar la fuente**, **PDF**, **HTML**,
+  **Revisar con IA** (con visión si el modelo la tiene), **Crear con IA** y **Volver al documento editable**. El pie dice lo que
+  hace el motor (exportando, revisando, abierto…) y las páginas, el formato y si es HTML o LaTeX.
+- **Crear con IA**: eliges el tipo (Informe, Artículo, Presentación, Revista, Carta, Currículum, Correo) y lo describes; el agente
+  de documentos lo redacta, maqueta, revisa y exporta (el progreso, en el orbe) y el resultado se abre aquí.
+- *Archivo > Abrir* (y la lista de archivos) abre también `.tex`, `.html` y `.htm`, en la vista de maquetación. En las dos vistas,
+  *Archivo* lleva a la otra (los documentos editables abiertos y el maquetado).
+- El icono **LAYOUT** del escritorio desaparece; `latex`, `documento abrir`, `textos ventana archivo.tex`, el orbe y el agente
+  abren el Procesador de textos. Teclas en la vista de maquetación: flechas, Av Pág/Re Pág, Inicio/Fin, + y −, Tab (Documento /
+  Fuente), Ctrl+C (la fuente), Ctrl+O, Ctrl+N y Ctrl+P (PDF).
+- Lo de dentro es el mismo motor (docgen, `tex.c`, el agente de documentos y la exportación en un hilo aparte): solo cambia dónde se
+  ve. Prueba: `test_docgui_457` (con un maquetador de mentira que apunta lo que se le pide, `tests/stubs_textos/layout_host.c`).
+  Ver `docs/PARCHE_457_MAQUETA.md`.
+<!-- SOMA_456_INDICE -->
+### Índice (tabla de contenido) en el Procesador de textos (456)
+- Botón **Índice** (segunda fila) o el botón derecho («Insertar un índice»): en el cursor, una línea por cada título (estilos
+  Título 1, 2 y 3), con su sangría por nivel, un tabulador a la derecha con puntos y **su página**. Dentro de un índice, el mismo
+  botón o «Actualizar el índice» lo rehace en su sitio (títulos nuevos, cambiados o movidos, páginas); Ctrl+Z lo deshace.
+- **Ctrl+clic** en una línea lleva a su título. Si el título ha cambiado y no se ha actualizado el índice, lo dice.
+- **El PDF siempre sale con las páginas al día**: se imprime una copia con el índice puesto al día, sin tocar el documento.
+- Cada título tiene una marca (`#` + su texto; el segundo título igual, `#…#2`) y cada línea del índice es un vínculo a ella
+  (con lo del parche 455). Intro al final de una línea del índice sigue con texto normal; los estilos del índice no salen en el
+  menú de estilos (los pone el índice).
+- **Archivos**: en DOCX el índice va dentro de un campo `TOC \o "1-3" \h \z \u` (Word lo actualiza con F9), con los estilos
+  `toc 1..3` y cada título con su marca `_Toc…`; en ODT, estilos *Contents 1..3* y `text:bookmark`. Se leen los índices de Word
+  (vínculos a `_Toc…` y números en campos `PAGEREF`) y de LibreOffice (`__RefHeading___Toc…`): sus líneas llevan a los títulos.
+  Lo comprueban LibreOffice (ida y vuelta) y python-docx. Arreglado de paso: los ODT que LibreOffice hace a partir de un DOCX
+  cuentan los tabuladores desde el margen (`TabsRelativeToIndent`), y ahora se leen bien.
+- Orden: `textos indice [n]` (lo pone delante del párrafo n, o actualiza el que hay).
+- Pruebas: `test_doc_456` (núcleo), `test_doc_fmt_456.py` (DOCX, ODT, el de Word, LibreOffice, python-docx) y `test_docgui_456`
+  (la ventana, Ctrl+clic, actualizar, el PDF, la orden). Ver `docs/PARCHE_456_INDICE.md`.
+<!-- SOMA_455_VINCULOS -->
+### Vínculos en el Procesador de textos (455)
+- **Ctrl+K**, el botón **Vínculo** o el botón derecho («Insertar un vínculo…»): una barra con el *Texto* y la *Dirección*. Con
+  texto elegido, ese texto se convierte en vínculo; sin nada elegido, se escribe (o la dirección misma, si no se pone texto). Se
+  escribe como sea: `www.soma.es`, `soma.es/ayuda`, `https://…`, `nombre@correo.es` (se guarda como `mailto:`).
+- Se ven **azules y subrayados**. Sobre uno, el botón derecho da *Abrir el vínculo*, *Editar el vínculo…*, *Copiar la dirección* y
+  *Quitar el vínculo*; Ctrl+K lo edita (cambiar la dirección, o el texto conservando su formato); el pie dice adónde lleva.
+- **Ctrl+clic** lo abre: las webs en el navegador de SOMA y los correos en Correo. Solo se abren `http`, `https` y `mailto`
+  (un `javascript:` o un `file:` que venga en un documento no se abre). Un clic normal pone el cursor, como en Word.
+- **Al escribir**, una dirección (`www.…`, `http(s)://…`) o un correo se convierte en vínculo al pulsar espacio o Intro, sin los
+  signos de alrededor (comas, puntos, paréntesis, comillas); Ctrl+Z lo deshace y deja lo escrito. Escribir detrás de un vínculo no lo
+  alarga; dentro, sí. Quitar el formato no quita el vínculo.
+- **Archivos**: DOCX (`w:hyperlink` con su relación externa, también en los encabezados y pies, y el estilo *Hyperlink*; se leen
+  también los campos `HYPERLINK` de Word, partidos en trozos o en `w:fldSimple`, y los de una marca, `w:anchor`), ODT (`text:a`),
+  Markdown (`[texto](dirección)` y `<https://…>`) y SOMA-DOC 7. Lo comprueban LibreOffice (ida y vuelta) y python-docx.
+- **PDF**: cada vínculo es una zona que se pulsa (anotación `/Link` con su dirección).
+- Orden: `textos vinculos` (los del documento); `textos escribe` acepta `[texto](https://…)`.
+- Pruebas: `test_doc_455` (núcleo, SOMA-DOC 7, Markdown, fuzz), `test_doc_fmt_455.py` (DOCX, ODT, LibreOffice, python-docx, los
+  campos de Word, fuzz) y `test_docgui_455` (la ventana y el PDF). Ver `docs/PARCHE_455_VINCULOS.md`.
+<!-- SOMA_454_ORTOGRAFIA -->
+### Corrector ortográfico en el Procesador de textos (454)
+- Mientras escribes, las palabras mal escritas salen **subrayadas con una línea ondulada roja**; la que estás escribiendo no se marca
+  hasta que sales de ella. El pie cuenta las faltas («3 faltas de ortografía») y un clic ahí lleva a la siguiente.
+- **Botón derecho** sobre una palabra subrayada: hasta seis sugerencias (la buena casi siempre la primera: «cancion» → canción,
+  «aciendo» → haciendo, «ke» → que, «yamar» → llamar, «estacasa» → esta casa); elegir una la cambia conservando su formato, y se
+  deshace con Ctrl+Z. También **Añadir «palabra» al diccionario** (el personal, en `/usuario/.diccionario_personal`) y **Omitir todo**.
+- *Archivo*: **Revisar la ortografía al escribir** (sí/no) y **Siguiente falta de ortografía**.
+- No se revisan los enlaces, correos y rutas (`www.algo.com`, `pepe@correo.es`, `C:\Windows`), lo que lleva cifras, las siglas y
+  lo escrito TODO EN MAYÚSCULAS, ni lo escrito en letra de máquina (código).
+- El diccionario es el **es_ES 2.9 de LibreOffice** (RLA-ES, unas 58.000 entradas con sus prefijos, sufijos y pronombres: «dímelo»,
+  «haciéndolo»), en `third_party/ortografia_es` sin cambios (licencia MPL 1.1, una de las tres que ofrece). El corrector
+  (`src/apps/ortografia.c`) lee el formato de Hunspell y coincide con Hunspell (spylls) en 40.000 palabras de prueba. Va incrustado
+  en el núcleo: funciona sin conexión y no manda el texto a ningún sitio.
+- **Velocidad**: se carga la primera vez (unos milisegundos) y cada palabra comprobada se recuerda: pintar con el corrector cuesta lo mismo
+  que sin él; en un documento largo las faltas se cuentan como mucho cada 0,7 s.
+- Orden: `textos ortografia` (las faltas del documento abierto, con sugerencias), `textos ortografia PALABRA...`, `textos ortografia
+  anadir|quitar PALABRA` y `textos ortografia personal`.
+- Pruebas: `test_ortografia_454` (400 palabras frente a Hunspell, formas, sugerencias, diccionario personal, entradas rotas,
+  tiempos) y `test_docgui_454` (la ventana). Ver `docs/PARCHE_454_ORTOGRAFIA.md`.
+<!-- SOMA_453_SRCFS_LZMA -->
+### Las fuentes del sistema vuelven a caber, con sitio de sobra (453)
+- La región de las fuentes (SRCFS, 4 MiB pegados a BIGFS: no puede crecer sin mover los archivos grandes de todos los discos) se
+  había llenado: comprimidas archivo a archivo con zlib, a la imagen de x86_64 le quedaban 3 KiB. Ahora van **juntas en bloques de
+  ~512 KiB comprimidos con LZMA** (el de xz y 7-Zip; el empaquetador usa `lzma`, de la biblioteca estándar de Python): ocupan
+  3,1 MiB y quedan **~870 KiB libres** en x86_64 (1 MiB en aarch64). No se deja fuera nada: tampoco la tabla de la fuente vectorial.
+- **Seguridad**: el LZMA es un descompresor propio (`src/apps/lzma_dec.c`, todo acceso comprobado) que en x86_64 corre en el
+  servicio aislado **zdec** (ring 3), como el zlib y el zstd; el núcleo de x86_64 no gana código de descompresión. Cada bloque lleva
+  su **CRC-32** (LZMA no tiene suma propia): un sector estropeado da error, nunca texto cambiado.
+- **Velocidad**: leer una fuente descomprime su bloque (~6 ms) y se guardan los dos últimos; paginar o buscar en archivos vecinos no
+  vuelve a descomprimir. Empaquetar usa un hilo por bloque (liblzma suelta el GIL). Los discos con el formato anterior se siguen leyendo.
+- Pruebas: `test_lzma_453` (el descompresor frente al de xz, con datos rotos y recortados), `test_srcfs` (el lector del núcleo lee
+  todo lo que escribe el empaquetador; nuevo `--roto`: disco estropeado) y `test_srcfs_pack.py` (bloques, sitio libre). Ver
+  `docs/PARCHE_453_SRCFS_LZMA.md`.
+<!-- SOMA_452_BORDE_VIVO -->
+### El borde de la ventana brilla mientras su programa trabaja (452)
+- Un destello luminoso (cabeza blanca y estela de color) recorre el borde de la ventana, en el sentido de las agujas del reloj, mientras
+  el programa trabaja: el navegador cargando una web, el terminal con una orden en marcha, el chat esperando a la IA, Red local
+  buscando equipos, la Wikipedia cargando o descargando, la calculadora calculando, el documento o la hoja esperando a la IA y
+  Partituras tocando o grabando. Azul en la ventana activa y violeta en las de detrás (sin pintar encima de las de delante).
+- Se pinta al volcar la pantalla, como el puntero (`fb_halo` en `src/drivers/fb.c`): no repinta la ventana ni toca el bufer de
+  dibujo, así que no frena al programa. `escritorio borde off` lo quita (`on` lo vuelve a poner). Ver `docs/PARCHE_452_BORDE_VIVO.md`.
+<!-- SOMA_451_PARTITURAS -->
+### Partituras: editor de partituras con sintetizador MIDI (451)
+- Aplicación nueva **Partituras** (como Encore): menús, paleta y la partitura grabada de verdad (claves, armaduras, compases,
+  plicas, corchetes y barras por pulsos, alteraciones, puntillos, ligaduras, tresillos, silencios, articulaciones, dinámicas,
+  cifrado, letra y tablatura), con los signos dibujados con contornos y antialiasing a cualquier tamaño (zoom).
+- Escribir con el ratón (modo escritura, nota fantasma) o el teclado (A–G, 1–7, puntillo, silencio, acordes, alteraciones,
+  flechas, ligaduras), deshacer y rehacer, grabar en tiempo real con el teclado del ordenador como piano y metrónomo, reproducir con
+  tempo, volumen, repeticiones y dinámicas.
+- Transportar (también el cifrado), compases por sistema, ver y extraer partes, 24 instrumentos y batería; `.spt`, MIDI y
+  MusicXML (abrir y guardar; MusicXML ahora también lee cifrado, dinámicas y articulaciones). Orden `partitura`.
+- Sintetizador de 32 voces solo con enteros (`src/apps/sinte.c`): piano, órgano, cuerda pulsada (Karplus-Strong), cuerdas, coro,
+  metales, lengüetas, flauta, sintetizador y batería. Arreglado un desbordamiento de 64 bits en la tabla del seno.
+- Pruebas: `test_partitura_451` (el modelo), `test_sinte_451` (el sonido) y `test_partitura_gui_451` (la ventana pintada, el
+  teclado, el ratón, los archivos, reproducir y grabar con el hilo de sonido de verdad). Ver `docs/PARCHE_451_PARTITURAS.md`.
+- `test_srcfs_pack.py` comprueba la imagen de fuentes de cada arquitectura por separado (como la hace `ejecutar.py`): las dos
+  juntas ya no cabían en los 4 MiB. La de x86_64 queda casi llena.
+<!-- SOMA_450_RED_SIN_FRENAR -->
+### Explorar la red ya no frena el sistema (450)
+- Mientras **Red local** buscaba los equipos, el navegador, el correo, las noticias y el agente se quedaban esperando: el explorador
+  tenía el cerrojo de los clientes de red durante cada espera (900 ms por tanda de puertos, hasta 400 ms por pregunta de nombre,
+  600 ms por ping). Medido: 63 de los 74 s de un barrido. Ahora solo lo tiene para enviar; las respuestas se esperan sin él.
+- `icmp_ping` espera la respuesta sin el cerrojo (dos pings a la vez no se pisan) y el ping del explorador ya no llena la consola.
+- Prueba: `tests/test_red_450.c` (el explorador de verdad en una red y un tiempo simulados). Ver `docs/PARCHE_450_RED_SIN_FRENAR.md`.
+<!-- SOMA_449_CONSOLAS_NUCLEO -->
+### Consolas: el juego en su propio núcleo (449)
+- El emulador competía por el núcleo 0 con el escritorio, la red y todo lo demás, y se ralentizaba. Ahora, mientras se juega, cada
+  cuadro se emula en un **núcleo secundario reservado** (en otro núcleo físico que el 0) y el 0 queda para el escritorio; al
+  pausar o dejar la ventana, el núcleo vuelve al reparto. Sin núcleos libres, como antes.
+- `megadrive` dice los cuadros por segundo y el núcleo; `megadrive nucleo off|on` para comparar. API `smp_kjob_*` en el núcleo.
+- Ver `docs/PARCHE_449_CONSOLAS_NUCLEO.md`.
+<!-- SOMA_448_ICONOS_TAMANO -->
+### Tamaño de los iconos del escritorio (448)
+- Cinco tamaños (muy pequeños, pequeños, normales, grandes, muy grandes: del 60 al 150 %) con **Ctrl + rueda** sobre el escritorio,
+  en **Ajustes > Pantalla y ratón** o con `escritorio iconos grandes|pequenos|...|mas|menos`. Se guarda en `/etc/escritorio.conf`.
+- La rejilla crece con los iconos; con los grandes, lo que no cabe encima de los botones de apagar pasa a una columna hacia el
+  centro. Si la pantalla no da para el tamaño elegido, se usa el mayor que quepa. Con los normales, todo como antes.
+- Ver `docs/PARCHE_448_ICONOS_TAMANO.md`.
+<!-- SOMA_447_WIFI_HT -->
+### WiFi 802.11n/ac en el ThinkPad (447)
+- La Intel 8265 se asociaba como 802.11a/g (54 Mbit/s en el aire como mucho). Ahora, si el AP tiene 802.11n/ac y WMM, se asocia
+  con **HT/VHT**: canal de 20, 40 u 80 MHz y 2 flujos al recibir (hasta 866 Mbit/s en el aire), con el EDCA y la protección del AP.
+- **Block Ack**: acepta las sesiones de A-MPDU del AP y reordena por TID (64 tramas, 100 ms); Block Ack Request y DELBA. Separa
+  los **A-MSDU** (y tira los inyectados, CVE-2020-24588). El contador de repetición pasa a ser por TID, como pide 802.11.
+- Envío de datos en HT MCS 0-7. Si el AP rechaza HT, el siguiente intento es sin HT. `wifi` muestra el modo y la velocidad a la
+  que llegan los datos; **`wifi ht off`** deja la WiFi como antes (se guarda).
+- Pruebas: `tests/test_wifi_ht_447.c` y `tests/test_iwl_rx_447.c` (el driver entero con tramas como las del firmware). Solo se
+  puede probar la asociación de verdad en el portátil. Ver `docs/PARCHE_447_WIFI_HT.md`.
+<!-- SOMA_446_RED_RAPIDA -->
+### Red rápida: ventana TCP de 1 MiB, SACK y WiFi sin cuellos (446)
+- TCP anunciaba 64 KiB sin escala de ventana: a 10 ms de RTT eso son ~52 Mbit/s como mucho, que es lo que se veía en el T480s.
+  Ahora el SYN ofrece **escala de ventana** y la ventana es de **1 MiB** (419 Mbit/s a 20 ms); si el servidor no la acepta, 64 KiB
+  como antes.
+- **SACK**: lo que llega fuera de orden se guarda (hasta 4 tramos) y se anuncia, y el servidor reenvía solo lo que falta.
+  **ACK retrasado** (uno cada dos segmentos), copias con `memcpy`, y en el envío reenvío rápido y NewReno.
+- La pila vacía hasta 64 tramas por espera (antes una). WiFi Intel 8265: 248 búferes de recepción (antes 64) y 512 tramas hacia
+  la pila (antes 128). `red` muestra las conexiones con ventana grande y SACK y lo que llegó fuera de orden.
+- Pruebas: `tests/test_tcp_446.c` (la pila real contra un servidor y una red simulados: ~290 Mbit/s a 20 ms, pérdidas con SACK,
+  servidores sin escala o sin SACK). Ver `docs/PARCHE_446_RED_RAPIDA.md`.
+<!-- SOMA_445_IMAGENES -->
+### Procesador de textos (5): imágenes (445)
+- Botón **Imagen** (o *Archivo > Insertar una imagen…*): una barra con las imágenes de Imágenes, Documentos, Descargas y los USB
+  para elegir de un clic, o su ruta. PNG, JPEG y GIF, en línea con el texto, a 96 ppp y sin pasar del ancho del texto.
+- **Un clic** la elige; **arrastrando su esquina** cambia de tamaño con su proporción; con el botón derecho, un cuarto, la mitad o
+  todo el ancho, o su tamaño. Se mueve, se copia, se pega y se deshace como una letra; la línea crece para ella.
+- Se decodifican en el proceso aislado de las imágenes (nunca en el núcleo) y salen en el PDF.
+- Archivos: **DOCX** (`w:drawing`, `word/media`, también en encabezados y pies; lee `wp:anchor`, VML y `mc:AlternateContent`),
+  **ODT** (`draw:frame` y `Pictures/`), **Markdown** (`data:`) y SOMA-DOC 6, con los mismos bytes; ida y vuelta exacta, también
+  por LibreOffice.
+- Pruebas: `tests/test_doc_445.c`, `tests/test_doc_fmt_445.py`, `tests/test_docgui_445.c`. Ver `docs/PARCHE_445_IMAGENES.md`.
+<!-- SOMA_444_TABLAS -->
+### Procesador de textos (4): tablas (444)
+- Botón **Tabla**: una rejilla para elegir columnas × filas (sigue al ratón) e insertarla en el cursor, del ancho del texto. Las
+  celdas son párrafos normales: todo el formato de letra y de párrafo, listas y varios párrafos por celda.
+- **Tab** pasa a la celda siguiente con su texto elegido (en la última, una fila nueva); **Mayús+Tab**, a la anterior. Las flechas
+  arriba y abajo van por la columna; un clic pone el cursor en la celda; la regla es la de la celda.
+- Panel de tabla (y botón derecho): filas arriba y abajo, columnas a izquierda y derecha, quitarlas o quitar la tabla; bordes
+  **todos, exterior o ninguno** (sin bordes, una rejilla de puntos en pantalla); **sombreado** de las celdas elegidas; **repetir la
+  primera fila en cada página**. El ancho de una columna se cambia **arrastrando su borde** (la de al lado cede).
+- Una fila no se parte entre páginas. Borrar no junta celdas; copiar filas enteras y pegarlas fuera crea otra tabla.
+- Archivos: tablas en **ODT** (columnas, filas de encabezado, celdas con bordes y fondo) y **DOCX** (rejilla, anchos fijos,
+  tblHeader, sombreado, bordes), con ida y vuelta exacta y por LibreOffice; **Markdown** con tablas de barras (y su alineación).
+  Las de Word y LibreOffice con celdas combinadas se leen rellenando; una tabla dentro de otra, aplanada en su celda. SOMA-DOC 5.
+- Pruebas: `tests/test_doc_444.c`, `tests/test_doc_fmt_444.py`, `tests/test_docgui_444.c`. Ver `docs/PARCHE_444_TABLAS.md`.
+<!-- SOMA_443_I219_RESCATE -->
+### Ethernet Intel I219 que recibe y no envía: lo que faltaba de Linux y dos rescates; el DSDT del Dell (443)
+- El Dell OptiPlex 5090 seguía recibiendo sin enviar nada (`TDH 0`). Ahora, como Linux: TCTL sobre su valor de fábrica (antes se
+  borraban MULR y los bits reservados), KABGTXD tras el reinicio, GCR con *snoop*, PBA de 26 KiB, las dos colas iguales y la
+  latencia LTR con el enlace; los descriptores se llevan a memoria antes de avisar a la tarjeta y el anillo deja un hueco libre.
+- Si la transmisión aún no avanza con el enlace arriba, dos rescates: montarla de nuevo y, si no basta, reiniciar el MAC y el
+  PHY a la vez. `red` dice cuántos hubo y si funcionaron, con una línea `TX2` para seguir.
+- ACPI: en ese Dell el DSDT no cargaba (`CNVW.CWAR: failed to map memory`) porque se rechazaba toda la ventana de 256 a 512 GiB,
+  donde ese equipo pone el MMIO del PCI. Ahora solo lo que ocupa el montón; lo imposible se lee como hardware ausente.
+- Pruebas: `tests/test_e1000e_443.c`, `tests/test_acpi_mapa_443.c`. Ver `docs/PARCHE_443_I219_RESCATE.md`.
+<!-- SOMA_442_I219_TX -->
+### Ethernet Intel I219: la transmisión arranca como en Linux (442)
+- En el Dell OptiPlex 5090 (I219-LM 8086:15F9) la tarjeta ya se reconocía y había enlace a 1000 Mbit/s, pero no salía ninguna
+  trama («enviadas 32 (errores 512)»): el router no recibía la petición de DHCP.
+- El arranque de las I219 hace ahora lo mismo que Linux: los bits obligatorios de TXDCTL y CTRL_EXT, los de arbitraje (TARC0 y
+  TARC1), escribir los descriptores de uno en uno, avisar al firmware de gestión de que manda el driver (DRV_LOAD), quitar el
+  filtro NFS y encender el ECC; la errata de transmisión de Sunrise/Kaby Point con 2 peticiones pendientes (se ponían 3, al
+  revés que Linux), y vaciar los anillos si el firmware dejó la DMA a medias (PCICFG_DESC_RING_STATUS).
+- Si la transmisión aún no avanza, `red` y el informe enseñan TDH, TDT, TCTL, TXDCTL, TARC0 y CTRL_EXT, y `dmesg e1000e` lo dice
+  la primera vez.
+- Prueba: `tests/test_e1000e_442.c`. Ver `docs/PARCHE_442_I219_TX.md`.
+<!-- SOMA_441_I219 -->
+### Ethernet Intel I219 de las generaciones nuevas (441)
+- El driver del Ethernet Intel (el del T480s) reconoce las I219 de Comet Lake (12), Tiger Lake (13 a 15), Alder Lake (16, 17
+  y 19), Raptor Lake (22 y 23), Meteor Lake (18) y Lunar Lake (20 y 21): Linux las lleva con el mismo código. Entre ellas, la
+  8086:15F9 del **Dell OptiPlex 5090**, que se quedaba sin red con el cable puesto.
+- Si hay un Ethernet Intel que aún no conoce, `red` y el informe lo dicen con su número.
+- Prueba: `tests/test_e1000e_441.c`. Ver `docs/PARCHE_441_I219.md`.
+<!-- SOMA_440_PAGINA -->
+### Procesador de textos (3): la página, el encabezado y el pie (440)
+- Panel **Página** (botón *Página*, *Archivo > Configurar página…* o botón derecho): tamaño **A4, A5, Carta u Oficio**,
+  **vertical u horizontal**, **márgenes** de un toque (Normal, Estrecho, Moderado, Ancho) o uno a uno. La página se pinta tal
+  cual y el PDF sale de ese tamaño.
+- **Encabezado y pie de página** editables en su sitio: doble clic en el margen de arriba o de abajo; se escriben con todo el
+  formato; Esc o un clic en el texto vuelve. Con **número de página** y **número de páginas** (de un toque: abajo, arriba a la
+  derecha o «Página X de Y»), **primera página diferente** y **empezar la numeración** en cualquier número.
+- ODT y DOCX lo guardan y lo leen como campos de verdad (LibreOffice y Word ponen cada número en su página); lo que LibreOffice
+  reescribe vuelve idéntico; python-docx lo entiende. Formato propio «SOMA-DOC 4» (sin página ni encabezados se sigue
+  escribiendo el 3).
+- La página de siempre se ve ya con los márgenes que se escribían en los archivos (2,5 / 3 cm): lo de la pantalla es lo que sale
+  en el PDF, Word y LibreOffice. El ODT lleva el interlineado 1,15 por defecto, como el DOCX.
+- Orden `textos pagina …`, `textos encabezado …` y `textos pie …` (también para la IA).
+- Arreglado: un ODT o DOCX dañado con texto UTF-8 roto ya no se rechaza entero; lo roto sale como «?».
+- Pruebas: `tests/test_doc_440.c`, `tests/test_doc_fmt_440.py`, `tests/test_docgui_440.c`. Ver `docs/PARCHE_440_PAGINA.md`.
+<!-- SOMA_439_PARRAFO -->
+### Procesador de textos (2): formato de párrafo y regla (439)
+- **Sangrías**: izquierda, derecha y primera línea (hacia dentro o francesa), con los botones de aumentar y disminuir (a la
+  tabulación siguiente, cada 1,25 cm), el panel **Párrafo** (¶; sigue abierto mientras se cambia) o arrastrando en la **regla**.
+- **Espaciado** antes y después, e **interlineado** sencillo, 1,15, 1,5, doble, múltiple, mínimo o exacto (menú, panel y
+  Ctrl+1 / Ctrl+5 / Ctrl+2).
+- **Saltos**: Ctrl+Intro pasa a una página nueva; *salto de página antes*, *conservar con el siguiente* y *conservar las líneas
+  juntas* deciden dónde se corta la página (también en el PDF).
+- **Tabulaciones** izquierda, centro, derecha y decimal, con relleno de puntos, guiones o raya: un clic en la regla pone una del
+  tipo del cuadro de la izquierda, se arrastran y, sacándolas de la regla, se quitan. Las listas usan la sangría francesa.
+- ODT y DOCX lo guardan y lo leen (también los saltos de página de Word en medio o al final de un párrafo); LibreOffice y
+  python-docx lo entienden y lo que LibreOffice reescribe vale lo mismo en SOMA. Los estilos que se escriben dicen lo mismo que
+  los de dentro. Formato propio «SOMA-DOC 3» (lee también el 1 y el 2).
+- Arreglado: con el documento bajado, una página tapaba la barra de herramientas y un clic en un botón ponía el cursor.
+- Pruebas: `tests/test_doc_439.c`, `tests/test_doc_fmt_439.py`, `tests/test_docgui_439.c`. Ver `docs/PARCHE_439_PARRAFO.md`.
+<!-- SOMA_438_WIKIPEDIA -->
+### Wikipedia en español sin conexión, con imágenes y para la IA (438)
+- Nueva aplicación **Wikipedia** (icono WIKI, «abre la wikipedia» en el orbe o la orden `wiki`). Usa los archivos **ZIM de
+  Kiwix**: la Wikipedia en español entera en el disco (mini, sin imágenes o completa con imágenes), que Kiwix rehace cada mes.
+- **Descargar y mantener al día**: la Biblioteca consulta en Kiwix qué versiones hay, descarga por partes (sigue donde se quedó
+  si se corta o se pausa) y, cuando la nueva funciona, borra la vieja. «Comprobar versiones» avisa si hay una más nueva.
+- **Leer**: buscador con sugerencias por título (sin distinguir tildes ni mayúsculas), artículos con sus títulos, listas,
+  tablas, pies de foto e **imágenes**, y la página principal.
+- **La IA sin conexión**: «Preguntar a la IA» (o «busca en la wikipedia…», «según la wikipedia…» en el orbe, o
+  `wiki pregunta …`) busca el artículo y el modelo responde con él, citando la fuente.
+- Seguridad: la estructura de la ZIM se lee con límites; los clusters (zstd, con un descompresor propio), el HTML de cada
+  artículo y el listado de Kiwix se procesan en servicios aislados de ring 3, y las imágenes en el de imágenes.
+
+<!-- SOMA_437_RED -->
+### Red local: mapa de los equipos de tu red (437)
+- Nueva aplicación **Red local** (icono RED, «¿qué dispositivos hay en mi red?» u «abre el mapa de la red» en el orbe, o
+  `red escanea` / `red equipos` / `red mapa` en el terminal).
+- **Detección**: barrido ARP de la red local (la /24 de SOMA o menos), sin tocar la caché ARP del sistema.
+- **Clasificación**: nombre del equipo (DNS del router, mDNS o NetBIOS), fabricante por la MAC, MAC privada de los móviles,
+  y los servicios que tiene abiertos (web, impresora, carpetas compartidas, Chromecast, escritorio remoto, cámara RTSP…).
+  Con todo eso dice qué es: router, ordenador, móvil, impresora, televisión, altavoz, cámara, NAS, domótica, consola…
+- **Mapa visual**: Internet arriba, el router en el centro y cada equipo alrededor con su icono y su color; mientras busca,
+  un radar gira y los equipos aparecen según contestan.
+- **Acceso**: ficha de cada equipo (IP, MAC, fabricante, ping, servicios) con «Abrir su web» (su panel en el navegador),
+  «Volver a probar», «Ponerle nombre» (se guarda en `/etc/red_equipos.conf`) y «Copiar la IP».
+
+<!-- SOMA_436_EJECUTAR -->
+### Los programas .py, .c y .js se ejecutan con doble clic (436)
+- En **Archivos**, doble clic (o Intro) en un `.py`, `.c` o `.js` lo **ejecuta**: se abre en SOMA Studio y corre allí, con lo
+  que imprime en el panel Salida (y lo que pida por teclado, también allí). Antes se abría en el Bloc de notas.
+- **Botón derecho** en esos archivos: «Ejecutar», «Abrir con el editor de código» y «Abrir con el Bloc de notas».
+- Orden nueva `archivos [carpeta]`: abre Archivos en esa carpeta (por defecto `/usuario`). Ver `docs/PARCHE_436_EJECUTAR.md`.
+
+<!-- SOMA_435_MEDIA -->
+### SOMA Media abre tus vídeos de la carpeta Vídeos (435)
+- **SOMA Media** lista ahora las carpetas **Vídeos, Audio y Descargas** de `/usuario` (con sus subcarpetas, hasta 160 archivos),
+  además del almacén BIGFS. Antes solo veía BIGFS, así que un vídeo copiado a Vídeos no aparecía. Cada archivo dice su carpeta;
+  los formatos que no se pueden reproducir (MP4, MKV, MP3...) salen marcados en rojo y avisan al pulsarlos.
+- Un **.avi** (o .wav) se abre con SOMA Media desde Archivos esté donde esté: `/usuario`, el sistema o BIGFS (antes: «El
+  reproductor solo abre audio/video del almacén BIGFS»). `media play` también acepta esas rutas. Ver `docs/PARCHE_435_MEDIA.md`.
+
+<!-- SOMA_434_RATON_APAGADO -->
+### Rueda de los ratones USB y apagado en sobremesa (434)
+- **Rueda del ratón USB**: SOMA ponía los ratones USB en el protocolo «boot», en el que muchos no mandan la rueda. Ahora lee el
+  descriptor de informe del ratón (dónde van los botones, X, Y y la rueda, con Report ID y ejes de 12 o 16 bits) y lo usa en
+  protocolo «report»; si no lo entiende, sigue como antes. La consola dice cuál usa («USB: ratón en protocolo report (con rueda)»).
+- **Apagado en sobremesa**: si el intérprete de ACPI no arrancaba o su S5 no apagaba, solo se probaban las salidas de los
+  emuladores. Ahora SOMA apaga «a mano» (FADT, `\_S5` de la DSDT o de una SSDT, paso a modo ACPI por SMI_CMD, PM1a/PM1b o el
+  registro de las placas hardware-reduced). Antes de apagar quita el «despertar» de los puertos USB y el PME de los dispositivos
+  PCI (un ratón, un teclado o la tarjeta de red volvían a encender el equipo). `acpi` enseña con qué se apagaría. Ver
+  `docs/PARCHE_434_RATON_APAGADO.md`.
+
+<!-- SOMA_433_NOTICIAS_IA -->
+### Noticias: buscar con IA lo que quieras y la ventana que se pintaba encima (433)
+- **Buscar con IA**: pestaña nueva (la primera) de Noticias. Se escribe lo que se quiere («las últimas noticias sobre Apple», «qué se
+  sabe hoy de la DANA», «noticias de inteligencia artificial de este mes») y la IA prepara de 3 a 8 búsquedas en español y en
+  inglés (el tema, sus nombres alternativos, productos, personas o hechos relacionados), las lanza en Google Noticias, junta lo
+  que llega sin repetidos y solo del periodo pedido (1, 3, 7, 30 o 90 días), y escribe un informe que cita cada titular [n]. Se ve
+  la fase en curso («Buscando «iPhone 18» (2/6)…»). Sin modelo de IA también busca, sacando el tema de la propia frase.
+- **Integrado en SOMA**: el orbe y el agente mandan ahí las peticiones de noticias de un tema («encuéntrame las últimas noticias
+  sobre Tesla») y abren la pestaña; orden `noticias busca <lo que quieras>`; el modelo la tiene como herramienta; manifiesto del
+  LCM `lcm/manifiestos/noticias.json` (hay que reentrenar para que el LCM la aprenda). «Guardar en memoria» también vale.
+- Arreglado: con el Navegador abierto, un clic en otra noticia pintaba el Navegador **dentro del marco de Noticias**. Al traer
+  delante una ventana que ya estaba abierta no se cambiaba la geometría activa; pasaba también de Contactos a Correo, Cámara u
+  Hoja. Ver `docs/PARCHE_433_NOTICIAS_IA.md`.
+
+<!-- SOMA_432_PANTALLA_NOTICIAS -->
+### 1920x1080 en Ajustes y las noticias se abren en el medio (432)
+- **Ajustes > Pantalla** ofrece **1920x1080** cuando la pantalla es mayor (en la de 2560x1440 del T480s son 3/4 y no salía:
+  solo 2132x1200, 1706x960 y 1280x720). Se guarda como las demás y se escala con suavizado. Con una pantalla de 1920x1080 es la
+  nativa.
+- **Noticias**: un clic en un titular abría `news.google.com/rss/articles/...` en el Navegador, y Google pedía aceptar cookies o
+  iniciar sesión y no dejaba pasar. Ahora se abre **la noticia en la web del medio**: si el enlace la lleva dentro (enlaces
+  antiguos) se usa al leer el canal; si no, se le pide a Google en un hilo aparte (pie: «Buscando la dirección de la noticia
+  en…») y se recuerdan las últimas 12. Lo que responde Google se lee en leesvc (ring 3) y el núcleo vuelve a validar la
+  dirección. Si Google no la da, se dice por qué y otro clic en el mismo titular lo busca en DuckDuckGo; nunca se abre Google.
+- Arreglado: los enlaces de Google Noticias de más de 320 caracteres se cortaban (ahora caben 768). Ver
+  `docs/PARCHE_432_PANTALLA_NOTICIAS.md`.
+
+<!-- SOMA_431_FORMATO -->
+### Procesador de textos (1): formato de letra completo (431)
+- Fuente (Liberation Sans, Serif y Mono), tamaño (lista, A+ y A−, Ctrl+Mayús+> y <), color de letra y resaltado con sus paletas,
+  el último color a un toque y «Otro color…» en #RRGGBB, superíndice y subíndice (Ctrl+Mayús+P / B), quitar el formato
+  (Ctrl+Espacio) y brocha para copiar el formato. Sin selección vale para lo que se escribe y sigue tras Intro; un párrafo vacío
+  lo recuerda.
+- La barra enseña lo que hay donde está el cursor (en blanco si lo elegido está mezclado) y, si no cabe, sigue en otra fila.
+- Cada carácter lleva un atributo de una tabla del documento; formato propio «SOMA-DOC 2» (el 1 se sigue leyendo).
+- ODT y DOCX lo guardan y lo leen: LibreOffice y python-docx entienden lo de SOMA y SOMA lo de ellos. También el PDF y el
+  Markdown (sup/sub). Orden `textos formato <n[-m]> serif 14pt color rojo resaltado amarillo negrita | sin`.
+- Pruebas: `tests/test_doc_431.c`, `tests/test_doc_fmt_431.py`, `tests/test_docgui_431.c`. Ver `docs/PARCHE_431_FORMATO.md`.
+<!-- SOMA_430_GITHUB -->
+### Listo para GitHub: parches 387 a 429 (430)
+- README al día: el aviso de lo nuevo arriba y secciones nuevas **El Minero**, **Bloqueo, llavero y lo que un agente no puede
+  hacer**, **Primeros pasos: el asistente** y **La IA de un servidor de tu red**; la fluidez en el escritorio, El Minero y el
+  Asistente en las aplicaciones, las herramientas que piden sus pruebas y `soak-check` en *Pruebas*, y la estructura.
+- CI: el trabajo `make ci` de Ubuntu instala ntfs-3g (`tests/test_ntfsw_428.py` lo exige en Linux x86_64; en macOS se omite).
+- Exportadores: temas nuevos `minero`, `seguridad`, `primeros`, `iaservidor` y `fluidez`.
+- Repetidos en local todos los pasos de `.github/workflows/ci.yml`. Ver `docs/PARCHE_430_GITHUB.md`.
+<!-- SOMA_429_MINERO -->
+### El Minero (15): copiar a un disco de Windows (429)
+- Un disco interno con **NTFS** sirve de destino, como los de ext4: Permitir escribir, y pegar o recuperar ahí. Solo carpetas y
+  archivos nuevos; nombres que chocan en mayúsculas salen con (2). Cortar desde NTFS todavía no. El informe recuerda pasar
+  `chkdsk /scan` en Windows.
+- Prueba: `tests/prueba_minero_429.py` (QEMU). Ver `docs/PARCHE_429_MINERO.md`.
+<!-- SOMA_428_NTFSW -->
+### Escribir en NTFS con cuidado (428)
+- Un motor que crea carpetas y archivos nuevos en un disco de Windows sin tocar lo que ya hay: índices en orden (árbol B+), el
+  `$MFT` y su copia, lo libre, la seguridad de la carpeta, y deja un 2 % libre para Windows. No escribe si Windows no se apagó
+  del todo (sucio, diario pendiente, hibernado o inicio rápido). Lo usará El Minero en el 429.
+- Pruebas: `tests/test_ntfsw_428.py` (ntfs-3g y `tests/ntfs_revisa.py`, que revisa un NTFS sin nada de fuera). Ver
+  `docs/PARCHE_428_NTFSW.md`.
+<!-- SOMA_427_MINERO -->
+### El Minero (14): restaurar una imagen y clonar (427)
+- **Restaurar** una imagen `.img` en un disco o partición y **Clonar** un disco o partición a otro, comprobando al final el destino
+  entero (SHA-256). Hay que escribir el nombre del destino para confirmar; nunca el disco del sistema ni encima del origen.
+- Órdenes: `minero restaura <imagen> <destino> <destino>` y `minero clona <origen> <destino> <destino>`.
+- Prueba: `tests/prueba_minero_427.py` (QEMU). Ver `docs/PARCHE_427_MINERO.md`.
+<!-- SOMA_426_SRCFS -->
+### SRCFS: las fuentes, seguidas y sin huecos (426)
+- La copia del código que SOMA lleva dentro estaba llena (4032 KiB de 4032): cada archivo empezaba en un sector nuevo. Ahora van
+  seguidos (el byte de inicio va en `flags`) y quedan 207 KiB libres. Los discos ya empaquetados se siguen leyendo.
+- Pruebas: `tests/test_srcfs_pack.py`, `tests/test_srcfs.c` y `make sbx-check`. Ver `docs/PARCHE_426_SRCFS.md`.
+
+<!-- SOMA_425_MINERO -->
+### El Minero (13): buscar por firmas solo en lo libre (425)
+- **Firmas en lo libre** (o `minero firmas sda1 libre`): solo donde quedan los borrados, según el mapa de ocupación de NTFS, ext4,
+  FAT o exFAT. Más rápido y sin los archivos que siguen ahí.
+- Pruebas: `tests/test_minero_425.py` (en `make test`) y `tests/prueba_minero_425.py` (QEMU). Ver `docs/PARCHE_425_MINERO.md`.
+
+<!-- SOMA_424_MINERO -->
+### El Minero (12): más tipos al buscar por firmas (424)
+- WAV, AVI, WebP, TIFF y RAW (CR2, NEF, ARW, DNG), DOC, XLS, PPT, MSG, SQLite, 7z, MP3, Ogg y Opus, MKV y WebM, y PSD; cada uno hasta
+  su final exacto. Grupo nuevo **musica**; fotos, documentos y videos incluyen los nuevos.
+- Prueba: `tests/test_minero_424.py` (en `make test`). Ver `docs/PARCHE_424_MINERO.md`.
+
+<!-- SOMA_423_MINERO -->
+### El Minero (11): cortar (423)
+- **Cortar** (botón y Ctrl+X, o `minero corta sda2:/Fotos /usb/MINERO/Rescate`) en un disco interno ext4 desbloqueado: copia, comprueba
+  y solo si todo salió bien lo quita del origen. Si algo falló o había enlaces que no se copian, el origen queda entero y se dice.
+- Prueba: `tests/prueba_minero_423.py` (QEMU, con `e2fsck -fn`). Ver `docs/PARCHE_423_MINERO.md`.
+
+<!-- SOMA_422_EXT4W -->
+### Borrar en ext4 con cuidado (422)
+- `ext4w_elimina()`: borra archivos, enlaces y carpetas enteras de un ext4 hecho por Linux (extensiones de cualquier profundidad o
+  bloques indirectos, datos en línea, enlaces duros, atributos en su bloque, carpetas con índice). Es lo que hace falta para cortar.
+- Prueba: `tests/test_ext4w_422.py` (en `make test`, con `e2fsck -fn` después de cada paso). Ver `docs/PARCHE_422_EXT4W.md`.
+
+<!-- SOMA_421_MINERO -->
+### El Minero (10): copiar a otro disco interno (421)
+- Un disco interno con ext4 sirve de destino si se desbloquea a mano (**Permitir escribir** en la ventana, o `minero desbloquea
+  sda2`): solo se crean carpetas y archivos nuevos. Se pega como en un USB; también los borrados recuperados.
+- Destino como `sda2:/RESCATE`. No deja copiar dentro del mismo volumen ni recuperar al mismo disco de donde salen los borrados.
+- Prueba: `tests/prueba_minero_421.py` (QEMU, con `e2fsck -fn`). Ver `docs/PARCHE_421_MINERO.md`.
+
+<!-- SOMA_420_EXT4W -->
+### Escribir en ext4 con cuidado (420)
+- Motor para crear carpetas y archivos en un ext4 (con su fecha, sumas de control, contadores y lo reservado para root intactos),
+  base de copiar a otro disco interno con El Minero. No toca un ext4 mal desmontado, con errores o con funciones que no conoce.
+- `src/core/ext4w.c`. Prueba: `tests/test_ext4w_420.py` (en `make test`, comprobada con `e2fsck -fn`). Ver `docs/PARCHE_420_EXT4W.md`.
+
+<!-- SOMA_419_MINERO -->
+### El Minero (9): con la fecha del original (419)
+- Lo que se copia o se recupera queda con su fecha de modificación de siempre, no con la de la copia. Desde NTFS y ext4 se
+  guarda en UTC y marcada como tal; desde FAT y exFAT, la hora local tal cual.
+- `exfat_fecha()` y `unid_fecha()`. Prueba: `tests/test_minero_419.py` (en `make test`). Ver `docs/PARCHE_419_MINERO.md`.
+
+<!-- SOMA_418_MINERO -->
+### El Minero (8): buscar archivos por su firma (418)
+- Para lo que ya no tiene entrada (borrado hace tiempo, disco formateado, ext4, tabla rota): se recorre el disco sector a sector
+  buscando fotos (JPEG, PNG, GIF, BMP), documentos (PDF, DOCX, XLSX, PPTX, ODT, ODS, ODP, EPUB, ZIP) y vídeos (MP4, MOV), y se
+  sigue la estructura de cada uno hasta su final exacto.
+- En la ventana: Borrados > **Por firmas**; se recupera igual que los borrados. Órdenes: `minero firmas sda [jpg,pdf | fotos |
+  documentos | videos]` (un volumen o el disco entero) y `minero recupera`.
+- Pruebas: `tests/test_minero_418.py` (en `make test`) y `tests/prueba_minero_418.py` (QEMU). Ver `docs/PARCHE_418_MINERO.md`.
+
+<!-- SOMA_417_MINERO -->
+### El Minero (7): recuperar archivos borrados (417)
+- **Borrados** en la ventana: busca los archivos borrados de un disco NTFS, FAT o exFAT y los lista con la carpeta donde estaban,
+  su tamaño y si están buenos, dudosos (parte de su sitio ya es de otro) o perdidos. Se filtra escribiendo, se elige, Copiar, se
+  abre el pendrive o un USB y Pegar aquí: cada archivo vuelve a su carpeta de antes, comprobado.
+- Órdenes: `minero borrados sda1 [trozo del nombre]` y `minero recupera sda1 /usb/RESCATE [trozo del nombre]`.
+- NTFS: del MFT, con la ruta, los archivos pequeños dentro del registro y `$Bitmap` para saber qué está ocupado. FAT: con el
+  nombre largo (y la primera letra perdida averiguada con su suma de control). exFAT: exacto si el archivo era seguido.
+- Pruebas: `tests/test_minero_417.py` (en `make test`, con imágenes de ntfs-3g y mtools) y `tests/prueba_minero_417.py` (QEMU).
+  Ver `docs/PARCHE_417_MINERO.md`.
+
+<!-- SOMA_416_MINERO -->
+### El Minero (6): imágenes de disco (416)
+- **Crear imagen** en la ventana (Ctrl+I) o `minero imagen sda2 /usb/RESCATE` (`sda` para el disco entero). Es una copia exacta,
+  sector a sector, a un `.img`.
+- Funciona como ddrescue: primero se salva lo que se lee bien, después se rescatan los sectores malos de uno en uno y lo que no
+  sale queda a ceros y apuntado. Al final se lee la imagen otra vez y se calcula su SHA-256. Si no hubo sectores malos, se compara
+  con lo leído del disco.
+- **Se puede cortar** (cancelar, quitar el USB, apagar) y seguir luego donde iba, en cualquier fase. El origen se reconoce aunque
+  cambie de nombre.
+- Junto a la imagen quedan el mapa, el `.sha256` (para `sha256sum -c`) y un informe con los sectores ilegibles y cómo devolverla a
+  un disco (la de un disco entero, en SOMA con Discos > Grabar imagen).
+- exFAT: `exfat_pwrite` para escribir dentro de un archivo que ya existe.
+- Pruebas: `tests/test_minero_416.py` (en `make test`) y `tests/prueba_minero_416.py` (QEMU). Ver
+  `docs/PARCHE_416_MINERO.md`.
+
+<!-- SOMA_415_MINERO -->
+### El Minero (5): la ventana (415)
+- Icono nuevo en el escritorio (un pico sobre un disco) y la orden `minero ventana`.
+- A la izquierda, los discos del equipo con sus avisos y, debajo, dónde guardar: el pendrive de SOMA y los USB externos.
+- A la derecha, la carpeta abierta. Se elige con clic, Ctrl+clic, Mayús+clic o Ctrl+A, se copia (Ctrl+C), se abre el destino y
+  se pega (Ctrl+V). Se puede crear una carpeta en el destino (Ctrl+N).
+- Abajo, la copia en marcha: progreso, velocidad, lo que se está copiando, Cancelar, y al final el resultado y el informe.
+- Todo se puede hacer con el teclado (Tab, flechas, Intro, Retroceso, una letra para saltar).
+- Las carpetas se leen en otro hilo, así que la ventana no se para con un disco lento.
+- Prueba en QEMU manejada con el teclado: `python3 tests/prueba_minero_415.py`. Ver `docs/PARCHE_415_MINERO.md`.
+
+<!-- SOMA_414_MINERO -->
+### El Minero (4): los discos del equipo y la orden `minero` (414)
+- Busca los discos internos (SATA y NVMe, y un USB externo enchufado) y abre sus particiones, con MBR, GPT o sin tabla. **Nunca**
+  el disco del sistema ni el pendrive del que arrancó SOMA. Sobre ellos no se escribe nada.
+- Avisos: Windows hibernado o con inicio rápido, ext4 que no se apagó bien (el diario se repasa en memoria), BitLocker y LUKS.
+- La orden `minero`: `minero` (los volúmenes), `minero destinos`, `minero ls sda1:/ruta [-a]`,
+  `minero cp sda1:/Users/Ana /usb/RESCATE/Ana`, `minero estado`, `minero cancelar`. Las rutas con espacios van entre comillas.
+- La copia va en su hilo y se puede seguir explorando. Los destinos son el pendrive (`/usuario`) y los USB externos
+  (`/usb/NOMBRE`). Antes de crear nada se mira que el origen exista. Queda `INFORME_MINERO.txt` con lo saltado, lo renombrado
+  (y cómo quedó) y lo que no se pudo leer.
+- Solo la persona: los agentes no tienen esta orden.
+- Prueba en QEMU: `python3 tests/prueba_minero_414.py` (NTFS, ext4, FAT32, BitLocker, NVMe exFAT y un USB de destino). Comprueba
+  que los discos internos no cambian ni un byte y que lo copiado coincide archivo por archivo. Ver `docs/PARCHE_414_MINERO.md`.
+
+<!-- SOMA_413_MINERO -->
+### El Minero (3): un solo modo de leer los cuatro y la copia que rescata (413)
+- `src/core/minero_core.c`: NTFS, ext2/3/4, FAT12/16/32 y exFAT con la misma interfaz: abrir una partición, listar, leer. Lo que no
+  se puede abrir se reconoce y se dice con su nombre: BitLocker y LUKS (cifrados), LVM, intercambio de Linux, XFS, ReFS, APFS y
+  HFS+.
+- La copia: un archivo, una carpeta o el volumen entero a un destino (en SOMA, el pendrive o un USB externo, que son exFAT).
+  - Los nombres que exFAT no admite se arreglan (`:` `*` `?` `"` `<` `>` `|` `\`, punto o espacio al final, `CON`, `LPT1`…,
+    más de 255 caracteres, UTF-8 roto).
+  - Lo que ya existe no se pisa: `foto (2).jpg`. exFAT no distingue mayúsculas, así que `Mayus.txt` y `mayus.txt` de un ext4
+    quedan los dos.
+  - Enlaces simbólicos y archivos especiales se saltan y se apuntan.
+  - **Sectores malos**: se reintentan de 4 KiB en 4 KiB y luego de sector en sector. Solo lo que de verdad no se lee queda a ceros,
+    y el archivo se marca como PARCIAL en el informe.
+  - Cada archivo se **verifica** leyéndolo otra vez del destino (CRC-32). Se para si no cabe o si el destino falla, se puede
+    cancelar, y no deja archivos a medias. Queda un informe con el resumen.
+- En FAT, los archivos grandes se leen siguiendo la cadena de clusters con un cursor, juntando los clusters seguidos en una sola
+  lectura (`fat_read` la recorría desde el principio en cada trozo).
+- Aún sin ventana ni orden: los discos del equipo y la orden `minero` llegan en el 414. Ver `docs/PARCHE_413_MINERO.md`.
+
+<!-- SOMA_412_IA_SSH -->
+### Ajustes > IA: «Preparar por SSH», sin pasar por el Mac (412)
+- Desde el propio portátil: SOMA entra con su clave SSH en el servidor de IA (el equipo guardado en la aplicación SSH con esa
+  dirección), le sube el lanzador (`tools/soma_lanzador.py` va dentro del núcleo, siempre la misma versión), lo instala o
+  actualiza como servicio de usuario sin perder sus variables (`--actualizar-servicio`, nuevo) y lo reinicia. Sin systemd de
+  usuario lo arranca con `nohup`. Intenta que arranque solo con el servidor (linger) y se queda con su clave, que guarda cifrada.
+- Después enseña los modelos que el servidor puede arrancar: basta con tocar uno.
+- Si falta algo, lo dice con el paso concreto: el equipo no está guardado en la aplicación SSH, su huella está sin confirmar, pide
+  contraseña (Instalar clave), el llavero está cerrado, no tiene python3, no hay sitio, o el puerto 8086 no contesta.
+- Con la ventana ancha es un botón junto a «Arrancar servidor»; con la ventana estrecha, el enlace «por SSH» junto a *Lanzador*.
+  También `llm-config preparar`.
+- Probado contra un `sshd` real desde QEMU (orden y clic en Ajustes): sube el lanzador, lo arranca, guarda la clave, arranca un
+  modelo y la prueba responde. Ver `docs/PARCHE_412_IA_SSH.md`.
+
+<!-- SOMA_411_DNS_IP -->
+### SSH (y lo demás) conecta con una IP en el equipo real (411)
+- **Lo que pasaba**: la aplicación SSH encontraba `192.168.1.99` con «Buscar en mi red», pero al conectar decía «no encuentro el
+  equipo 192.168.1.99». La función del núcleo que traduce nombres a direcciones (`dns_resolve`) preguntaba al servidor DNS por
+  «192.168.1.99» como si fuera un nombre. En QEMU funcionaba por casualidad (el DNS de QEMU se lo pregunta al Mac, que sí lo
+  entiende); el router de casa contesta «no existe».
+- Ahora una IPv4 escrita (`a.b.c.d`) se usa tal cual, sin salir a la red: arregla la aplicación SSH («Conectar» e «Instalar
+  clave») y cualquier otro sitio que pase una IP sin mirarla antes (YouTube, las órdenes `dns` y `http`, los programas de ring 3).
+- Prueba `tests/test_dns_ip_411.c`: el `dns.c` de verdad con una red falsa que cuenta paquetes. Con una IP no sale ninguno y con un
+  nombre sale la consulta de siempre. Ver `docs/PARCHE_411_DNS_IP.md`.
+
+<!-- SOMA_410_IA_EQUIPO -->
+### La IA funciona en el portátil (T480s) sin teclear nada (410)
+- **Lo que pasaba**: en QEMU, `ejecutar.py` arranca `llama-server` en el servidor por SSH y lo para al salir. En el portátil nadie
+  lo arranca: SOMA tiene que pedírselo al lanzador del servidor (`soma_lanzador.py`, puerto 8086), que necesita una clave que no
+  estaba puesta (y el lanzador puede que ni estuviera instalado). Ajustes > IA solo decía «falta la clave del lanzador».
+- **Al grabar el pendrive** (`ejecutar.py` → t480s-usb), `ejecutar.py` instala o actualiza el lanzador en el servidor por SSH
+  como servicio de usuario de systemd, con las mismas rutas de `llama-server` y de los modelos que usa en QEMU, y lo reinicia.
+  Después lee su clave, comprueba desde el Mac que responde con ella y la deja en `IA.TXT` de la partición SISTEMA del pendrive.
+  La copia local se borra.
+- **SOMA importa `IA.TXT` al arrancar** (o al abrir el llavero, si hay contraseña) a su configuración cifrada y lo deja en blanco
+  en el pendrive. Ajustes > IA aparece ya con el servidor y la clave del lanzador.
+- **Diagnóstico de verdad** cuando el servidor no contesta (Ajustes > IA y `llm-config diagnostico`). Distingue si no hay red, si
+  el servidor está cargando o apagado, si falta la clave del lanzador o no es la buena, si el lanzador rechaza al equipo, y si no
+  responde nada (con la orden para instalarlo).
+- Si `llama-server` está apagado pero el lanzador contesta, **Ver modelos** enseña los modelos que el lanzador puede arrancar:
+  basta con tocar uno.
+- `python ejecutar.py --preparar-ia` prepara el servidor y muestra la clave sin grabar nada; `--sin-ia` graba el pendrive sin tocar
+  el servidor. `llm-config semilla` importa `IA.TXT` a mano. Ver `docs/PARCHE_410_IA_EQUIPO.md`.
+
+<!-- SOMA_409_EXT4 -->
+### El Minero (2): SOMA lee discos de Linux (ext2, ext3, ext4) (409)
+- Segunda pieza de **El Minero**: un lector de ext2/ext3/ext4 de solo lectura (`src/core/ext4.c`), sin libc, en el núcleo de
+  x86_64 y de la Raspberry Pi. La aplicación llega en el 410.
+- Lee bloques de 1 a 64 KiB, 32 y 64 bits, `meta_bg`, carpetas con índice htree y carpetas en línea, árboles de extensiones de
+  cualquier profundidad, extensiones sin inicializar, los bloques indirectos de ext2/ext3 (hasta el triple), archivos
+  dispersos, datos en línea, enlaces simbólicos (no se siguen) y enlaces duros. Distingue mayúsculas, como Linux.
+- **Discos que no se apagaron bien**: si el diario quedó a medias, SOMA lo repasa *en memoria* (transacciones completas,
+  revocaciones, bloques escapados, sumas v1, v2 y v3) y lee lo que habría tras recuperarlo, sin escribir nada en el disco. Con
+  un diario dañado por el corte hace lo mismo que `e2fsck`: una transacción rota es el final, y un bloque con la suma mala no se
+  aplica.
+- Probado contra 6 tipos de volumen creados con `mke2fs -d` (3.038 archivos, todos iguales byte a byte), 10 diarios a medias
+  comparados con lo que deja `e2fsck` al recuperarlos, y 420 imágenes estropeadas con ASan/UBSan. Ver `docs/PARCHE_409_EXT4.md`.
+
+<!-- SOMA_408_NTFS -->
+### El Minero (1): SOMA lee discos de Windows (NTFS) (408)
+- Primera pieza de **El Minero**, el explorador de los discos internos cuando SOMA arranca desde un USB: un lector de NTFS
+  de solo lectura (`src/core/ntfs.c`), sin nada de libc, que entra en el núcleo de x86_64 y de la Raspberry Pi. Aún no
+  tiene ventana ni orden: la aplicación llega en el 410.
+- Lee carpetas pequeñas y grandes (índices B+ con bloques INDX), nombres largos y Unicode (tildes, sinogramas, emoji),
+  archivos residentes, fragmentados, dispersos y comprimidos (LZNT1), enlaces duros, registros con `$ATTRIBUTE_LIST` y
+  clústeres de 512 a 64 KiB. Oculta los nombres cortos de MS-DOS y los archivos de sistema (`$MFT`, `$LogFile`...).
+  Los cifrados con EFS se listan pero no se leen.
+- Un disco dañado no lo tumba: un bloque de índice roto se salta y el resto de la carpeta se lista.
+- Probado contra volúmenes de verdad creados con `mkntfs` y llenados con `ntfs-3g` (1.197 archivos, todos iguales byte a
+  byte) y contra 450 imágenes estropeadas al azar con ASan/UBSan: ningún fallo de memoria. Ver `docs/PARCHE_408_NTFS.md`.
+
+<!-- SOMA_407_ARRASTRE -->
+### Fluidez: arrastrar una ventana va más fino (407)
+- Al arrastrar, la ventana solo se movía en pantalla con cada fotograma completo del escritorio, que redibuja el orbe (en
+  QEMU, 20-40 ms cada uno). Ahora, en cada movimiento del ratón, se recompone sobre el fondo guardado (la capa del 207), y
+  mientras dura el arrastre el orbe se anima a 10 fps.
+- La capa no se usaba cuando el orbe tenía una respuesta en pantalla (casi siempre, empezando por el saludo). Durante el
+  arrastre ahora también: la caja guardada incluye el texto. Además, mientras se arrastra no se recorta el orbe bajo la
+  ventana, porque se va a destapar.
+- Medido en QEMU (1 núcleo) arrastrando la Calculadora: la ventana pasa de 38 a 56 posiciones por segundo, y el orbe usa
+  4 veces menos CPU mientras se arrastra. Ver `docs/PARCHE_407_ARRASTRE.md`.
+
+<!-- SOMA_406_ASISTENTE -->
+### Primeros pasos: el ratón va bien y hay un icono para volver al asistente (406)
+- **El puntero del asistente iba al revés en vertical** (con el trackpad del ThinkPad y con cualquier ratón PS/2): el ratón
+  da «arriba» en positivo y el escritorio lo resta; el asistente lo sumaba. Ahora va igual que en el escritorio y empieza
+  donde estaba el puntero.
+- **Icono ASISTENTE en el escritorio** (columna Sistema, debajo de la VPN): una lista con pasos marcados. Abre los primeros
+  pasos en cualquier momento, igual que la orden `primeros_pasos`.
+- Los consejos de la ayuda ya no se pintan encima del asistente (como no se pintan encima de la pantalla de bloqueo).
+- Ver `docs/PARCHE_406_ASISTENTE.md`.
+
+<!-- SOMA_405_HILOS_JUSTOS -->
+### Fluidez: un programa en segundo plano ya no congela la pantalla (405)
+- **En x86_64 el desalojo cooperativo no funcionaba.** Los puntos donde un hilo del núcleo cede la CPU (072, y el 098 en la
+  máquina de SOMA-LANG: «un programa sin pausas no congela el sistema») solo actúan si el reloj levanta
+  `sched_need_resched` cada 10 ms, y eso solo lo hacía el reloj de aarch64. En el T480s y en QEMU, un bucle en un hilo de
+  ring 0 se quedaba la CPU hasta acabar. Medido en QEMU con un programa de 4 millones de vueltas en segundo plano
+  (`spawn run`): antes, 73 fotogramas en 12 s y 35 movimientos del ratón atendidos; ahora, 951 fotogramas en 16 s,
+  498 movimientos y el ratón a 1 ms como mucho. El programa termina igual.
+- El motor matemático (Calculadora, hoja de cálculo, `calc`) también cede la CPU en cada rodaja: un cálculo largo puede
+  durar hasta 20 s (su límite, del 374) y hasta ahora no la soltaba.
+- **El escritorio ya no duerme a ciegas.** Cuando cede la CPU (a la página que carga, o tras un fotograma que no cabe en su
+  periodo) lo hace en tramos de 2 ms y se despierta en cuanto llega una tecla o el ratón se mueve. Antes podía estar hasta
+  150 ms sin ver nada.
+- Ver `docs/PARCHE_405_HILOS_JUSTOS.md`.
+
+<!-- SOMA_404_GRAFICA_FLUIDA -->
+### Fluidez: gráficas correctas y sin tirones; el escritorio ya no duerme de más (404)
+- **La gráfica de sin(x) entre −1000 y 1000 salía mal**: una onda limpia de unos 20 periodos en vez de 318. La Calculadora
+  tomaba 1 muestra cada 2 píxeles y el seno se «plegaba» (aliasing). Ahora, con la vista quieta, toma 3 por píxel y, en las
+  columnas donde la curva oscila, dibuja la banda que cubre. Mientras arrastras o haces zoom muestrea como antes (rápido) y
+  al parar se afina sola.
+- **Mover el ratón sobre una gráfica repintaba toda la gráfica** (rejilla, etiquetas y curvas: 13-17 ms en QEMU por cada
+  movimiento). Ahora se guarda como imagen y solo se rehace si cambia la vista; encima se pintan la línea guía y los
+  valores. En QEMU, el contenido de la ventana pasa de ~15 ms a 1 ms por fotograma y la latencia del ratón con la gráfica,
+  de 28 ms a 5 ms como mucho.
+- **El escritorio dormía tanto como había tardado cada fotograma** (190), aunque cupiese en su periodo: un fotograma de 30 ms
+  dejaba la pantalla quieta 60 ms. Ahora solo duerme si el fotograma no cabe en su periodo (para no encadenarlos).
+- Pruebas: `test_graf_376` comprueba la banda del seno, que mover el ratón no rehace la imagen y que se afina al parar.
+  Ver `docs/PARCHE_404_GRAFICA_FLUIDA.md`.
+
+<!-- SOMA_403_PRIMEROS_MEMORIA -->
+### Primeros pasos: memoria y detalles (403)
+- Paso **Memoria**: recordar lo que habláis (sí o no), aprender de lo que le cuentas y el **motor de embeddings**
+  (automático, en este equipo o un servidor, con su dirección). Se guarda como `memoria config`.
+- Paso **Detalles**: la **zona horaria**, si el reloj del equipo guarda UTC (Linux, Mac) o la hora local (si compartes disco
+  con Windows) y, en el portátil, si el orbe **lee en voz alta** sus respuestas.
+- Filas con interruptores y selectores: flechas para moverse y cambiar, Espacio para activar o desactivar, o clic.
+- En todos los pasos, **AvPag salta el paso** (antes, con el teclado, no había forma de saltar la IA sin cerrar el
+  asistente). El resumen añade memoria y zona horaria y junta las filas si no caben.
+- Prueba nueva: `tests/test_primeros_403.c`. Ver `docs/PARCHE_403_PRIMEROS_MEMORIA.md`.
+
+<!-- SOMA_402_PRIMEROS_IA -->
+### Primeros pasos: la inteligencia artificial (402)
+- Paso nuevo después de la contraseña (así la clave de la IA ya se guarda cifrada en el llavero): **¿Dónde está el modelo?**
+  Tres tarjetas: **En este equipo** (los `.gguf` de `/modelos`, privado y sin internet), **En mi red local** (un servidor
+  llama.cpp u otro compatible con OpenAI: se escribe la dirección) y **Un proveedor** (Claude, OpenAI o Gemini: se elige
+  con Tab y se pega la clave, que se ve con puntos).
+- Después, la lista de modelos que ofrece ese sitio (flechas e Intro) y una **prueba** de verdad: «Funciona (responde en
+  N ms)» o el motivo del fallo. Esc vuelve una fase atrás; «Saltar» deja la IA para luego.
+- Todo va a `/etc/llm.conf`, como en Ajustes > IA. La red y la prueba van en su propio hilo: la pantalla no se queda
+  parada. El resumen añade la fila «IA».
+- Prueba nueva: `tests/test_primeros_402.c`. Ver `docs/PARCHE_402_PRIMEROS_IA.md`.
+
+<!-- SOMA_401_PRIMEROS_RED -->
+### Primeros pasos: la red (401)
+- Paso nuevo en el asistente, justo después del teclado: **Conexión a internet**. Arriba, cómo está conectado SOMA ahora
+  (cable, móvil por USB o WiFi, con la IP), con un punto verde, ámbar (conectando) o gris.
+- En el portátil, debajo, las redes WiFi cercanas: una por nombre, de mejor a peor señal, con las barras, si es abierta,
+  WPA2/WPA3, guardada o la conectada. Flechas arriba y abajo (o clic) para elegir e Intro para conectar; si hace falta la
+  clave, se escribe ahí mismo (se ve con puntos; Esc vuelve a la lista). Se guarda como cualquier red de Ajustes > Redes.
+  Busca de nuevo cada 15 s mientras no hay conexión.
+- Sin tarjeta WiFi (QEMU) o en la Pi, lo dice y se sigue con el cable.
+- El resumen añade la fila «Red». Prueba nueva: `tests/test_primeros_401.c`. Ver `docs/PARCHE_401_PRIMEROS_RED.md`.
+
+<!-- SOMA_400_PRIMEROS_PASOS -->
+### Primeros pasos: el asistente de configuración (400)
+- En el primer arranque de un SOMA sin configurar se abre un asistente a pantalla completa, con el estilo de la pantalla de
+  bloqueo: bienvenida, **teclado** (español o EE. UU., con una caja para probar la ñ y los acentos), **contraseña de la
+  sesión** (activa el llavero) y un resumen. Todo se puede saltar («Ahora no» o Esc) y volver atrás; se maneja con el
+  teclado o con el ratón.
+- La distribución de teclado ahora se recuerda (`/etc/teclado.conf`), también con la orden `teclado es|us`. La línea de
+  GRUB (`soma.teclado=`) sigue mandando si está.
+- Orden nueva: `primeros_pasos` lo vuelve a abrir cuando quieras.
+- No se abre solo en un arranque de prueba (QEMU con `opt/soma/cmds`, `openurl`, `selftest`, `url` o el nuevo
+  `opt/soma/sin_asistente`, que ahora pasan `boot_smoke`, `cpu_matrix`, `idle_check`, `fault_check` y `killtest`), ni en
+  aarch64 (allí aún no hay forma de distinguir una prueba: se abre con la orden).
+- Prueba nueva: `tests/test_primeros_400.c`. Ver `docs/PARCHE_400_PRIMEROS_PASOS.md`.
+- Arreglo de la CI del 397: `test_sshapp_370` y `test_vpnapp_371` compilan las aplicaciones SSH y VPN sin el núcleo y les
+  faltaban `llavero_existe` y `llavero_abierto` (en Linux x86_64 el `make ci` fallaba al enlazar; en el Mac se omiten).
+
+<!-- SOMA_399_RELOJ_FANTASMA -->
+### Arreglo: la hora que parpadeaba abajo a la izquierda (399)
+- Desde las primeras versiones, de vez en cuando salían unos milisegundos la hora (y en el portátil, «Batería N %») abajo a
+  la izquierda. Era el código de la antigua barra inferior, que ya no existe: cada segundo seguía pintando la hora en
+  x=140 y la batería en x=270, y el fotograma siguiente lo tapaba. Se quita; la hora y la batería siguen en el cuadro de
+  estado del escritorio. Ver `docs/PARCHE_399_RELOJ_FANTASMA.md`.
+
+<!-- SOMA_398_ORDENES_AGENTE -->
+### Seguridad: el agente consulta el equipo, pero solo lo cambia si se lo pides tú (398)
+- Varias órdenes que el agente puede usar tenían una suborden que cambia el equipo: `wifi conectar/desconectar/olvidar`,
+  `usb hid on/off` (el teclado y el ratón USB), `httpd on/off`, `cpus 1|todos`, `netif usar`, `fan`, `gpio N <valor>`,
+  `hdmi swap`, `energia`, `brillo`, `trackpad`, `teclado es|us` y `escritorio reiniciar|prueba`. Una página o un correo con
+  instrucciones escondidas podía pedírselas.
+- Ahora el agente solo puede hacer ese cambio si **tu misión** habla de ello, como ya pasaba con las direcciones de red
+  (193): «baja el brillo» deja `brillo -`; «conéctate a la WiFi Casa» deja `wifi conectar Casa`, pero no otra red. Lo que
+  dice una página, un correo o un resultado de búsqueda no cuenta, ni la misión que un agente delega a otro.
+- Consultar sigue igual: `wifi`, `wifi buscar`, `usb hid status`, `httpd`, `cpus prueba`, `gpio N`...
+- Prueba nueva: `tests/test_ordenes_agente_398.c`. Ver `docs/PARCHE_398_ORDENES_AGENTE.md`.
+
+<!-- SOMA_397_CLAVES_RED -->
+### Seguridad: las claves de SSH y de la VPN, fuera del alcance del agente (397)
+- Un agente ya no puede leer `/etc/ssh_clave_soma` (la identidad SSH de SOMA, con la que entra en tus equipos) ni
+  `/etc/vpn_perfiles.conf` (las claves privadas WireGuard). Hasta ahora `cat` las mostraba: llegaron con el 370 y el 371,
+  después de la lista de secretos.
+- Con contraseña de sesión, las dos van **cifradas en el llavero** como las claves de la IA y del correo. Si ya tenías
+  llavero, se cifran solas la próxima vez que desbloqueas.
+- Con el llavero cerrado, SSH no se inventa otra identidad y la VPN no guarda perfiles a medias: avisan de que hay que
+  desbloquear.
+- Segunda barrera en el VFS: el agente no puede cambiar las autoridades TLS de confianza (`/etc/tls_confianza.pem`), las
+  huellas SSH conocidas (`/etc/ssh_conocidos`) ni sus propios destinos de red (`/etc/agente_red.conf`), aunque alguna orden
+  futura olvide la comprobación de `/etc`. Leerlos sí puede.
+- Prueba nueva: `tests/test_claves_red_397.c`. Ver `docs/PARCHE_397_CLAVES_RED.md`.
+
+<!-- SOMA_396_RENDIMIENTO -->
+### Fluidez: la orden `rendimiento` (396)
+- `rendimiento` dice cuántos fotogramas por segundo da el escritorio mientras se usa, cuánto tarda cada uno (p50, p95, p99 y
+  máximo) y cuánto pasa desde una tecla o un movimiento del ratón hasta la pantalla. `rendimiento reiniciar` pone las medidas a
+  cero. Siempre activa y sin coste en reposo. Ver `docs/PARCHE_396_RENDIMIENTO.md`.
+
+<!-- SOMA_395_LLAVERO -->
+### Seguridad: el llavero de la sesión (395)
+- Con contraseña de sesión, las claves de la IA (`/etc/llm.conf`), la cuenta de correo (`/etc/correo.conf`) y todo
+  `/etc/secreto/` se guardan cifrados (AES-128-GCM) y se abren al desbloquear, como el llavero de macOS o GNOME Keyring. La WiFi
+  queda como secreto del sistema y se conecta al arrancar. Cambiar la contraseña no recifra nada y `bloqueo quitar` lo descifra
+  todo. Ver `docs/PARCHE_395_LLAVERO.md`.
+
+<!-- SOMA_394_BLOQUEO -->
+### Pantalla de bloqueo con contraseña (394)
+- `bloqueo contrasena` pone la contraseña de la sesión, escrita en la propia pantalla de bloqueo. Con contraseña, el escritorio
+  arranca bloqueado y se bloquea solo tras 10 minutos sin actividad (`bloqueo minutos N`). También `bloqueo` (ya),
+  `bloqueo quitar` y `bloqueo estado`. Se guarda PBKDF2-HMAC-SHA256 con sal, nunca la contraseña.
+- Seguridad: el sistema de archivos rechaza a un agente cualquier escritura o borrado de los secretos (`/etc/secreto/`,
+  `/etc/llm.conf`, `/etc/wifi.conf`…) y de los ajustes del bloqueo; antes solo lo comprobaban las órdenes del shell una a una.
+  Ver `docs/PARCHE_394_BLOQUEO.md`.
+
+<!-- SOMA_393_PRUEBA_LARGA -->
+### Estabilidad: prueba de uso prolongado en la CI (393)
+- `make soak-check` usa SOMA en QEMU un rato seguido (ventanas, Python, JavaScript, C, hoja de cálculo, archivos) y falla si el
+  montículo pierde memoria, se corrompe o hay un pánico. Corre en la CI de GitHub en cada `push` (x86_64). Ver
+  `docs/PARCHE_393_PRUEBA_LARGA.md`.
+
+<!-- SOMA_392_PARCHES_IA -->
+### Seguridad: los parches de la IA sin confirmar, solo en apps, interfaz y lenguaje (392)
+- Con `ejecutar.py --sin-aprobar` (modo desatendido) un parche que propone el agente solo se aplica si todos sus archivos están en
+  `src/apps`, `src/ui` o `src/lang`; el núcleo, los controladores y los servicios aislados piden siempre una persona. Con la
+  confirmación de siempre, nada cambia. Ver `docs/PARCHE_392_PARCHES_IA.md`.
+
+<!-- SOMA_391_RESCATE_SANO -->
+### Estabilidad: el rescate de aplicaciones comprueba la memoria (391)
+- Cuando una aplicación del escritorio o el motor del navegador fallan dentro del núcleo, SOMA comprueba el montículo antes de
+  seguir. Si el fallo lo dejó dañado, el sistema se detiene con el informe de pánico en vez de seguir y estropear datos más tarde.
+  `escritorio fallo monticulo` lo prueba. Ver `docs/PARCHE_391_RESCATE_SANO.md`.
+
+<!-- SOMA_390_NAVEGADOR_ORIGEN -->
+### Seguridad: el navegador aplica el mismo origen y protege la red local (390)
+- `fetch` y `XMLHttpRequest` a otro sitio van sin cookies (salvo `credentials: 'include'` o `withCredentials`) y la página solo
+  ve la respuesta si el servidor la autoriza con `Access-Control-Allow-Origin`, como en Chrome y Firefox. Antes, cualquier página
+  podía leer tu correo web o tu banco con tu sesión.
+- Una página de Internet ya no puede pedir nada a la red local (tu router, tu NAS, `localhost`): ni imágenes, ni scripts, ni
+  `fetch`. Navegar a esas direcciones sigue funcionando, y las páginas de la red local cargan lo suyo. Ver
+  `docs/PARCHE_390_NAVEGADOR_ORIGEN.md`.
+
+<!-- SOMA_389_NUCLEO -->
+### Seguridad: núcleo más robusto en la frontera con ring 3 (389)
+- La NMI y la excepción de verificación de máquina (#MC) tienen pila propia (IST2 e IST3) en todos los núcleos, y la salida de las
+  llamadas al sistema cierra las interrupciones antes de volver a la pila del usuario. Antes, una interrupción en esos instantes se
+  apilaba en la dirección que hubiera puesto el programa de usuario. Ver `docs/PARCHE_389_NUCLEO.md`.
+
+<!-- SOMA_388_WIFI_REBAJA -->
+### Seguridad: la WiFi no se rebaja a abierta (388)
+- Si una red está guardada con clave (o se da la contraseña), SOMA ya no se conecta a un punto de acceso **abierto** con el mismo
+  nombre: antes elegía el de más señal y un atacante con un móvil se quedaba con todo el tráfico sin cifrar, también en la
+  conexión automática. Si solo queda el abierto, no se conecta y `wifi` dice por qué. En el T480s y en la Pi 5. Ver
+  `docs/PARCHE_388_WIFI_REBAJA.md`.
+
+<!-- SOMA_387_LECTURA -->
+### Seguridad: lo que un agente no puede leer (387)
+- Un agente ya no lee los discos por debajo del sistema de archivos: `blk read|copy|test`, `ahci read|test`, `nvme read|test` y
+  `fat ls|cat|get` le devuelven `AGENT_DENIED` (con ellas se leía cualquier sector del disco del sistema: la clave de la WiFi, las
+  del LLM y del correo, la memoria). Sin suborden siguen enseñando los discos. Desde el terminal todo sigue igual.
+- `/etc/correo.conf` (la contraseña del correo va en base64) pasa a la lista de secretos que un agente no puede leer, y la lista se
+  compara con la ruta normalizada: `etc/secreto/x` (sin barra) se saltaba el filtro. Ver `docs/PARCHE_387_LECTURA.md`.
+
+<!-- SOMA_386_CI_GCC15 -->
+### CI de GitHub en verde con Ubuntu 26.04 (386)
+- `ubuntu-latest` es ya Ubuntu 26.04 con **gcc 15**: daba un falso `-Wstringop-overflow` en `contactos.c` que, con `-Werror`,
+  paraba la compilación x86_64 y aarch64. `put()` se reescribe para que el compilador vea que no se sale del búfer.
+- Los ejecutores de Ubuntu y macOS ya no traen **Pillow**: `test_pasarela_342` salta la conversión de SVG a PNG si no hay con
+  qué hacerla, en vez de fallar.
+- Comprobado en un Ubuntu 26.04 montado con `debootstrap` (gcc 15.2, Python 3.14): compilación sin avisos, arranques, `cpu-matrix`,
+  `sbx-check`, `idle-check`, `fault-check`, las 22 órdenes de aarch64 y `make ci`, también sin Pillow ni QEMU.
+<!-- SOMA_385_ROMS_MODELOS -->
+### Consolas: las ROM van en MODELOS/roms del pendrive (385)
+- El sitio de las ROM es la carpeta **`roms`** de la partición **MODELOS** del pendrive de SOMA (`/modelos/roms` en SOMA): se
+  llena desde el ordenador (en SOMA es de solo lectura) y es lo primero que mira Consolas, con dos niveles de subcarpetas
+  (`roms/snes/`, `roms/nes/`...). `/usuario/roms` y los pendrives externos siguen valiendo.
+- Los pendrives nuevos traen `MODELOS/roms`; `construyeimagen.py --grabar` la crea en los que ya tienes (sin tocar nada más), y
+  SOMA la crea al agrandar MODELOS.
+<!-- SOMA_384_ROMS_USB -->
+### Consolas: los juegos del pendrive salen en la lista (384)
+- La lista **En tus carpetas** de Consolas solo buscaba en el disco interno (BIGFS): las ROM de un pendrive (`/usb/<etiqueta>`,
+  FAT o exFAT) y las de **Mi unidad** cuando es exFAT no aparecían, aunque se podían abrir desde Archivos. Ahora se buscan
+  también ahí, en cualquier carpeta del pendrive hasta dos niveles por debajo (`/usb/PENDRIVE/roms/snes/juego.sfc`).
+- La lista se rehace sola al enchufar o quitar un pendrive, y una ROM que se alcanza por dos carpetas sale una sola vez.
+<!-- SOMA_383_DUALSENSE -->
+### Consolas: mando de PS5 (DualSense) y DualShock 4 (383)
+- El **DualSense** (y el Edge) y el **DualShock 4** se reconocen por USB: son dispositivos compuestos, con tres interfaces de
+  audio (y sus ajustes alternativos) delante del HID, que antes se quedaba fuera de las 4 interfaces que se guardaban. Ahora los
+  ajustes alternativos no ocupan sitio, caben 8 interfaces y el descriptor de configuración se lee hasta 1024 bytes.
+- La **barra de luz** dice el jugador: azul el 1, roja el 2 (en el DualSense, además, uno o dos LED de jugador); se cambia sola
+  al intercambiar jugadores. El menú **Mandos** lo indica y nombra los botones como en el mando (Cruz, Círculo, Create, PS...).
+<!-- SOMA_382_MANDOS -->
+### Consolas: mandos USB (382)
+- Las consolas se juegan con **mandos USB**: HID (genéricos, DualShock 4, DualSense, 8BitDo, clones de SNES...) leyendo su
+  descriptor de informe, y Xbox 360 y Xbox One / Series por cable. Dos jugadores; se reconocen al enchufarlos. En PC y en Raspberry Pi 5.
+- Menú **Mandos**: los conectados, el mando en vivo y la tabla para cambiar cada botón pulsándolo en el mando. Se guarda en
+  `/etc/mandos.conf`.
+<!-- SOMA_381_GITHUB -->
+### Listo para GitHub: parches 378 a 380 (381)
+- README: la sección **Consolas** con las cinco consolas en una tabla (qué se emula y cómo se ha comprobado), las teclas de cada
+  una, dónde se guardan las partidas y cómo pasar las pruebas públicas de la NES y de la Super Nintendo.
+- CI repetida en local (gcc 13 y 12, clang, `-Werror` en x86_64, aarch64 y Raspberry Pi 5, arranques, presupuesto): en verde.
+<!-- SOMA_380_SNES -->
+### Consolas: la Super Nintendo (380)
+- **Consolas** juega a la **Super Nintendo / Super Famicom** (`.sfc`, `.smc`): 65C816 y SPC700 que pasan todas las pruebas de
+  SingleStepTests (5,3 millones), DMA y HDMA, PPU con los modos 0 a 7 (modo 7, mosaico, desplazamiento por columna, ventanas,
+  suma y resta de colores, alta resolución y entrelazado) y el DSP de 8 voces con eco.
+- Cartuchos LoROM, HiROM y ExHiROM con su memoria; NTSC y PAL; partidas guardadas. Los chips especiales (Super FX, SA-1,
+  DSP-1) se nombran en el aviso: llegarán en otro parche.
+<!-- SOMA_379_NES -->
+### Consolas: la NES (379)
+- **Consolas** juega a la **NES / Famicom** (`.nes`): 6502 con todas sus instrucciones, PPU punto a punto (desplazamientos a
+  mitad de pantalla, impacto del sprite 0), sonido con sus cinco canales y la mezcla de la consola, NTSC y PAL.
+- Mapeadores 0, 1, 2, 3, 4 (MMC3 con su IRQ de líneas), 7, 11, 66 y 71; la memoria del cartucho y las partidas guardadas.
+- Pasa nestest, instr_test, instr_timing, ppu_vbl_nmi, apu_test, mmc3_test y sprite_hit (las pruebas públicas de la comunidad).
+<!-- SOMA_378_MASTER_SYSTEM -->
+### Consolas: Master System y Game Gear (378)
+- La aplicación de la Mega Drive pasa a llamarse **Consolas** y juega también a la **Master System** (`.sms`) y a la **Game Gear**
+  (`.gg`): VDP en modo 4 (desplazamientos con sus bloqueos, sprites con zoom, interrupciones de línea), mapeadores Sega y
+  Codemasters con la memoria del cartucho, sonido PSG (estéreo en la Game Gear), pausa, región y partidas guardadas.
+- Cada consola es una pieza aparte (`emu_sis`): la NES, la Super Nintendo y las recreativas irán igual.
+<!-- SOMA_377_GITHUB -->
+### Listo para GitHub: parches 364 a 376 (377)
+- README con las aplicaciones nuevas (Contactos y Calendario con IA, Hoja de cálculo, Procesador de textos, Calculadora con
+  gráficas y el matemático, SSH, VPN, Mega Drive, Mi unidad) y cómo pasar las pruebas.
+- CI repetida en local paso a paso (gcc 13 y 12, clang, sin herramientas opcionales, `-Werror` en x86_64 y aarch64, arranques,
+  servicios aislados, presupuesto): todo en verde. Para macOS, las referencias débiles sin definir pasan a ser definiciones
+  débiles (su enlazador no las acepta). Paso nuevo en la CI: órdenes por la consola serie de la imagen aarch64.
+- Exportadores con los temas nuevos (`hoja`, `textos`, `matematico`, `ssh`, `vpn`, `megadrive`, `contactos`...).
+<!-- SOMA_376_GRAFICAS -->
+### Gráficas de funciones (376)
+- **Calculadora**: modo **Gráfica** con varias funciones, zoom con la rueda, arrastrar y los valores bajo el ratón; las gráficas
+  del historial se ven en miniatura y se abren con un clic.
+- **Motor**: `grafica(f, x, a, b)` analiza la función: cortes con los ejes, máximos y mínimos, asíntotas, dominio y límites en ±∞,
+  con valores exactos (`-sqrt(10)/2`, `3*pi/2`).
+- **Orbe**: «dibuja x² − 4», «representa sin(x) y cos(x) entre −π y π» abren la Calculadora con la gráfica y responden con el análisis.
+<!-- SOMA_375_ORBE_APPS -->
+### El orbe abre las aplicaciones nuevas (375)
+- «Abre la calculadora», «conecta la VPN», «abre el terminal SSH», «quiero jugar a la Mega Drive», «abre la hoja de cálculo»,
+  «abre el procesador de textos», «pon las noticias» y «cierra la calculadora» llegan a su orden (antes, el modelo del LCM no conocía
+  estas aplicaciones). «Crea una calculadora» o «¿qué es una VPN?» siguen yendo al programador y al modelo.
+- La VPN dice desde el orbe si se ha conectado o por qué no; frases de abrir y cerrar sin errores de concordancia.
+<!-- SOMA_374_PRUEBAS_RAPIDAS -->
+### Pruebas rápidas, límite de tiempo del motor y aarch64 al día (374)
+- **`make test-rapido`**: la batería de `make test` en paralelo (grupos independientes por hilo) y con caché de compilación de las
+  pruebas del anfitrión; los fallos se repiten a solas antes de contarlos. En esta máquina (2 núcleos): 1178 s en frío, 379 s con caché.
+- **Motor matemático**: límite de tiempo por cálculo (20 s) en todos sus bucles largos; `factorial`, `comb` y `fib` enormes al
+  momento; los enteros que no caben se resumen («entero de 77338 cifras ≈ 1.8192e+77337») y se puede seguir operando con ellos.
+- **aarch64**: compila de nuevo (QEMU virt y Raspberry Pi 5); la imagen del núcleo ya no pisa el heap (mapa de memoria nuevo y
+  comprobación en el enlazador); las órdenes que responden por búfer (`calc`, `vpn`, `ssh`, `megadrive`, `hoja`) ya se ven en la
+  consola serie; `make test-aarch64` lo prueba arrancando la imagen.
+<!-- SOMA_373_MATEMATICO -->
+### El matemático: motor matemático exacto para todo el sistema (373)
+- **Motor exacto y determinista** compartido por la hoja de cálculo, la nueva Calculadora, la orden `calc` y el agente: enteros sin
+  límite, fracciones, radicales, complejos; simplificar, factorizar, resolver ecuaciones y sistemas, derivar, integrar (primitivas
+  comprobadas derivando, definidas exactas o numéricas), límites, series, Taylor, **ecuaciones diferenciales** (con condiciones
+  iniciales; verificadas en la ecuación), matrices (det, inversa, autovalores), primos y factorización, 50 cifras de π o √2.
+- **Hoja de cálculo**: función `=MATE("...")`; y en el motor, las funciones de la hoja (`PAGO`, `VNA`, `TIR`…) y `excel("...")`.
+- **Calculadora** (aplicación nueva): básica, científica y de matemáticas, historial, variables, grados/radianes; calcula en un hilo.
+- **Agente «el matemático»**: las preguntas de matemáticas al orbe se calculan con el motor sin modelo; en los problemas el modelo
+  plantea y pide cada operación al motor, y un verificador rechaza las cifras que no salgan del motor. Orden `calc`.
+<!-- SOMA_372_MEGADRIVE -->
+### Emulador de Mega Drive (372)
+- Aplicación nueva **Mega Drive** (icono de mando), al estilo de Gens: biblioteca con lo que encuentra en tus carpetas y recientes,
+  pantalla ajustada o a píxel exacto, sonido, pausa, reinicio, **10 ranuras de partida** (F5/F8, F6/F7), la memoria del cartucho se
+  guarda sola, mando de 3 o 6 botones, región automática o forzada. Teclado como en Gens (flechas, Intro, A S D, Q W E).
+- Consola escrita para SOMA: **68000** y **Z80** exactos contra las colecciones de SingleStepTests (821 970 y 1 096 000 instrucciones,
+  ciclos incluidos), **VDP** igual píxel a píxel a Genesis Plus GX en todas sus funciones (planos, desplazamientos, ventana,
+  sprites, sombra y brillo, DMA, interrupciones), **YM2612 + PSG**, SRAM, ROM SMD y de más de 4 MB, partidas guardadas.
+- El gestor de archivos abre las ROM (un `.md` de Markdown sigue abriéndose como texto); orden `megadrive`.
+
+<!-- SOMA_371_VPN -->
+### VPN WireGuard (371)
+- Aplicación nueva **VPN** (escudo con candado): se **pega o importa el `.conf`** del proveedor o del router (Mullvad, Proton,
+  Fritz!Box, OpenWrt, wg-easy…) y se ve al momento lo entendido o el error en claro; o se **crea a mano** con una clave nueva cuya
+  parte pública se copia para el servidor. Un botón para conectar; estado con tu dirección, último saludo y tráfico.
+- Todo lo que va a AllowedIPs sale cifrado por el túnel (navegador, correo, IA, `curl`, `ping`…); **la red de casa sigue directa**;
+  con DNS en el perfil, los nombres se preguntan por el túnel; si el servidor se pierde, el tráfico no se escapa por fuera.
+- WireGuard escrito para SOMA: Noise_IKpsk2 (X25519, ChaCha20-Poly1305, BLAKE2s), ventana contra repeticiones, renovación de claves
+  y keepalive; MSS de TCP ajustado al túnel. Probado contra **wireguard-go** de verdad (con y sin clave compartida) y con SOMA
+  arrancado en QEMU (ping, HTTP de 165 KB y DNS por el túnel).
+- Orden `vpn`: `vpn`, `vpn conecta [perfil]`, `vpn desconecta`, `vpn importa <archivo.conf> [nombre]`, `vpn clave <perfil>`,
+  `vpn ventana`. Abrir un `.conf` de WireGuard en el gestor de archivos lo lleva a la VPN.
+
+<!-- SOMA_370_SSH -->
+### Cliente SSH para los equipos de la red (370)
+- Aplicación nueva **SSH** (icono con «>_»): lista de equipos, **Buscar en mi red** (pregunta a toda la red local y prueba el puerto
+  22; enseña lo que contesta cada uno: OpenSSH, Dropbear…), formulario sencillo y una **terminal xterm completa**: colores de 16, 256
+  y 24 bits, nano, vim, htop, tmux, mc, líneas de caja, pantalla alternativa, historial con la rueda, copiar arrastrando y pegar.
+- Seguridad: la primera vez se enseña la **huella** del equipo (igual que `ssh-keygen -lf`) y se recuerda; si cambia, **no se
+  entra** y se avisa. Todo el SSH corre en un **proceso aislado de ring 3** (sshtun); el núcleo solo ve el texto de la terminal.
+- Protocolo propio: curve25519-sha256 con *strict KEX* (Terrapin), claves de servidor Ed25519, ECDSA P-256 y RSA (rsa-sha2-512/256),
+  cifrado aes128-gcm@openssh.com o aes128-ctr + hmac-sha2-256 (routers con Dropbear), renegociación de claves.
+- Entrar con contraseña, keyboard-interactive o la **clave de SOMA** (Ed25519, se crea sola); «Instalar clave» la pone en el
+  equipo y ya no hace falta la contraseña. La contraseña nunca se guarda.
+- Orden `ssh` para la consola: `ssh` (equipos), `ssh <equipo|usuario@ip> <orden>` (con la clave de SOMA, solo en equipos cuya
+  huella ya se confirmó), `ssh buscar`, `ssh clave`, `ssh ventana [equipo]`. El agente no puede usarla.
+
+<!-- SOMA_369_OFICINA -->
+### SOMA usa la hoja de cálculo y el procesador de textos cuando hacen falta (369)
+- «Escribe una carta a la comunidad en Word», «redacta un documento sobre…», «hazme un informe en el procesador de textos»: el modelo
+  lo redacta y queda en el **Procesador de textos** con sus estilos, guardado en /usuario/Documentos (DOCX, u ODT si se pide para
+  LibreOffice) y abierto para revisarlo; lo que no sabe lo deja [entre corchetes].
+- «Hazme una hoja de cálculo con los gastos del mes», «crea un excel con las notas…»: el modelo da la tabla (con fórmulas en
+  castellano) y queda en la **Hoja de cálculo** con títulos en negrita, anchos y la primera fila fija, guardada (XLSX u ODS) y abierta.
+- «Corrige / mejora / traduce el documento»: se hace sobre el documento abierto (Ctrl+Z lo deshace); «resume el documento» lo
+  resume en el chat sin tocarlo.
+- El agente con herramientas recibe siempre (con o sin memoria) el documento y el libro abiertos con sus órdenes (`textos …`,
+  `hoja …`) cuando la misión habla de ellos, y esas misiones ya no se contestan «de memoria» sin usarlas.
+
+<!-- SOMA_368_PROCESADOR -->
+### Procesador de textos, hecho como la hoja de cálculo (368)
+- Aplicación nueva **Procesador de textos** (icono TEXTOS, bajo la Hoja): páginas A4 como en Word o LibreOffice, estilos (Normal,
+  Título 1-3, Viñetas, Numerada, Cita), negrita, cursiva, subrayado y tachado (con selección o para lo que se escriba), alineación
+  (izquierda, centro, derecha, justificado), listas, deshacer/rehacer por palabras, buscar y reemplazar (sin mayúsculas ni tildes),
+  copiar y pegar con formato, clic/doble clic/triple clic, Mayús+flechas, zoom con Ctrl+rueda y cuenta de palabras y páginas.
+- Abre y guarda **DOCX** (Word) y **ODT** (LibreOffice), Markdown y texto; **exporta a PDF** con la misma maquetación que se ve en
+  pantalla. Los DOCX/ODT que llegan de fuera se leen en el servicio aislado mimesvc (ring 3); el núcleo vuelve a validar lo que
+  devuelve. Probado en ambos sentidos con LibreOffice y con python-docx. Los documentos nuevos van a /usuario/Documentos.
+- **IA** en el documento: Corregir, Mejorar, Resumir, Más formal, Continuar, Esquema, Inglés, o lo que se pida; trabaja con lo
+  elegido (o el documento entero) y la respuesta se inserta o sustituye con su formato (Ctrl+Z lo deshace).
+- Orden `textos` (ver, escribe en Markdown, inserta, cambia, borra, estilo, alinea, buscar, reemplazar, guardar…) para la consola
+  y el agente; `textos ventana [archivo]` abre la ventana. El Gestor de archivos abre los .docx/.odt con el procesador.
+
+
+<!-- SOMA_367_NOTICIAS_ORBE -->
+### El orbe responde a las noticias con la aplicación Noticias, y titulares con imagen (367)
+- «¿Qué noticias locales hay?», «dime las noticias de España», «noticias tecnológicas», «qué ha pasado hoy en el mundo», «noticias de
+  deportes»…: el orbe (y el chat en modo Agente) usa la **aplicación Noticias**: carga la categoría, la resume con IA citando cada
+  titular [n] con sus fuentes, y lo dice. Antes iba a una búsqueda general en Internet.
+- «Noticias de Villafranca del Bierzo», «qué pasa en León»: noticias de ese lugar en una consulta puntual, sin cambiar el lugar de Local.
+- Lo que no es «dame las noticias» sigue como antes: investigar, un tema concreto («noticias sobre la vivienda»), escribir un informe…
+- **Imágenes**: los titulares de canales que traen imagen (`media:content`, `media:thumbnail`, `enclosure` o una imagen en la entradilla)
+  llevan su miniatura en la aplicación. Se piden solo cuando el texto está cargado y no se está haciendo el resumen, y se decodifican
+  aisladas (imgdec). Google Noticias no manda imágenes en sus canales: salen en los canales propios que las incluyan.
+- Ver `docs/PARCHE_367_NOTICIAS_ORBE.md`.
+
+<!-- SOMA_366_AGENDA_IA -->
+### Contactos y Calendario entienden frases libres con IA, y voces desde archivo (366)
+- **Contactos**: «mi tía Ana García vive en Cacabelos en el número 12 de la calle Melancolía, nació el 22 de noviembre de 1970» se
+  convierte en la ficha (nombre, apellidos, dirección, localidad, nacimiento, grupo Familia y la relación en la nota). Lo entiende el
+  modelo de lenguaje si hay uno configurado; lo que se le escape (emails, teléfonos) lo completan las reglas de siempre, y sin modelo
+  funcionan solo las reglas. Si la persona ya está en la libreta, se completa su ficha en vez de duplicarla.
+- **Calendario**: igual para las citas («el jueves que viene a las cinco y media dentista en la calle Ancha, avísame una hora antes»):
+  fecha, hora, duración, lugar, aviso, repetición y categoría.
+- Las dos ventanas no esperan al modelo: mientras lo entiende dicen «Entendiendo la frase…» y luego enseñan el resultado.
+- **Voz de un contacto desde un archivo**: en la pestaña Voz, «Importar un archivo de voz (.wav)» (sugiere los de Audio, Descargas y Mi
+  unidad). Se pasa a 16 kHz mono y se queda con los 30 primeros segundos, como las grabadas.
+- Las fotos de la cámara (Imágenes/Fotos, desde el 363) también se sugieren al poner la foto de un contacto.
+- Ver `docs/PARCHE_366_AGENDA_IA.md`.
+
+<!-- SOMA_365_CODER_VISUAL -->
+### El Coder prueba de verdad sus programas con IA y los corrige (365)
+- Nuevo botón **Comprobación visual IA** en el Coder (se recuerda). Con él activado y un modelo con visión, después de compilar un
+  programa con ventana SOMA lo **abre**, el modelo hace de **probador**: mira la ventana, escribe una prueba corta (clics, teclas y
+  qué debería verse), SOMA la **ejecuta de verdad** sobre el programa (clics simulados, sin mover tu ratón) y captura otra vez; el
+  modelo compara y dice **FUNCIONA** o **FALLA** con los problemas. Si falla, el programador corrige y se vuelve a probar (hasta 3
+  rondas; la corrección solo se queda si compila).
+- Las capturas quedan en `/agent/coder_prueba_antes.png` y `_despues.png`; la prueba y el veredicto, en `/agent/coder_ultimo.txt`.
+- Desactivado, queda la revisión de diseño de siempre (parche 248). Vale también para los programas que pide el agente.
+- Ver `docs/PARCHE_365_CODER_VISUAL.md`.
+
+<!-- SOMA_364_CHAT_VIVO -->
+### SOMA responde en tiempo real y enseña lo que piensa (364)
+- **La respuesta aparece según llega**, con su formato (títulos, listas, fórmulas, código), en vez de esperar al final: con el
+  motor local («En SOMA»), con un servidor local (llama-server, LM Studio, Ollama…) y con ChatGPT, Claude y Gemini (se piden en
+  streaming; si el servidor no lo hace, todo sigue como antes).
+- **El razonamiento del modelo, a un clic:** pulsando en la cabecera «Pensando…» se despliega lo que va pensando (los modelos que lo
+  dan: `reasoning_content`, *thinking* de Claude, partes *thought* de Gemini o `<think>…</think>`). En modo Agente se ven los
+  pensamientos de cada paso. Al terminar, la respuesta lleva un botón **Razonamiento** para volver a verlo. Se queda en la
+  conversación mientras SOMA está encendido (no se guarda en el historial).
+- Por dentro: `netsvc` publica lo que va recibiendo (`SBX_NET_F_STREAM`, `sbx_progreso`) y el núcleo lo descodifica
+  (`src/agent/llm_vivo.c`: chunked + SSE de OpenAI, Claude y Gemini). Ver `docs/PARCHE_364_CHAT_VIVO.md`.
+
+<!-- SOMA_363_ACCESO -->
+### Un solo sitio para tus archivos: Mi unidad y los USB (363)
+- **Todos los programas guardan y abren en Mi unidad** (`/usuario`), cada uno en su carpeta: «Guardar imagen» del navegador
+  va a Imágenes, las descargas a Descargas, Paint a Imágenes/Dibujos, la cámara a Imágenes/Fotos y Vídeos, las capturas a
+  Imágenes/Capturas, Vídeos y Audio, la Grabadora a Audio, el Bloc de notas y la Maquetación a Documentos, la Hoja de cálculo a
+  Documentos/Hojas de cálculo y el programador y el editor de código a Proyectos. Las subcarpetas se crean solas la primera vez.
+  Antes muchos guardaban en `/workspace` o en el almacén y luego no se podía abrir lo guardado.
+- **Pendrives y discos USB externos** en `/usb/<nombre>` (Archivos, cuadros de abrir y guardar, `ls /usb`, `disco`): exFAT con
+  lectura y escritura, FAT de solo lectura; se montan solos al enchufarlos. El pendrive del sistema nunca aparece.
+- Ver `docs/PARCHE_363_ACCESO_USUARIO.md`.
+
+<!-- SOMA_362_CARGA_CEDE -->
+### El sistema ya no se frena mientras se carga un modelo de IA (362)
+- Al cargar un modelo (el de embeddings de la memoria al arrancar o tras 10 minutos sin uso, o el LLM local), el motor leía
+  cientos de MiB del pendrive dentro de una sola llamada tras otra: el disco USB espera cada transferencia girando y el reloj solo
+  desaloja a un proceso cuando lo pilla en ring 3, así que el escritorio se quedaba casi sin CPU hasta que terminaba la carga.
+  Ahora una lectura larga cede el núcleo 0 entre trozos cuando el proceso ha gastado su rodaja de 10 ms. Vale para todos los
+  programas de ring 3 (IA, voz, Python…).
+
+<!-- SOMA_361_HILOS_IA -->
+### El motor de IA local ya no va a trompicones con la memoria (361)
+- El hilo principal del motor (el que marca el paso en cada barrera de ggml) corre en el núcleo 0 junto a todo el sistema; con 8
+  hilos, los otros 7 pasaban buena parte del tiempo esperándolo. Ahora, por defecto, **un hilo por núcleo físico**: con SMT
+  (T480s: 4 núcleos, 8 hilos) se usan 4 y nunca el hermano HT del núcleo 0. Los hilos de usuario (IA y voz) se reparten por
+  núcleos físicos distintos.
+- **Un threadpool por orden**: antes llama.cpp lanzaba y recogía los hilos en cada grafo (en el chat local, en cada token).
+- `ia hilos [N|auto]` fija los hilos de cálculo para medir; `ia` enseña los que se usan. Nunca más que núcleos libres + 1: antes,
+  si la voz cogía núcleos a mitad de una orden, el motor podía caerse al crear hilos.
+- Memoria: el vector de la misión se calcula una vez (antes, en cada paso del agente) y se reutilizan los últimos 4 vectores
+  durante 10 minutos; los embeddings pendientes en segundo plano se cortan en cuanto llega una pregunta.
+
+<!-- SOMA_360_HOJA_GRAFICOS -->
+### Hoja de cálculo: gráficos, IA y el resto de SOMA (360)
+- **Gráficos** de columnas, barras, líneas, tarta, área y dispersión: botón de gráficos de la barra (con la selección o la tabla
+  donde está el cursor), arrastrar para mover, la esquina para cambiar el tamaño, doble clic para el tipo, el título, la leyenda,
+  los datos o borrarlo; Supr también lo borra. Se pintan en SOMA y **se guardan en el XLSX**: Excel, LibreOffice y openpyxl los
+  abren con sus series, y SOMA lee los gráficos de los XLSX de fuera. En ODS no van (se avisa en el documento del parche).
+  Orden: `hoja grafico columnas A1:D5 titulo Ventas`, `hoja grafico` (lista), `hoja grafico borrar N`.
+- **IA dentro de la hoja** (botón IA): se le pregunta sobre la hoja («suma los gastos por concepto», «fórmula del IVA para
+  B2», «haz una tabla de amortización»); el modelo lee la hoja y contesta, y si propone una fórmula o una tabla, un botón la
+  pone en la celda o la pega. Va en un hilo aparte: la ventana no espera.
+- **El agente lee las hojas**: si la misión habla de hojas, tablas, celdas o de un libro abierto, recibe el libro (hojas, celdas
+  y fórmulas) y las órdenes `hoja` para trabajar con él.
+- **Contactos y Calendario a una hoja**: `hoja contactos`, `hoja agenda [este mes]`, Archivo > «Contactos a una hoja» /
+  «Calendario a una hoja» y el botón «A hoja» de Contactos.
+- **Enviar por correo**: Archivo > «Enviar por correo…» o `hoja enviar [email]` abre un correo nuevo con el libro en XLSX
+  adjunto. **Correo ya envía adjuntos** (multipart/mixed, hasta 20 MB; solo de /usuario y /tmp y nunca configuración ni claves);
+  el adjunto se ve en la redacción y se puede quitar.
+- Manifiesto del LCM `lcm/manifiestos/hoja.json` (abrir la hoja, contactos y agenda a una hoja, enviar, gráficos). Ver
+  `docs/PARCHE_360_HOJA_GRAFICOS.md`.
+
+<!-- SOMA_359_HOJA_VENTANA -->
+### Hoja de cálculo: la ventana (359)
+- Aplicación nueva **Hoja de cálculo** (icono verde en el escritorio, `hoja ventana [archivo]`, o doble clic en un .xlsx, .ods
+  o .csv en Archivos). Cuadrícula con el formato de cada celda (negrita, cursiva, subrayado, tachado, colores, rellenos,
+  bordes, alineación, ajustar texto, formatos de número), barra de fórmulas, pestañas de hojas y suma, promedio y recuento de
+  lo seleccionado.
+- Al escribir una fórmula, un clic o un arrastre en la hoja (o las flechas) pone la referencia, también de otra hoja; se
+  proponen las funciones que empiezan por lo escrito. Autosuma (Σ), Ctrl+Intro escribe en toda la selección.
+- Seleccionar con ratón y teclado (Mayús, Ctrl+flechas, filas y columnas enteras), rellenar arrastrando la esquina
+  (series 1, 2, 3, meses, días), ancho de columnas y alto de filas arrastrando (doble clic: ancho automático), inmovilizar
+  paneles, ordenar, filtro con lista de valores, buscar y reemplazar, ir a una celda, insertar y borrar filas y columnas,
+  menú del botón derecho, zoom (Ctrl+rueda).
+- **Deshacer y rehacer** (Ctrl+Z, Ctrl+Mayús+Z) de todo, también de ordenar, filtrar, borrar hojas o pegar.
+- Copiar y pegar dentro de la hoja con fórmulas y formato; **pegar tablas** que llegan de la web, del correo o de otras apps
+  (tabuladores, tablas con `|`, `;` o columnas alineadas con espacios). «Pegar solo valores».
+- Abrir, guardar y exportar a XLSX, ODS y CSV desde el menú Archivo; varios libros abiertos a la vez.
+- Arreglado: en Calendario, Contactos, Discos, Noticias, Agentes, Monitor, Grabadora, Cámara y Captura, Esc sacaba del
+  escritorio al modo texto en vez de cerrar la ventana.
+- Arreglado: en el terminal, `$A$1` o `D$5` dentro de una orden ya no se tratan como variables (se borraban de las fórmulas).
+  La orden `hoja` usa el turno de la pantalla para no chocar con la ventana. Ver `docs/PARCHE_359_HOJA_VENTANA.md`.
+
+<!-- SOMA_358_HOJA -->
+### Hoja de cálculo: motor de fórmulas y formatos XLSX, ODS y CSV (358)
+- Motor nuevo de hoja de cálculo: hasta 32 hojas por libro, 1.048.576 filas × 16.384 columnas, unas 130 funciones (SUMA, SI,
+  BUSCARV, BUSCARX, CONTAR.SI.CONJUNTO, fechas, texto, finanzas…) en castellano con `;` y coma decimal; en inglés al guardar.
+  Formatos de número (moneda, porcentaje, fechas, códigos propios), recálculo sin recursión con detección de referencias circulares.
+- **Abre y guarda XLSX** (Excel), **ODS** (LibreOffice) y **CSV**, con estilos, anchos, inmovilizar y autofiltro. Probado en los
+  dos sentidos con LibreOffice y openpyxl. Los archivos que llegan de fuera se leen en el servicio aislado mimesvc (ring 3);
+  el núcleo vuelve a validar lo que devuelve. Del CSV nunca se importan fórmulas, y al exportarlo se neutralizan las que empiezan
+  por `=`, `+` o `@`.
+- Orden `hoja`: `nueva`, `abrir`, `ver A1:F20`, `pon B5 =SUMA(B1:B4)`, `calcula`, `guardar archivo.xlsx|.ods|.csv` (en /usuario o /tmp), `ordenar`,
+  `filtrar`, `buscar`, `reemplazar`, `inmovilizar`, `funciones`. El `;` dentro de paréntesis ya no parte la orden en dos.
+  La ventana de la hoja llega en el 359. Ver `docs/PARCHE_358_HOJA.md`.
+
+<!-- SOMA_357_CONTACTOS -->
+### Contactos: libreta con fotos, voz y sincronización por vCard (357)
+- Aplicación nueva **Contactos** y orden `contactos`: ficha completa (nombre, apellidos, apodo, 3 emails y 3 teléfonos con su tipo,
+  dirección, nacimiento, grupos, empresa, cargo, web, nota, favorito), hasta 6 **fotos** por contacto y una **muestra de voz**.
+- Alta en una frase («Ana López, móvil 600 11 22 33, email ana@x.es, nació el 3 de mayo de 1990, grupo familia»); si ya existía, se
+  completa su ficha en vez de duplicarla.
+- Importar y exportar `.vcf` (Google Contactos, iCloud, Outlook, el móvil) en los dos sentidos, sin duplicados y sin perder lo
+  cambiado en SOMA. El `.vcf` que llega de fuera se lee en el servicio aislado mimesvc (ring 3); las fotos, en imgdec.
+- Los cumpleaños aparecen solos en el **Calendario** (con su aviso) y el agente recibe la ficha de quien se habla.
+- Correo: «Escribir correo» desde la ficha. Ver `docs/PARCHE_357_CONTACTOS.md`.
+
+<!-- SOMA_356_STRATA_UNO -->
+### Solo tu perfil de Strata en la lista (356)
+- La lista de modelos ofrece solo el perfil de Strata que usas (`iq3s-latin-vision-120k.json`), no todos los de pruebas de
+  `~/strata-custom`; otro u otros con `STRATA_PERFIL` (`*` = todos). El menú de `./ejecutar.py` ya no muestra `bge-m3` como LLM.
+
+<!-- SOMA_355_STRATA -->
+### Strata en el servidor y consultas con imágenes (355)
+- Los perfiles de Strata del servidor (`~/strata-custom/*.json`) salen en la lista de modelos, en Ajustes > Inteligencia
+  artificial > Lanzador, en `llm-config lanzador modelos` y en el menú de `./ejecutar.py`. Se lanzan con
+  `strata serve --profile … --host 0.0.0.0 --port 8087 --parallel 1`, en el puerto de siempre, así que SOMA los usa igual (también
+  sin `/health` y con el nombre de modelo de Strata). Cambiar de modelo para Strata con su `strata-vision`; no se lanza si ya hay
+  otro Strata en marcha.
+- Los `.gguf` con un `mmproj*.gguf` en su carpeta se lanzan con `--mmproj` y ven imágenes.
+- Orden nueva `mirar <ruta|pantalla> [pregunta]`: manda una imagen al modelo (si tiene visión). El agente la usa, también con las
+  imágenes adjuntas en el chat en modo Agente. Pruebas nuevas `test_strata_355` y `prueba_strata_qemu_355` (QEMU).
+
+<!-- SOMA_354_CLIC_MODAL -->
+### Los clics llegan a los diálogos fijos (354)
+- Arreglado: en avisos de cookies como «Antes de ir a Google» ningún botón ni enlace respondía. El clic se lo quedaba lo que había
+  debajo, porque la búsqueda del elemento bajo el ratón miraba los `position: fixed` después de los `absolute` y sin su
+  `z-index`. Ahora sigue el mismo orden que el dibujo. Prueba nueva `test_web_clic_354`.
+
+<!-- SOMA_353_CACHE_HTTP -->
+### Caché HTTP del navegador y ventana fantasma (353)
+- El CSS, los scripts, las fuentes y las imágenes que el servidor declara frescos (`Cache-Control: max-age`) se guardan en memoria
+  del proceso del navegador y se reutilizan al volver atrás o al abrir otra página del mismo sitio, sin volver a bajarlos. Nada
+  con `no-store`/`no-cache`, cookies o `Vary`; el HTML de la página siempre se pide de nuevo; nada va al disco. 12 MiB (48 MiB con
+  memoria de sobra). Prueba nueva `test_web_cache_353`.
+- Arreglada la «ventana fantasma»: al abrir el navegador con `navegador <dirección>` salía una copia recortada arriba a la izquierda
+  que además cortaba el borde izquierdo de la ventana de verdad. El repintado rápido del navegador usaba una geometría sin poner
+  al día.
+
+<!-- SOMA_352_MENOS_MAQUETAR -->
+### Menos maquetaciones, hojas de estilo en paralelo y JavaScript más rápido (352)
+- Un cambio del DOM desde JavaScript que no cambia nada (el mismo valor otra vez) o que toca un nodo fuera del documento
+  (`new Image().src`, plantillas con `innerHTML`) ya no recalcula estilos ni maqueta: en 20minutos, de ~63 a ~38 maquetaciones
+  por minuto. El atributo `style` queda siempre como en Chrome (`color: blue; top: 1px;`).
+- Las hojas de estilo enlazadas se bajan en paralelo (hasta 4) y se aplican en el orden del documento: una página con 8 hojas a
+  300 ms pasa de 2,9 s a 0,8 s.
+- El analizador de JavaScript ya no formatea los errores de sus intentos de función flecha (recorría hacia atrás todo el archivo
+  minificado en cada paréntesis) y busca operadores y palabras reservadas por su inicial: el SDK de consentimiento de 20minutos
+  (513 KB) se analiza en ~45 ms en vez de 185 ms. Prueba nueva `test_web_maquetar_352`.
+- Seguridad: los procesos aislados que lanzan `sandbox.c` (incluido netsvc) y el reproductor de vídeo podían recibir hasta 8
+  sockets en vez de 4. La estructura con sus opciones no se ponía a cero y el límite del parche 345 quedaba con basura de la pila.
+
+<!-- SOMA_351_ESTILOS_RAPIDOS -->
+### Estilos 2-3 veces más rápidos (351)
+- El cálculo de estilos de una página descarta antes las reglas que no pueden coincidir: tabla de 1024 cubos con el hash completo
+  de cada clase o id, y un filtro de antepasados como el de WebKit. En 20minutos (QEMU) cada maquetación pasa de ~200 ms de
+  estilos a ~75 ms; el resultado es idéntico (volcado de cajas de 20minutos y PyPI igual byte a byte). Prueba nueva
+  `test_web_estilos_351` con 300 documentos al azar.
+
+<!-- SOMA_350_NAVEGADOR_VIDEO -->
+### Vídeo desde el navegador (350)
+- Un clic en un `<video>` abre su MP4 en el reproductor nativo de SOMA (H.264 + AAC), el de `youtube mp4`. Si el vídeo es HLS,
+  WebM u otro formato que SOMA no reproduce, la barra de estado lo dice.
+- `navegador data:…` y `navegador about:…` abren esas direcciones (antes las buscaba como archivos del disco).
+
+<!-- SOMA_349_NAVEGADOR_MEDIDAS -->
+### Fechas como Chrome y anchos mínimos (349)
+- `toLocaleDateString`, `toLocaleTimeString`, `toLocaleString` e `Intl.DateTimeFormat` respetan las opciones: «26 de noviembre»,
+  «22:15», «jue, 26 nov» (antes, siempre la fecha entera y los segundos). Hay 26 casos comparados con Chrome.
+- Una imagen con `max-width: 100%` no fija el ancho mínimo de su columna aunque tenga `width` fijo (PyPI).
+- Un trozo `nowrap` (el icono de enlace externo de PyPI) ya no vuelve inquebrantable todo el párrafo.
+- `<video poster>` muestra su portada (antes, un rectángulo negro).
+
+<!-- SOMA_348_FUENTES_WEB -->
+### Fuentes web en el navegador (348)
+- `@font-face` con TrueType, WOFF y WOFF2: los titulares, menús y textos salen con la fuente de la página, y los iconos de las
+  fuentes de iconos (Font Awesome, Weather Icons…) ya se ven. La fuente se descarga aparte y la página se vuelve a maquetar al
+  llegar (como `font-display: swap`).
+- Decodificador Brotli de Google (licencia MIT) en el navegador de ring 3: WOFF2 y `Content-Encoding: br` sin pasarela.
+- Las fuentes reconstruidas son idénticas glifo a glifo a las de fontTools. Las fuentes de la red se tratan como datos hostiles:
+  6000 archivos mutados bajo ASan y UBSan sin fallos.
+- Las hojas de estilo diferidas (`rel="preload" as="style" onload=…`, `media="print" onload=…`) se aplican, como acaba pasando en
+  Chrome; antes no llegaban nunca (iconos de El Bierzo Digital).
+- `FontFace` en JavaScript.
+
+<!-- SOMA_347_NAVEGADOR_CHROME -->
+### El navegador, más cerca de Chrome en webs reales (347)
+- Fuentes con serifa: Liberation Serif (anchos de Times New Roman). `font-family` salta las fuentes web que no hay, y los pesos
+  mayores que 500 son negrita. Los titulares de 20minutos cortan en las mismas palabras que en Chrome.
+- Rejilla CSS con líneas con nombre y `repeat(auto-fill, minmax(60px, 1fr))` junto a pistas fijas: el artículo de 20minutos mide
+  lo mismo que en Chrome (antes, 80 px más ancho).
+- Los scripts `defer` y los módulos se ejecutan al terminar de analizar el documento, con `readyState` en `"interactive"`.
+- `Intl` completo (fechas, números, plurales, tiempos relativos, listas…), `setHTML` y `Sanitizer`, y errores con su pila.
+- Iconos: SVG sin tamaño propio en el fondo, fondos en elementos en línea, `var()` en `<svg>`, y los bordes redondeados ya no
+  tapan el fondo. La pasarela deja pasar el SVG original.
+- El texto suelto de un contenedor flex o grid se alinea bien, y `ul { display: flex }` quita las viñetas.
+- `box-sizing: inherit` (Bootstrap, WordPress) y `unset` como en el estándar; en flex, la base se acota por `min`/`max-width`.
+- `querySelectorAll` funciona en la orden `js`.
+
+<!-- SOMA_346_NAVEGADOR_RENDER -->
+### El navegador, comparado con Chrome en webs reales (346)
+- `rem` usa el tamaño de letra de `<html>` (antes, 16 px fijos): 20minutos salía un 60 % más grande y con otra maquetación.
+- Las clases de Babel ya no se quedan sin prototipo («Cannot call a class as a function» rompía el JavaScript de 20minutos).
+- Las imágenes disparan `load` y `error` (antes nunca), también las de `new Image()`. `complete` y `naturalWidth` dicen la verdad.
+- `srcset` con URLs `data:` ya no se corta en la coma. `window` y `document` heredan de `Window` y `HTMLDocument`.
+- Los flotantes se suman en el ancho intrínseco: los menús de `<li>` flotantes ya no caen en vertical (El Bierzo Digital).
+- Los degradados con transparencia se pintan como en Chrome (antes `transparent` se volvía opaco y quedaba un velo sobre las fotos).
+
+<!-- SOMA_345_NAVEGADOR_REAL -->
+### El navegador, probado en webs reales (345)
+- Las imágenes de las webs que sirven desde varios servidores (El País) ya no fallan con «no se pudo conectar»: el navegador tiene
+  8 sockets (antes 4, los mismos que cualquier servicio) y las conexiones guardadas ceden el sitio. El núcleo admite 24 conexiones.
+- La pasarela de QEMU ya no se da por caída con un fallo suelto. Las imágenes se reintentan dos veces, con espera.
+- `<noscript>` ya no se dibuja (el reto anti-bots de PyPI tapaba la página con HTML en crudo), y los iconos de las fuentes de iconos
+  ya no salen como «?».
+- MutationObserver admite 4096 observadores (antes 64; Stimulus en PyPI pasaba de 500) y cada cambio del DOM mira solo el nodo y
+  sus antepasados.
+- JavaScript moderno que faltaba: `Object.getOwnPropertyDescriptors` (yarnpkg.com se rompía entera sin él), `groupBy`, los métodos
+  nuevos de `Set`, `toSpliced`, `Array.fromAsync`, `AbortSignal.any`… Y los símbolos en `Reflect.ownKeys`,
+  `getOwnPropertySymbols`, `Object.assign` y `{...o}`.
+
+<!-- SOMA_344_RED_SCRIPTS_JS -->
+### Red más ágil, scripts en paralelo y cadenas de JavaScript más baratas (344)
+- La red del núcleo recoge los paquetes antes cuando hay tráfico (1 ms en vez de 10 ms), tiene más búferes de recepción
+  (virtio 64, Wi-Fi Intel 128) y una ventana TCP de 64 KiB. Un archivo de 4 MB con 20 ms de retardo: de 4,1 s a 2,8 s.
+- Los scripts de una página se descargan mientras se ejecuta el anterior, sin cambiar el orden de ejecución. Más dominios de
+  publicidad bloqueados (no los gestores de consentimiento).
+- JavaScript ya no calcula el hash de cada cadena nueva ni la pone a cero: una lista de 6000 elementos hecha con `+=` pasa de
+  3,5 s a 1,3 s. (La lista anterior decía que faltaba un recolector de basura: existe desde el parche 189.)
+
+<!-- SOMA_343_DESCARGAS -->
+### El navegador descarga en paralelo y reutiliza las conexiones (343)
+- Las imágenes se descargan de cuatro en cuatro (corrutinas en el proceso del navegador), en vez de una detrás de otra.
+- Las conexiones con cada servidor se guardan abiertas y se reutilizan: en la red real, un TLS por servidor y no uno por
+  recurso. La pasarela de QEMU también mantiene abierta la conexión con SOMA.
+- El núcleo admite 16 conexiones TCP (antes 8).
+- Portada de prueba con 120 fotos y 50 ms de latencia: de 14,4 s a 5,4 s, con 4 conexiones en vez de 121.
+
+<!-- SOMA_342_NAVEGADOR_AGIL -->
+### El navegador carga las páginas con fotos mucho más rápido (342)
+- Las fotos se decodifican al tamaño al que se ven (también con el ancho puesto por CSS y el alto automático), con una IDCT
+  reducida que de verdad ahorra trabajo.
+- Mientras llegan imágenes la página se repinta como mucho cuatro veces por segundo, no una vez por imagen.
+- La pasarela de QEMU reutiliza las conexiones con cada servidor (antes, un TLS completo por cada foto) y precarga más recursos.
+- Una portada de prueba con 120 fotos: de 18,5 s a 3,4 s en QEMU. Con 50 ms de latencia, cada recurso por la pasarela pasa
+  de 149 a 77 ms.
+
+<!-- SOMA_341_NAVEGADOR_MEMORIA -->
+### El navegador ya no se queda sin memoria con las páginas llenas de fotos (341)
+- Desde que el navegador va en ring 3 tenía 192 MiB fijos y se creía en un equipo pequeño: 24 MiB para imágenes, y en las
+  portadas de los periódicos «sin memoria para más imágenes» aunque QEMU tuviera 4 GiB. Ahora el núcleo le da la mitad de la
+  memoria libre al abrirlo (entre 192 y 768 MiB; solo ocupa lo que usa).
+- Las fotos con el ancho puesto por CSS se guardaban a su tamaño original (990×556: 2,2 MB aunque se vieran a 240 px). Ya
+  maquetadas se reducen a lo que se ve.
+- Una imagen que no cabe y está lejos de la vista ya no se da por perdida: se carga al acercarse.
+- En una portada de prueba con 120 fotos: antes 15 bien y 105 fallaban; ahora las 120, con 52 MiB (también con 512 MB de RAM).
+
+<!-- SOMA_340_RED_HOSTIL -->
+### Lo que llega de la red local y de USB, probado con datos hostiles (340)
+- La pila TCP/IP, las respuestas DNS, las ofertas DHCP, la cámara USB, la red por USB y el disco del sistema se prueban con
+  cientos de miles de mensajes hostiles en cada `make test` (y en la CI). Antes, el fuzzer de red solo corría a mano, y DNS y la
+  cámara no tenían ninguna prueba así.
+- Arreglado: un tamaño falso de una cámara USB desbordaba un entero con signo al elegir el formato.
+- Arreglado: un servidor DHCP falso podía mandar una máscara como `128.0.0.0` y abrir el panel web (`httpd on`) a media Internet.
+  Las máscaras no contiguas o más anchas que /8 pasan a /24.
+- En un equipo real, el panel web ya no sirve la pizarra de los agentes (lleva la última respuesta del agente). En la máquina
+  virtual, igual que antes.
+
+<!-- SOMA_339_GITHUB -->
+### Listo para publicar: README, exportadores y CI (339)
+- README al día: la red sin clientes en el núcleo (tabla de servicios de ring 3), la IA local, Noticias, Discos, Agentes, Fecha
+  y hora y el panel Salida del Studio.
+- `exportar_txt.py` ya no exporta ningún `.conf` (antes solo se saltaba una lista de nombres conocidos) ni archivos `.env`;
+  temas nuevos en los dos exportadores (noticias, agentes, servicios de ring 3, y los que faltaban).
+- La CI compila también dentro del contenedor del `Dockerfile` (Debian), el mismo con el que compila `ejecutar.py`: el fallo de
+  enlace del 329 en Debian no se habría visto en la CI, que usa Ubuntu.
+- `.gitignore`: ningún `.conf` se sube.
+
+<!-- SOMA_338_AGENTES -->
+### La aplicación Agentes, ahora un panel vivo (338)
+- Muestra la misión en curso con los especialistas por los que pasa y un botón para detenerla; los ocho especialistas con lo
+  que hacen, si trabajan ahora y cuántas veces lo han hecho (con «Probar»); las misiones recientes con su resultado y duración;
+  y la actividad de los agentes. Orden `agentes` con lo mismo en texto.
+
+<!-- SOMA_337_NOTICIAS -->
+### Aplicación de Noticias (337)
+- Nueva aplicación Noticias (icono NOTICIAS, orden `noticias`): categorías a elegir, noticias locales por ciudad o región,
+  canales RSS propios, titulares con medio y hora, y un clic para leer la noticia en el Navegador.
+- Resumen con IA de cada categoría, con cita [n] de cada dato y la lista de fuentes; «Guardar en memoria» lo lleva al cartucho
+  de memoria Noticias (se crea solo).
+- Los canales se descargan y se leen en ring 3 (netsvc y leesvc): el XML de Internet no se analiza en el núcleo.
+
+<!-- SOMA_336_INVESTIGA_TEMAS -->
+### El investigador adapta fuentes e informe al tema (336)
+- Detecta si la pregunta es de deportes, salud, ciencia, tecnología o actualidad, y si hace falta lo de hoy o de esta semana.
+- Lee primero las mejores fuentes para ese tema (organismos sanitarios en salud, prensa deportiva y sitios oficiales en
+  deportes, NASA/Nature/CSIC en ciencia, documentación oficial en tecnología, agencias en actualidad) y descarta foros,
+  tiendas y webs de remedios. Para ciencia, salud y tecnología busca también en la Wikipedia en inglés.
+- El informe sigue reglas del tema: fechas y marcadores en deportes, prudencia y fuentes oficiales en salud, consenso frente a
+  hipótesis en ciencia. Arreglado: con un modelo que razona no proponía búsquedas.
+
+<!-- SOMA_335_YT_BUSQUEDAS -->
+### YouTube: el buscador con IA propone búsquedas de verdad (335)
+- Con un modelo que razona, el buscador acababa buscando la frase entera: el límite de 200 fichas se gastaba pensando. Ahora
+  tiene 1200, se queda solo con la respuesta (sin `<think>` ni el razonamiento) y descarta frases largas.
+- Si el modelo no propone nada (o no hay modelo), se busca lo esencial de la petición: «quiero ver vídeos de cómo hacer pan
+  sin amasar, por favor» → «cómo hacer pan sin amasar».
+
+<!-- SOMA_334_ORBE_MD -->
+### El orbe dibuja tablas, LaTeX y código como el chat (334)
+- La respuesta del orbe usa el maquetador del chat: tablas de verdad, fórmulas LaTeX con el motor de SOMA (fracciones,
+  raíces, matrices, entornos) y bloques de código con fondo y resaltado. Se mantiene el revelado de arriba abajo, el
+  seguimiento automático y el razonamiento detrás, apagado.
+- Nueva orden `orbe <archivo.md>` para ver un texto con formato en el orbe.
+
+<!-- SOMA_333_SALIDA -->
+### El programador ya no abre el Terminal al ejecutar (333)
+- Python, C y JavaScript se ejecutan con su salida en el panel «Salida» del propio programador: se le puede escribir al
+  programa (`input()`), Esc lo para y «Otra vez» lo relanza. Si no imprime nada (un juego con su ventana), el panel se
+  cierra solo al terminar. Las páginas HTML se abren directamente en el navegador.
+
+<!-- SOMA_332_HORA -->
+### Zona horaria: el reloj ya no va una hora atrasado (332)
+- El reloj del escritorio enseñaba la hora UTC del equipo: en España, una hora menos en invierno. Ahora todo (reloj, `date`, el
+  agente, la agenda, el programador, Python, las fechas de los archivos del pendrive) usa la zona elegida con su horario de verano.
+- Nueva página Ajustes > Fecha y hora y orden `hora` (`hora zona <ciudad o UTC+2>`, `hora zonas`, `hora reloj utc|local`).
+  55 zonas con las reglas de verano vigentes. Para equipos que también arrancan Windows: `hora reloj local`.
+- Arreglado: `date` sumaba 2 horas todo el año y el agente podía ver el día 32 al pasar la medianoche.
+
+<!-- SOMA_331_DISCOS -->
+### Discos: particiones, formato e imágenes (331)
+- Nueva aplicación «Discos»: ve todos los discos y sus particiones, crea tablas GPT o MBR, crea, borra y formatea particiones
+  (exFAT o FAT32) y graba imágenes `.img`/`.iso` con verificación. También como orden `discos`.
+- Los discos siguen protegidos: para escribir hay que desbloquearlos tecleando su nombre; el del sistema no se desbloquea.
+- Las tablas de particiones se leen sin fiarse del disco (CRC, límites, cadenas EBR acotadas).
+
+<!-- SOMA_330_RESPUESTA_PRIMERO -->
+### La respuesta de verdad antes que la muletilla (330)
+- El aviso hablado («se lo paso al modelo de IA…») espera 2,5 s: si la respuesta llega antes, no se dice. La misma frase no se
+  repite si se dijo hace menos de 2 minutos. En el orbe y en la conversación sale siempre.
+- Cuando llega la respuesta, lo que se esté leyendo se corta al momento, también el sonido que quedaba en la tarjeta. Antes, si la
+  parada llegaba mientras se preparaba la lectura, el aviso sonaba entero.
+
+<!-- SOMA_329_IA_LOCAL -->
+### Motor de IA local: embeddings y LLM pequeños sin servidor (329)
+- Nuevo motor de IA en ring 3 (llama.cpp con AVX2 y varios hilos): carga modelos GGUF de `/modelos` y los mantiene en memoria
+  mientras se usan; se para solo tras 10 minutos sin uso.
+- La memoria calcula sus vectores con él (`memoria config emb_motor local|servidor|auto`; en `auto` lo usa si está el modelo).
+- Nuevo proveedor de LLM «En SOMA» (Ajustes > Inteligencia artificial) para modelos pequeños como LFM2.5-350M.
+- Orden `ia` (estado, modelos, instalar, chat, embed, parar). Los modelos se copian de la carpeta MODELOS del pendrive.
+- El núcleo sigue sin coma flotante: toda la aritmética del modelo está en ring 3.
+- Enlaza también con la libstdc++ de Debian (la del `Dockerfile`) y con glibc anterior a la 2.38: faltaban `mbsrtowcs` y
+  `__isoc99_sscanf` en la libc del motor.
+
+<!-- SOMA_328_COMPILA_RAPIDO -->
+### Compilar es mucho más rápido (328)
+- `make` usa todos los procesadores, cada objeto depende solo de las cabeceras que incluye y los programas de ring 3 se compilan
+  en paralelo y solo lo que cambió. `ejecutar.py` ya no borra `build/` en cada ciclo. Sin cambios: unos 0,2 s; tocando un archivo
+  `.c`, segundos.
+- Arreglado: el navegador aislado no se recompilaba al cambiar una cabecera.
+
+<!-- SOMA_327_RED_FUERA -->
+### Ningún cliente de red en el núcleo (327)
+- El servidor local del LLM sin clave (salud, agente y chat), los embeddings de la memoria y las órdenes `search` y `curl` van
+  por `netsvc` (ring 3, un proceso por petición, hasta 10 minutos de espera y cancelables). El servicio de YouTube de casa va
+  por el túnel de ring 3 del 326.
+- Prueba nueva en QEMU con un LLM local, un servidor de embeddings y un servicio de YouTube simulados.
+
+<!-- SOMA_326_TUNEL_TLS -->
+### El correo y YouTube, sin TLS en el núcleo (326)
+- Cada conexión del correo (IMAP y SMTP, también con STARTTLS) y de YouTube nativo va por un túnel de ring 3 (`tlstun`, un
+  proceso por conexión) que hace el TCP, el TLS 1.3 y los certificados; el núcleo solo ve el texto en claro.
+- Pueden correr 16 procesos de usuario a la vez (antes 8).
+
+<!-- SOMA_325_LLM_AISLADO -->
+### El cliente del LLM, fuera del núcleo (325)
+- Las peticiones a proveedores en la nube o a servidores con clave van por `netsvc` (ring 3, un proceso por petición); la clave
+  viaja en sus cabeceras y el búfer se borra al terminar. El servidor local sin clave sigue por el camino de siempre.
+- Prueba nueva en QEMU con un servidor de LLM falso por HTTPS.
+
+<!-- SOMA_324_PRUEBA_CC -->
+### La prueba de `cc` en QEMU vuelve a pasar (324)
+- `tests/prueba_cc_265.py` daba 7/16 por un fallo del arnés (la consola expandía `$d` y una orden pasaba de 1 KiB), no del
+  compilador. Ahora manda los programas en hexadecimal y por trozos: 16/16.
+
+<!-- SOMA_323_BSS -->
+### 2 MiB menos de imagen (323)
+- La demo del programador, el maquetador LaTeX, la comprobación del programador, el editor de código y una autoprueba reservan
+  sus búferes grandes al usarse, no en el arranque. La imagen baja del 60,7 % al 56,3 % de su presupuesto.
+
+<!-- SOMA_322_TEX_HOSTIL -->
+### LaTeX: lo mismo que en el chat, y un desbordamiento de enteros (322)
+- El motor LaTeX (visor de documentos, maquetador y fórmulas del chat) tenía el mismo fallo que el maquetador de Markdown: con el
+  pool lleno, textos que apuntaban más allá de lo escrito. Y un delimitador que crece (`\left(` alrededor de algo enorme)
+  desbordaba un entero. Fuzzer nuevo en `make test`.
+
+<!-- SOMA_321_CHAT_MD_HOSTIL -->
+### Chat: el maquetador de Markdown ya no lee fuera de su memoria (321)
+- Con un mensaje enorme (por ejemplo, un bloque de código de cientos de KB en una respuesta del modelo) el pool de 768 KiB se
+  llenaba y varias palabras, enlaces, imágenes y bloques de código quedaban apuntando más allá de lo escrito: medirlos y dibujarlos
+  leía fuera del pool. Y al partir una palabra demasiado ancha se miraba un byte de más. Lo encontró un fuzzer nuevo que genera
+  Markdown con estructura (ahora en `make test`).
+
+<!-- SOMA_320_ENTRADAS_HOSTILES -->
+### Pruebas con datos hostiles de la wifi y del LLM (320)
+- Dos pruebas nuevas en `make test` para lo que llega por el aire (balizas, escaneo y el saludo WPA, también con el MIC bien
+  calculado, como haría un punto de acceso falso que sabe la contraseña) y para las respuestas del servidor del LLM. No
+  encontraron fallos: quedan para que no aparezcan.
+
+<!-- SOMA_319_CORREO_PROTO -->
+### Correo: arreglado un desbordamiento al leer lo que manda el servidor IMAP (319)
+- Un literal `{4294967295}` hacía que el núcleo diera por bueno un cuerpo de 4 GB dentro de una respuesta de 44 bytes y leyera
+  memoria que no era suya. Lo encontró un fuzzer nuevo de los lectores IMAP y SMTP, que ahora corre en `make test`; de paso se
+  acotan todas sus lecturas a la longitud recibida.
+
+<!-- SOMA_318_NAVEGADOR_CERRADO -->
+### El navegador ya no se pasa al núcleo si el proceso aislado no arranca (318)
+- Antes, sin memoria o sin procesos libres, la sesión seguía en silencio con el motor web (y su JavaScript) dentro del núcleo.
+  Ahora la página no se abre, la barra de estado lo explica y se reintenta en la siguiente navegación.
+
+<!-- SOMA_317_DESCARGAS_AISLADAS -->
+### Las demás descargas, fuera del núcleo; cancelar un proceso al momento (317)
+- Las imágenes de las respuestas del chat, el visor de documentos y la orden `tls` descargan con `netsvc` (ring 3, un proceso
+  por descarga). En el núcleo solo queda el cliente del LLM.
+- Las descargas aisladas se pueden cancelar (el visor al cerrarse), y un proceso que se para muere en ~10 ms en lugar de >2 s.
+- Las autopruebas de QEMU esperan a que termine el arranque: ya no dan fugas falsas.
+
+<!-- SOMA_316_RED_AISLADA -->
+### Lo que el agente descarga de Internet, fuera del núcleo; y `descargar https://` en hardware real (316)
+- `netsvc`, el cliente HTTP aislado de ring 3 (parche 142), lleva ahora su propio TLS 1.3 con verificación de certificados,
+  como el navegador aislado. Las descargas de `investiga` y `search` van por él: el apretón TLS, los certificados (X.509) y
+  las respuestas HTTP (chunked, gzip, redirecciones) de cualquier web ya no se analizan en ring 0, y no se mandan las cookies
+  del navegador.
+- Cada descarga va en un proceso nuevo que termina con ella: una respuesta hostil no puede quedarse para espiar las siguientes.
+- `descargar https://...` funciona en hardware real (antes `netsvc` solo sabía HTTPS a través de la pasarela de QEMU).
+- Prueba nueva en QEMU con una autoridad y un servidor HTTPS de prueba: lo mismo que el núcleo, y rechaza lo que no es de fiar.
+
+<!-- SOMA_315_YOUTUBE_AISLADO -->
+### YouTube nativo: sus respuestas se leen fuera del núcleo (315)
+- La búsqueda y la ficha de los vídeos (el JSON que devuelve youtube.com) ya no se analizan en ring 0: lo hace `leesvc`, el
+  lector aislado del parche 312, con el mismo código. El núcleo sanea lo que devuelve; la dirección del vídeo, que va a la
+  petición HTTP, solo puede llevar ASCII visible y tiene que ser de YouTube.
+- Arreglado de paso: una respuesta cortada dejaba el canal, el estado o el autor sin terminador.
+
+<!-- SOMA_314_PROGZ -->
+### Imagen más ligera: los programas grandes van comprimidos (314)
+- El navegador, el reproductor, `voz`, `js`, `cc` y `python` van en la imagen comprimidos con zlib (de 8,2 MB a 4,0 MB) y se
+  descomprimen al lanzarlos, en el servicio aislado `zdec`, con comprobación de tamaño y huella. La imagen baja del 68,8 % al
+  60,3 % de su presupuesto.
+- Si un programa incrustado está dañado no se ejecuta y la consola lo dice.
+
+<!-- SOMA_313_LECTOR_WEB -->
+### El lector de páginas web ya no pierde párrafos (313)
+- `wl_texto` (`investiga` y `search`) compactaba las líneas útiles en el mismo búfer y, con dos seguidas, machacaba la segunda: de
+  un artículo normal el modelo recibía el título, cientos de líneas vacías y el último párrafo. Ahora se hace en dos pasadas y
+  llega el texto entero.
+
+<!-- SOMA_312_WEB_AISLADA -->
+### Lo que el agente lee de Internet, fuera del núcleo (312)
+- El texto de las páginas web que lee `investiga` y los resultados de Wikipedia y DuckDuckGo de `search` ya no se analizan en
+  ring 0. Lo hace `leesvc`, un servicio aislado de ring 3 que solo puede llamar a `exit`, con el mismo código. El núcleo sanea
+  lo que devuelve.
+- Si una página tumba al lector, cuenta como no leída y el agente sigue. Pruebas en QEMU: páginas reales y 300 mutiladas dan lo
+  mismo que en el núcleo.
+
+<!-- SOMA_311_CORREO_AISLADO -->
+### El correo se lee fuera del núcleo (311)
+- Leer un correo (MIME, base64, quoted-printable, juegos de caracteres, RFC 2047, HTML), decodificar sus adjuntos y hacer la ficha
+  de la lista ya no se hace en ring 0. Lo hace `mimesvc`, un servicio aislado de ring 3 que solo puede llamar a `exit`, con el mismo
+  código de antes. El núcleo sanea todo lo que devuelve.
+- Si un mensaje tumba al lector, la aplicación lo dice («correo ilegible») y el sistema sigue. No se vuelve a intentar en el núcleo.
+- Pruebas en QEMU: mensajes reales y 300 mutilados dan lo mismo que en el núcleo, sin pérdidas de memoria. Cuesta 0,8 ms por correo.
+
+<!-- SOMA_310_PRESUPUESTO -->
+### El tamaño del núcleo, vigilado en la CI (310)
+- `make size-check` (`tools/size_check.py`) dice cuánto ocupa la imagen frente a su límite de 46 MiB y qué es lo que más ocupa,
+  incluidos los programas de ring 3 incrustados. Avisa desde el 85 %. La CI de GitHub falla desde el 90 %, antes de que el
+  enlazador corte de golpe.
+- Hoy: 68,8 % (31,7 de 46 MiB). Los pesos del LCM y los programas incrustados suman más de 12 MiB.
+
+<!-- SOMA_309_CODIGO_MUERTO -->
+### Fuera las funciones que nadie llama (309)
+- 52 funciones (517 líneas en 38 archivos) que no llamaba nadie en todo el proyecto: ni el núcleo de ninguna de las dos
+  arquitecturas, ni las pruebas, ni las herramientas. Por ejemplo, el antiguo puente de JavaScript del navegador, pruebas de red de los
+  primeros parches y funciones del VFS sustituidas por las órdenes del terminal. La lista completa y el criterio están en
+  `docs/PARCHE_309_CODIGO_MUERTO.md`.
+- Se conserva `gui_stream_*` (texto a trozos en el orbe): tiene pruebas y falta conectarla.
+
+<!-- SOMA_308_EFICIENCIA -->
+### Eficiencia: copias de memoria rápidas en la Raspberry Pi (308)
+- En aarch64, `memcpy`, `memmove`, `memset` y `memcmp` iban byte a byte. Ahora van de 8 en 8 bytes con solo accesos alineados
+  (`-mstrict-align`), también cuando origen y destino tienen alineaciones distintas. En emulación, una fila de pantalla se copia
+  14 veces más rápido y un `memset` grande 23 veces.
+- Los 9 módulos de protocolos de la Pi 5 ya no se compilan en x86_64, donde el enlazador los tiraba enteros.
+
+<!-- SOMA_307_SEGURIDAD -->
+### Seguridad: el SO protege los mismos archivos que el anfitrión (307)
+- El filtro que aplica el propio SO a los parches del agente comparaba la ruta entera (`core/thread.c` no casaba con
+  `thread.c`) y tenía su propia lista de 23 archivos frente a los 76 del anfitrión. En la práctica solo protegía el anfitrión.
+  Ahora usa la misma lista (`src/agent/agent_protegidos.h`) y compara el nombre de archivo, como `ejecutar.py`.
+- Si un parche es de C o del espacio de trabajo se decide por su ruta, no por lo que diga el resto de la respuesta del modelo.
+- `audit.py --strict` (`make ci`) falla si las dos listas dejan de coincidir.
+
+<!-- SOMA_306_PILAS -->
+### Pilas del núcleo: un desbordamiento siempre se ve (306)
+- El núcleo se compila con `-fstack-clash-protection` (x86_64). Una función con un marco de pila mayor que la página de guarda
+  (hay más de 50) ya no puede saltársela y escribir en silencio en la pila de otro hilo: el sistema se para con su traza.
+- Si un hilo agota su pila, el pánico lo dice: `DESBORDAMIENTO DE PILA del hilo '<nombre>'`.
+- Las pilas propias del navegador y de `wn_fetch` (sin página de guarda) llevan un canario. Si se desbordan, se avisa y se para,
+  en vez de seguir con el montón corrupto.
+- Ninguna función nueva del núcleo puede reservar más de 16 KiB de pila de golpe (error con `WERROR=1`, como en la CI). El motor
+  web, que corre en sus pilas grandes, queda fuera del límite.
+- `crash pila` (depuración) y un escenario nuevo en `fault-check`. Arreglo menor en `usermode.c` (nulo comprobado tarde).
+
+<!-- SOMA_305_LIMPIEZA -->
+### Limpieza: código y herramientas que ya no se usan (305)
+- Fuera 25 archivos que nada usaba (unos 5,9 MB):
+  - un vídeo de prueba olvidado en la raíz (`in.mkv`) y un volcado antiguo de la interfaz (`fuentes_ui.txt`);
+  - los 19 exportadores anteriores a `exportar_txt.py` (`tools/estructura*.py`, `tools/exportar*.py`). Dos de ellos
+    copiaban también los `.conf`, y con ellos tus claves;
+  - el «JavaScript» de juguete `src/apps/js_runtime.c` (nadie lo llamaba desde que existe el motor `web_js`) y su nota;
+  - una copia repetida de `lang.h`.
+- `protected.txt`: las cuatro entradas de los `lcm_*.inc` llevaban el comentario detrás del nombre y no protegían nada. Los
+  comentarios van ahora en su propia línea, y `ejecutar.py` y `audit.py` ignoran lo que vaya tras `#`.
+- `.gitignore` sin líneas repetidas ni rotas, y con `*.mkv`, `fuentes_*.txt` y `estructura*.txt`.
+- **Arreglo** (`src/fs/srcfs.c`): leer una fuente del sistema por su nombre corto (`lang.h`) podía dar otro archivo que
+  terminara igual (`lang/lang.h`). Ahora gana siempre la ruta exacta.
+
+<!-- SOMA_304_CI -->
+### Los servidores falsos de las pruebas con el mismo Python (304)
+- Las pruebas que crean un `llama-server` o un `yt-dlp` falsos los escribían con `#!/usr/bin/env python3`. En el Mac de GitHub
+  ese `python3` no llegaba a servir (el falso se quedaba «cargando»). Ahora usan el mismo Python que corre la prueba, y la espera
+  de la prueba del lanzador sube a 40 s.
+
+<!-- SOMA_303_CI -->
+### La prueba del lanzador en macOS (303)
+- `test_lanzador_emb_278` esperaba al lanzador 10 s a ciegas, y en la CI de macOS no llegaba a conectar. Ahora espera hasta 40 s a que
+  escuche de verdad y, si no lo consigue, enseña lo que dijo el lanzador en vez de colgarse.
+- El lanzador admite `SOMA_LANZADOR_HOST` (por defecto `0.0.0.0`, como siempre). La prueba escucha solo en `127.0.0.1`.
+
+<!-- SOMA_302_CI -->
+### La CI: macOS y fault-check (302)
+- macOS: el SDK de Xcode 26 marca `sprintf` como obsoleto y con `-Werror` es error. Las pruebas de host usan `snprintf` con el tamaño del buffer.
+- fault-check: la CI instala Pillow (`python3-pil`), que necesita `tools/mkavi.py` para crear el vídeo de prueba.
+
+<!-- SOMA_301_EXPORTAR -->
+### exportar_txt.py al día (301)
+- Temas nuevos: `ia`, `lcm`, `memoria`, `chat`, `correo`, `ayuda`, `orbe`, `investiga`, `youtube`, `paint`, `agenda`, `video` y `ci`.
+  Se pueden juntar (`--tema correo --tema ia`) sin repetir archivos, y `--temas` dice cuánto ocupa cada uno.
+- `--parche 295` o `--parche 290-300`: exporta los archivos que tocó ese parche (los que llevan su marca) con su nota de `docs/`.
+- La cabecera dice el último parche aplicado y las reglas que ya conocemos (clang del Mac, gcc 14 de la CI, sin coma flotante...).
+- Más protección: nunca exporta `correo.conf`, tu memoria exportada (`memoria-export/`, `*.smem`), modelos `.gguf` ni vídeos; y
+  oculta también tokens `github_pat_`, `hf_`, `glpat-`, `AKIA…` y claves privadas pegadas en un texto.
+
+<!-- SOMA_300_CI -->
+### La CI con el gcc 14 de GitHub (300)
+- GitHub compila con gcc 14, que convierte en error lo que antes era aviso: `websvc.c` llamaba a `sha256` sin declararla,
+  `web_f64.c` tenía variables que gcc 14 (aarch64) cree sin inicializar, y libxaac (audio AAC, de terceros) mezcla tipos en punteros a función.
+- El arranque de prueba admite `BOOT_MAX_S`: en tu equipo sigue siendo 6 s; la CI usa 30 s (QEMU sin KVM en máquinas compartidas).
+
+<!-- SOMA_299_CI -->
+### La CI de GitHub en verde (299)
+- Compila con `-Werror` en x86_64 y en aarch64 (que no compilaba), y las pruebas de JavaScript compilan con clang (macOS).
+- Una orden escrita en el terminal ya no se pierde en silencio si otro hilo tiene la consola: espera a que quede libre.
+- Con una aplicación delante, Esc es de la aplicación aunque estén los consejos del arranque (la tarjeta de F1 se sigue cerrando con Esc).
+- El servidor web se enciende solo también en QEMU sin aceleración (y sigue apagado en un equipo real).
+- `fault_check.py` y `audit.py` al día con el sistema (rutas de escritura, botones del reproductor y avisos falsos).
+
+### La CI vuelve a ejecutarse (298)
+- `.github/workflows/ci.yml` era YAML inválido por un «: » sin comillas en un nombre: GitHub no lanzaba ninguna tarea.
+
+<!-- SOMA_297_GITHUB -->
+### Listo para publicar en GitHub, con el correo y la ayuda (297)
+- Entradas del historial de los parches 285 a 297 y secciones del README para el chat, la investigación, el visor, Paint con IA,
+  la ayuda rápida (F1) y el correo.
+- `.gitignore`: no se suben `correo.conf` ni claves o certificados sueltos (`*.pem`, `*.key`, `*.p12`, `*.pfx`): el correo
+  guarda ahí tu clave.
+- El exportador para Claude (`tools/exporta_para_claude.py`) tiene los temas `correo` y `ayuda`. Sigue sin incluir nunca `.conf` ni claves.
+
+### Arreglo: la prueba del correo compila con el clang nuevo de macOS (296)
+- `correo_core.c`: la tabla para quitar tildes tenía tamaño fijo y no dejaba sitio al cero final; el clang de Xcode lo da como
+  error (`-Wunterminated-string-initialization` con `-Werror`). Ahora el tamaño lo calcula el compilador.
+
+### Correo: correo electrónico con IA, unido al orbe (295)
+- Aplicación **Correo** nueva: IMAP y SMTP de verdad sobre el TLS 1.3 de SOMA (nunca sin cifrar), con Gmail, Yahoo, iCloud, GMX,
+  Zoho y cualquier dominio. Carpetas, leer, responder, responder a todos, reenviar, archivar, papelera, estrella, adjuntos y atajos de teclado.
+- IA dentro de la interfaz: búsqueda en lenguaje natural («facturas de la luz de octubre»), resumen del mensaje, correos y
+  respuestas redactados desde una frase y mejoras del borrador (Corregir, Formal, Cercano, Breve, Inglés). Nunca envía nada sin que lo digas.
+- Desde el orbe: «escribe un correo a María diciéndole que llego tarde», «envíalo», «¿tengo correos nuevos?», «busca el correo de Juan con las fotos». Orden `correo` en el terminal.
+- Avisos: Outlook/Hotmail exige OAuth (SOMA no lo tiene); la clave se guarda solo en el equipo (`/etc/correo.conf`, sin cifrar).
+
+### La bienvenida del orbe y la ayuda rápida, F1 (294)
+- Al arrancar, el orbe saluda y una tarjeta enseña consejos cortos (tecla Windows: aplicaciones y reloj; mantén Alt: hablar;
+  escribir y pulsar Intro…). No bloquea nada: el usuario experto puede trabajar desde el segundo cero.
+- **F1** vuelve a mostrar la ayuda en cualquier momento.
+
+### Las comprobaciones de los parches 286 a 292 en macOS (293)
+- Sin símbolos débiles (el enlazador de macOS no los admite) y las pruebas que necesitan las cabeceras del núcleo solo se exigen en Linux x86_64.
+
+### Dibujar en Paint con la IA (292)
+- Botón **IA** en Paint y frases desde el orbe («dibújame un faro al atardecer»): el modelo dibuja paso a paso y el dibujo se retoca o se quita con Ctrl+Z.
+
+### Botón derecho para cerrar una aplicación en órbita (291)
+- Clic derecho sobre un icono en órbita la cierra al momento; si tiene cambios sin guardar, pide un segundo clic.
+
+### SOMA habla mientras programa, y webs con JavaScript desde el orbe (290)
+- Avisos de voz durante el programador y un resumen final para personas; «hazme una web» crea una página HTML con su JavaScript.
+
+### PDF, LaTeX e imágenes dentro del navegador (289)
+- Visor de documentos en la pestaña: PDF con el lector de SOMA, `.tex` compuesto con el motor LaTeX, e imágenes WebP locales.
+
+### Investigación y búsquedas en internet de verdad (288)
+- Orden `investiga`: varias búsquedas, lectura de hasta 5 páginas y un informe con fuentes citadas; la voz no lee las citas.
+
+### El orbe ya no va a tirones mientras SOMA trabaja (287)
+- La consola deja de escribir en la pantalla VGA con el escritorio activo y el hilo del agente cede la CPU al escribir mucho.
+
+### YouTube con el modelo de verdad, pestaña IA nueva y vídeos desde el orbe (286)
+- El modelo local sin clave también funciona en YouTube y el chat; conversación con el vídeo, minutos que se pulsan y atajos.
+
+### La aplicación SOMA: un chat moderno con el agente (285)
+- Chat al estilo de Open WebUI: historial agrupado, búsqueda, Markdown, adjuntos, editar y regenerar, y lectura en voz alta.
+
+<!-- SOMA_284_GITHUB -->
+### Listo para publicar en GitHub (284)
+- Entradas del historial y sección del README para la memoria nueva (277–283); documentación de los parches 281 y 282 (en `docs/PARCHE_284_GITHUB.md`).
+- `.gitignore`: no se suben `memoria-export/` ni los `.smem` (llevan tu memoria personal, que exporta `tools/exporta_memoria.py`).
+- Las claves falsas de la prueba del exportador se arman al ejecutarla: escritas enteras, el detector de secretos de
+  `subir_github.py` no dejaba subir el repositorio.
+
+<!-- SOMA_283_MEMORIA_APP -->
+### La aplicación de Memoria, rehecha: monitor en vivo, explorador, búsqueda y cartuchos (283)
+- La ventana **Memoria** pasa a ser la consola de la memoria de SOMA con el aspecto de memorIA, en seis pestañas: **Monitor** (hechos,
+  cola de extracción, ciclo de sueño, las 9 tareas con la que corre iluminada, últimos hechos aprendidos, registro de mantenimiento y
+  servidor de embeddings), **Explorador** (árbol de temas; ver, editar, archivar, restaurar, borrar, copiar y mover recuerdos; crear,
+  renombrar, describir y quitar ramas), **Buscar** (por significado), **Cartuchos**, **Ajustes** y **Archivos** (los de los agentes).
+  Se repinta sola cuando la memoria cambia; lo que tarda lo hace el hilo de la memoria y la pantalla no se congela.
+- **Cartuchos** como en memorIA: el primario aprende; hasta 3 más se conectan en solo lectura y el agente los consulta a la vez.
+  Crear, conectar, hacer primario, clonar, exportar e importar `.smem`, vaciar y borrar; copiar y mover recuerdos o ramas entre ellos.
+  El Principal sigue en `/memoria/` (sin migrar nada). También `memoria cartucho ...` en el terminal.
+- **Borrar de verdad** (`memoria borrar ID`): quita el recuerdo, rehace la memoria sin huecos y libera disco y RAM.
+- Arreglado (del 279): al podar una rama vacía, lo archivado seguía apuntando a ella y aparecía dentro del tema que reutilizara el hueco.
+- Pruebas: `test_memoria_283` (89), el pegamento con cartuchos (225) y `test_memview_283` (128), que dibuja la ventana de verdad en el
+  anfitrión y pulsa sus botones; con una carpeta como argumento guarda capturas. Detalles: `docs/PARCHE_283_APP_MEMORIA.md`.
+
+<!-- SOMA_282_ZONA_BAJA -->
+### La imagen del núcleo vuelve a enlazar: zona baja reservada de 48 MiB (282)
+- El núcleo ya pesaba unos 29,3 MiB y el enlazador exigía como mucho 30. `PMMC_LOWER` pasa de 32 a 48 MiB y los dos `ASSERT` de
+  `linker_x86_64.ld` a 46 MiB (imagen) y 48 MiB (virtqueue), como hizo el 202 de 16 a 32. Pruebas del PMM sin cambios.
+
+<!-- SOMA_281_ARREGLOS -->
+### Las pruebas de la memoria pasan en macOS (281)
+- Usaban `ASAN_OPTIONS=detect_leaks=1` y LeakSanitizer no existe en macOS; ahora `detect_leaks=0` como el resto.
+
+<!-- SOMA_280_IMPORTAR -->
+### Tu memoria de memorIA entra en SOMA, y la agenda en el contexto (280)
+- `tools/exporta_memoria.py` (se ejecuta en el Mac): lee `memoria.db` en solo lectura, se salta lo que parece un secreto y escribe
+  archivos `.smem`; `--servir` los ofrece en la red local con una clave de un solo uso.
+- En SOMA, `memoria importar RUTA.smem`: hechos, sustituciones, árbol con descripciones, mensajes y vectores bge-m3; no duplica.
+- Cuando se pregunta por planes, citas o fechas, el contexto lleva la agenda de los próximos 7 días.
+
+<!-- SOMA_279_SUENO -->
+### Árbol de temas y ciclo de sueño de la memoria (279)
+- Los recuerdos se ordenan en temas de 3 niveles (`memoria arbol`); con SOMA en calma, las 9 tareas de memorIA (reparar, embeber,
+  olvidar, ordenar, describir, fusionar, rescatar, partir y unir ramas) se ejecutan por turnos (`memoria sueno [N]`).
+- Curva del olvido de memorIA en enteros; lo olvidado vuelve solo si una consulta lo trae.
+
+<!-- SOMA_278_EMBEDDINGS -->
+### El servidor de embeddings se arranca desde SOMA (278)
+- `memoria servidor [estado|arrancar|parar]`: bge-m3 en la CPU del servidor de IA (puerto 8089), con el mismo lanzador que el LLM
+  e independiente de él.
+
+<!-- SOMA_277_MEMORIA -->
+### La memoria de memorIA dentro de SOMA (277)
+- Sustituye a la memoria antigua del agente: hechos atómicos extraídos de la charla (con sustitución temporal: «vivía en Madrid» →
+  «vive en Bilbao»), mensajes literales, búsqueda por significado con embeddings (por palabras si no hay servidor) y regla de atribución.
+- Orden `memoria` (`estado`, `recordar`, `buscar`, `ver`, `olvidar`, `config`, `importar`...). Se guarda en `/memoria` por fragmentos.
+
+<!-- SOMA_267_DISCOS -->
+### El pendrive en cuatro particiones: sistema, DATOS, MODELOS y USUARIO (267)
+- **SOMA** (FAT32, 1 GiB, el sistema), **DATOS** (formato de SOMA, 2 GiB: configuración, memoria, programas instalados),
+  **MODELOS** (exFAT, 16 GiB, menos en pendrives pequeños) y **USUARIO** (exFAT, el resto, con `Documentos`, `Imágenes`, `Audio`,
+  `Vídeos`, `Descargas` y `Proyectos`). Todo en Python puro: `tools/soma_disco.py` (MBR, FAT32, exFAT, DATOS).
+- **Grabar mira primero el pendrive**: si ya es de SOMA solo rehace el sistema (lo demás, idéntico byte a byte); si es de una
+  versión anterior conserva todo y lo migra (SOMADATA se queda en su sitio como DATOS; la DATOS FAT32 de macOS pasa a USUARIO; los
+  modelos de `SOMA/MODELOS` a `MODELOS/voz`; `SOMADATA.IMG` a DATOS). Lo que cambia de sitio se copia antes al ordenador y, si no
+  cabe, no se toca nada. El mismo código en Linux y macOS (`construyeimagen.py --grabar`; `ejecutar.py -t t480s-usb` lo usa).
+- **exFAT en el núcleo** (`src/core/exfat.c`, lectura y escritura) y **unidades** `/usuario` (lectura y escritura) y `/modelos`
+  (solo lectura desde el VFS) en `src/core/unidades.c`: `cat`, `write`, `cp`, `rm`, `ls`, `mkdir`... funcionan en ellas, y los
+  programas de ring 3 las leen con `SYS_OPEN`. Cada unidad solo lee y escribe dentro de su partición.
+- **Voz**: los modelos de `MODELOS/voz` se usan directamente desde allí (sin copiarlos a DATOS).
+- **Imagen del repositorio** de 5 GiB + 1 MiB (cabe en 8 GB): en un pendrive mayor, el primer arranque agranda MODELOS y USUARIO
+  mientras están vacías, a prueba de cortes de luz (probado cortando en cada una de sus 140 escrituras).
+- **`tools/datos.py`**: DATOS desde fuera (listar, leer, escribir, borrar, exportar sin secretos, comprobar), con los mismos
+  protocolos que el núcleo (diario de ranuras, BIGFS atómico).
+- Pruebas (`make pruebas-discos`, dentro de `make test`): exFAT frente a `mkfs.exfat`/`fsck.exfat` y a libexfat, DATOS frente al
+  código C real del núcleo, migraciones de pendrives antiguos, agrandado con cortes.
+- Arreglado en las pruebas de macOS: `pruebas-lang`/`pruebas-cc` no compilaban desde el 260 (`tests/stubs_lang.c`) y
+  `browser-boundary-test` chocaba con las macros de `memcpy` del SDK de Apple.
+
+<!-- SOMA_266_AVISO -->
+### El LCM avisa al momento cuando la petición va al modelo de lenguaje (266)
+- Antes de una respuesta directa, del agente con herramientas, del programador o del maquetador, el LCM dice **qué pasos se van a
+  dar** y **cuánto suele tardar** (media de lo que tardaron las anteriores de ese tipo, guardada en `/etc/lcm.conf`), y pide
+  paciencia. Con el saludo delante si lo hubo («Buenas tardes. Voy a...»), varias formulaciones y en castellano para la voz.
+- Se ve en el orbe (la respuesta lo sustituye y se revela entera), en la conversación (en ámbar), en el terminal, y se lee en
+  voz alta si el orbe lee sus respuestas (la respuesta de verdad corta la lectura). La barra de fases empieza por el LCM.
+- **Ajustes → LCM**: avisos encendidos o apagados, y lo que suele tardar cada tipo. Con el LCM apagado, todo como antes.
+- Pruebas: `tests/test_aviso_266.c` (33) y `tests/test_orbe_266.c` (9), en `make pruebas-lcm`.
+
+<!-- SOMA_265_CC -->
+### Compilador de C dentro de SOMA y el programador en C (265)
+- **Orden `cc`**: TinyCC (`third_party/tinycc`, LGPL 2.1) con una biblioteca de C propia (`src/user/cc`), dentro del núcleo y
+  ejecutado en ring 3 como Python. `cc hola.c` deja `/workspace/hola.elf`; `cc -run hola.c args` compila y ejecuta;
+  `cc -run hola.elf` ejecuta uno ya hecho; varios archivos, `-o`, `-c`, `-w`, `-D`, `-I`, `-heap MiB`.
+- **Ventanas desde C** con `#include <soma.h>` (`soma_win_create`, `soma_win_rect`, `soma_win_mouse`, `soma_win_key`...): la misma
+  ventana que SOMA-LANG y Python. Archivos del VFS (se escribe solo en `/workspace`), consola, hora del equipo.
+- **Biblioteca de C** completa para lo habitual: stdio con `printf`/`scanf` y archivos, stdlib, string, ctype, math (x87), time,
+  setjmp, wchar/UTF-8, atómicos. `printf` y `strtod`/`strtof`/`strtold` **exactos como glibc** (idénticos en 240 000 valores al azar).
+- **El programador y SOMA Studio escriben C**: botón *C* (o «en C» en la descripción); comprueba con el compilador de verdad,
+  ejecuta las pruebas, repara errores de compilación, de lógica y programas que se caen; añade los `#include` que falten.
+- Corregido un fallo de TinyCC con `long double` (`save_reg(RC_ST0)` en `x86_64-gen.c`): la batería de TinyCC da lo mismo con y
+  sin el cambio. Con el compilador y la biblioteca de SOMA pasan 110 de las 112 pruebas `tests2` de TinyCC.
+- Pruebas: `make pruebas-cc` (en `make test`; ejecuta los ELF de SOMA en Linux con un emulador de llamadas al sistema) y
+  `tests/prueba_cc_265.py` (QEMU). Detalles: `docs/PARCHE_265_CC.md`.
+
+<!-- SOMA_264_LANG -->
+### SOMA-LANG sin límites pequeños: arrays, tablas y cadenas que crecen (264)
+- **Arrays de miles de elementos** (antes 48), **miles de arrays y tablas vivos** (antes 48 de cada) y **tablas de hasta 262 144
+  entradas** con índice hash. **Cadenas de hasta 1 MB** (antes 16 KB) y 1024 cadenas largas a la vez (antes 24).
+- La memoria crece según la necesita el programa, con un **presupuesto de 64 MB por programa**: al pasarse, la operación no se
+  hace (como antes al llenar un array), se avisa una vez («[VM] Sin sitio para ...») y el programa sigue; nunca le quita la
+  memoria al núcleo. El recolector libera de verdad lo que ya no se usa.
+- **1024 variables** (antes 128), **512 funciones** (antes 64), **512 llamadas anidadas** (antes 128), pila de 1024 valores.
+- `run` ejecuta programas de **256 KB** (antes 16 KB, con bytecode de hasta 512 KB); el programador y el Studio, de **64 KB** (antes 32 KB).
+- Prueba nueva `tests/test_lang_264.c` en `make test` (53 comprobaciones). Detalles: `docs/PARCHE_264_SOMALANG_GRANDE.md`.
+
+<!-- SOMA_262_PUBLICAR: entradas de los parches 257-262 -->
+### Publicar sin sorpresas: GitHub, README, exportador para Claude y tamaños del maquetador y el programador (262)
+- **`subir_github.py`** reconoce también los parches de un solo archivo (`parche_NNN_*.py`), que no escriben en
+  `parches/APLICADOS.txt`: los detecta por su respaldo (`.parche_NNN_respaldo/`) y toma el resumen de su documento, así que el
+  commit, la etiqueta y la release los anuncian. Antes de subir pasa las **pruebas rápidas** (`make pruebas-lcm`, unos segundos)
+  y se niega a subir respaldos de parches o lo preparado para Claude aunque falte en `.gitignore`.
+- **`.gitignore`**: `.parche_*_respaldo/` (con copias de archivos antiguos), `para_claude*.txt` y los exportadores sueltos.
+- **`tools/exporta_para_claude.py`**: prepara el `.txt` para una conversación con Claude: lo cambiado desde el último commit
+  (por defecto), un tema (`--tema lcm|voz|orbe|llm|agente|maquetador|programador|lang|github|compilar`), archivos concretos o el
+  archivo donde se define una función. Sin claves ni binarios.
+- **`make pruebas-lcm`**: las pruebas del LCM, el orbe y los tamaños del LLM entran en `make test` y en la CI.
+- **Maquetador**: con `llm-limites contexto` el prompt y las notas de investigación crecen (antes 8 KB y 3000 caracteres); la
+  respuesta admite lo que diga `llm-limites salida`. Sin configurar nada, igual que antes.
+- **Programador**: el prompt pasa de 24 KB a 80 KB (con un programa grande se cortaba, incluida la instrucción final) y el Studio
+  abre y respalda programas de hasta 32 KB, como los que ya escribía el programador (antes, de más de 16 KB no se podían modificar).
+- README al día: LCM, orbe nuevo, `llm-limites` y el exportador. Detalles: `docs/PARCHE_262_PUBLICAR.md`.
+
+### Arreglo: las pruebas del LCM no enlazaban en macOS (261)
+- `gui_fase` (barra de fases del orbe) pasa a ser una definición débil vacía en `lcm_soma.inc`; en el núcleo manda la del orbe.
+  No cambia nada en SOMA: solo el banco del 257 en el anfitrión.
+
+### El diálogo con el modelo de lenguaje se ajusta al contexto: `llm-limites` (260)
+- Antes, SOMA hablaba con el modelo con búferes fijos: respuesta final de **8 KB** (unos 2000 tokens; lo demás se cortaba sin avisar),
+  prompt del agente de 16 KB, historial de 8 KB y, de cada orden ejecutada, el modelo solo veía **400 caracteres**.
+- **`llm-limites contexto 250000`** (la ventana de tu modelo) y **`llm-limites salida <tokens>`**: el prompt, el historial, lo que
+  el modelo ve de cada orden, la petición y la respuesta HTTP se calculan de ahí. Con 250 000 tokens: prompt de 700 KB, historial
+  de 420 KB y 29 000 caracteres de cada orden. `llm-limites` enseña los tamaños; `llm-limites como-antes` vuelve atrás.
+- **Sin configurar nada, el agente se comporta igual que antes** (las peticiones salen idénticas byte a byte); solo suben los
+  techos: respuesta final de 384 KB, respuesta HTTP de 1 MB. Si algo aún no cabe, termina con «[... respuesta recortada ...]».
+- Detalles: `docs/PARCHE_260_LLM_TAMANOS.md`.
+
+### El orbe como teleprompter, con formato y barra de fases (259)
+- **Zona de texto fija con letra fija** (Ajustes → LCM → *Letra de las respuestas en el orbe*: compacta, mediana o grande): una
+  respuesta larga ya no pasa a letra diminuta. Sube sola mientras se escribe; con el **ratón arriba/abajo** (en el orbe no hay
+  puntero) o la **rueda** se recorre a mano, y al llegar al final vuelve a ir sola.
+- **Formato**: negrita, cursiva, subrayado, código, títulos, listas, citas, enlaces y **fórmulas** (`$...$`, `$$...$$`: griegas,
+  fracciones, raíces, superíndices y subíndices de verdad). El razonamiento va detrás, más tenue.
+- **Barra de fases** con iconos vectoriales entre el orbe y la respuesta: LCM, mayordomo, búsqueda, documento, programador, orden,
+  pensando, escribiendo, voz y hecho; la de ahora late. Detalles: `docs/PARCHE_259_ORBE_PROMPTER.md`.
+
+### LCM ampliado: 98 órdenes y muchas más formas de pedirlas (258)
+- Modelo nuevo (dos redes que votan) entrenado con fórmulas indirectas y educadas («¿serías tan amable de decirme qué archivos
+  contienen la palabra casa?»). Examen a ciegas: 79 % exactas, 2 % equivocadas, 0 peligrosas (el 253 daba 42 % y 10 %).
+- Órdenes nuevas: **`cerrar`** (`cerrar`, `cerrar todo`, `cerrar navegador`...) y **`contiene <texto>`** (qué archivos lo tienen
+  dentro). Detalles: `docs/PARCHE_258_LCM_ORDENES_AMPLIADO.md`.
+
+### El LCM habla con naturalidad (257)
+- Saludos y charla sin llamar al modelo de lenguaje, respuestas en una frase pensadas para la voz («Son las cinco y diez»), y
+  correcciones: «no era eso» + la orden buena, y lo aprende. Página **Ajustes → LCM** (encendido, voz natural o técnica,
+  umbral de seguridad, probar una frase, lo aprendido). Detalles: `docs/PARCHE_257_LCM_NATURAL.md`.
+
+### Esc detiene la misión del agente y la lectura en voz alta (256)
+- **Detener al modelo**: con el escritorio o el orbe en foco, **Esc** cancela la misión en marcha (antes no había manera: había que
+  esperar al plazo de la petición). El orbe muestra «Esc detiene la misión» mientras trabaja y «Misión detenida.» al cancelar; se puede
+  lanzar otra misión enseguida. El hilo del agente se detiene con `thread_kill` (cierra sus conexiones y suelta sus cerrojos).
+- **Detener la locución**: **Esc** para la lectura en voz alta desde cualquier aplicación (en el Bloc de notas, después de cerrar
+  menús o diálogos; el botón sigue funcionando). Ahora también corta **durante la preparación** (antes solo cuando ya sonaba) y la orden
+  `habla texto` usada por el agente. El orbe indica «Esc detiene la lectura en voz alta».
+- Límites: cancelar pierde los búferes de trabajo del agente (~200 KiB) y puede dejar a medias un archivo que estuviera escribiendo.
+- Toca `gui.c` (dos líneas de Esc), `gui_agente.c`, `gui_cosmos.c` y `voz_sys.[ch]`. Detalles: `docs/PARCHE_256_PARAR.md`.
+
+### Bloc de notas renovado: iconos, deshacer, buscar y revisión (255)
+- **Barra con iconos vectoriales** (`sysicon`): nuevo, abrir, guardar, guardar como, deshacer, rehacer, cortar, copiar, pegar, buscar y
+  ver en el navegador (iconos nuevos `SI_CUT` y `SI_PASTE`). «Guardar» se resalta cuando hay cambios; con ventana estrecha quedan solo
+  iconos; al pasar el ratón la barra de estado explica cada botón. El menú del clic derecho también lleva iconos.
+- **Deshacer / rehacer de verdad** (Ctrl+Z, Ctrl+Mayús+Z): las teclas seguidas forman un paso (una palabra), reemplazar una selección
+  se deshace de una vez, y funciona con pegar, cortar, Supr y Retroceso.
+- **Buscar** (Ctrl+F): barra con campo de texto del sistema (tildes, portapapeles, ratón), coincidencias resaltadas en todo el texto,
+  contador «4 de 17», Intro / Mayús+Intro para siguiente / anterior, Esc para cerrar. Si hay una línea seleccionada, es la búsqueda inicial.
+- **Fallos corregidos**: «Nuevo» conservaba la ruta del documento anterior (Guardar lo sobrescribía sin avisar) y ahora pide
+  confirmación si hay cambios y empieza sin nombre; un documento sin nombre abre «Guardar como» en vez de escribir en
+  `/workspace/notas.txt`; el nombre de archivo del cuadro de diálogo admite tildes y ñ y Retroceso quita un carácter UTF-8 entero.
+- **Cuadro de archivos** con el mismo aspecto (iconos de carpeta y archivo, tamaños, resaltado al pasar el ratón, botones del sistema).
+- Estado: «UTF-8», marcador de documento sin guardar con icono y texto de ayuda cuando el documento está vacío.
+- Toca `notepad.c`, `sysicon.[ch]` y `test_iconos_240.c` (ninguno protegido). Detalles: `docs/PARCHE_255_BLOC_NOTAS.md`.
+
+### Maquetador renovado: iconos vectoriales, campos de texto de verdad y revisión (254)
+- **Iconos vectoriales** del sistema (`sysicon`) en toda la barra: abrir, recargar, editar, copiar, Documento/Fuente, zoom −/+,
+  PDF, HTML, revisar con IA y el destello de «Generar» (iconos nuevos `SI_SPARK` y `SI_SEND`). La barra se adapta al ancho
+  (con ventana estrecha quedan solo iconos, y PDF/HTML conservan su texto) y al pasar el ratón se explica cada botón.
+- **Descripción para la IA con el campo de texto del sistema**: ya se pueden **escribir tildes, ñ, ¿ ¡** (antes salían rotas: el
+  teclado envía UTF-8 y el Maquetador lo trataba como Latin-1), **copiar, cortar y pegar** (Ctrl+C/X/V), mover el cursor con el
+  ratón en cualquier punto, **seleccionar arrastrando**, doble clic = palabra, triple = todo. Es de varias líneas (Mayús+Intro
+  hace un salto; Intro genera) y crece al escribir.
+- **Ruta editable**: se escribe o pega la ruta de un `.tex`/`.html` y Intro lo abre. **Abrir** ahora abre el explorador de
+  archivos en la carpeta del documento (antes hacía lo mismo que Recargar).
+- Revisión: **Esc** suelta el campo en vez de cerrar la ventana, **Ctrl+C** sin campo copia el código fuente del documento
+  (botón **Copiar**), Ctrl+V pega en la descripción, indicador «Página x de n», clic en el carril de la barra de desplazamiento,
+  teclas `o` (abrir), `p` (ruta), `g` (descripción). Textos de la interfaz con tildes.
+- Toca `gui.c` (portapapeles y Esc del Maquetador), `sysicon.[ch]` y `layout.[ch]`. Detalles: `docs/PARCHE_254_MAQUETADOR.md`.
+
+<!-- SOMA_262_PUBLICAR: el LCM (253) -->
+### LCM: SOMA entiende lo que le pides sin el modelo de lenguaje (253)
+- Un traductor pequeño (red BiLSTM en enteros, dentro del núcleo) convierte frases como «borra el archivo notas.txt» en órdenes
+  del terminal, en milisegundos y sin conexión. Lo que borra, mueve o apaga **siempre pregunta**; lo que no entiende sigue al
+  mayordomo o al modelo de lenguaje como antes. Orden `lcm` (`lcm <frase>`, `lcm estado`). Detalles: `docs/PARCHE_253_LCM_ORDENES.md`.
+
+### Transcribir sin equipos externos: el sonido del vídeo, dentro de SOMA (253)
+- En **modo nativo**, **Transcribir** (pestaña Texto) ya funciona: SOMA baja el MP4 de 360p de YouTube, **solo se queda con el
+  sonido** y lo pasa a whisper. Nada se guarda salvo el WAV temporal `/yt_audio.wav` (16 kHz, mono), que se borra al acabar.
+- Un **segundo reproductor de ring 3** (el mismo `vplay.elf`, en modo «solo audio») decodifica el AAC, lo reduce a 16 kHz mono
+  y lo entrega por un anillo de salida; el núcleo lo escribe en el almacén BIGFS. **No interrumpe el vídeo** que se está
+  viendo: son dos procesos independientes (`vplay_sys.c` ahora tiene dos instancias, `vps_*` para ver y `vpx_*` para extraer).
+- Respeta `youtube minutos N` (tope de audio), mira el sitio libre del almacén, enseña el avance (`0:15 de 0:45, 1,1 MiB
+  bajados`), se puede cancelar, y si la descarga se corta transcribe lo que llegó. También sirve con `youtube mp4 <dirección>`.
+- Prueba nueva en `tests/test_vplay_252.py`: el audio sale igual que el de ffmpeg (relación señal/error > 30 dB).
+  Detalles: `docs/PARCHE_253_AUDIO_NATIVO.md`.
+
+### Vídeo nativo y YouTube sin equipos externos (252)
+- **YouTube ya no necesita otro equipo**: SOMA busca, pide la ficha y descarga el vídeo hablando directamente con YouTube
+  por HTTPS, y lo decodifica él mismo. El servicio `tools/yt_service.py` queda como opción (`youtube modo servicio`).
+- **Reproductor nativo** (`vplay.elf`, ring 3): MP4 con H.264 (libavc) y AAC (libxaac), ambos Apache 2.0, en
+  `third_party/`. Proceso aislado sin archivos ni red; el vídeo le llega por memoria compartida. Sin tocar `usermode.c`.
+- **Cliente HTTPS propio** (`yt_https.c`) sobre el TLS 1.3 del sistema: lee según llega, con `Range` y redirecciones.
+- **Límites**: solo 360p (lo único que YouTube da con dirección directa), solo x86_64, y puede romperse cuando YouTube
+  cambie (se arregla en `src/apps/yt_inner.h`). En modo nativo aún no hay subtítulos ni transcripción.
+- Órdenes: `youtube modo nativo|servicio`, `youtube mp4 <dirección>`, `youtube api`. Herramienta: `tools/sonda_youtube_nativo.py`.
+- Pruebas: `test_mp4_252`, `test_yt_inner_252` (respuestas reales de YouTube) y `test_vplay_252.py` (reproductor completo).
+  Detalles y lo no verificado: `docs/PARCHE_252_VIDEO_NATIVO.md`.
+
+### YouTube con IA: buscador en lenguaje natural, transcripción y preguntas (251)
+- **Buscador con IA**: con el interruptor **IA** de la barra encendido, en la caja se escribe lo que se quiere ver con
+  palabras normales. El LLM del sistema lo convierte en hasta tres búsquedas de YouTube, los resultados se juntan numerados
+  y sin repetidos, y el LLM escribe un resumen de lo encontrado con sus recomendaciones. Sin LLM se busca el texto tal cual.
+- **Descripciones**: el principio en cada tarjeta de resultado y la ficha completa (fecha, vistas, subtítulos disponibles) en
+  la pestaña **Info** del reproductor.
+- **Transcripción** (pestaña **Texto**): con **whisper** en SOMA (el servicio entrega el sonido en WAV de 16 kHz, se guarda
+  en el almacén y pasa por `voz_run`) o con los **subtítulos de YouTube**. Texto con marcas `[m:ss]`: pulsar una línea salta
+  a ese momento. Se guarda por vídeo (`/yt_<id>.txt`).
+- **Resumen y preguntas** (pestaña **IA**): el LLM responde sobre el contenido del vídeo con la transcripción como contexto.
+- Servicio: `/yt/info`, `/yt/audio`, `/yt/subs` y descripción en `/yt/search` (**hay que reiniciar `tools/yt_service.py`**).
+- Órdenes: `youtube ia on|off`, `ver N`, `transcribir`, `subtitulos`, `resumen`, `pregunta <texto>`, `idioma`, `minutos`, `contexto`.
+- Pruebas nuevas: `tests/test_youtube_ia_251.c` y `tests/test_yt_service_251.py`. Detalles: `docs/PARCHE_251_YOUTUBE_IA.md`.
+
+### Repaso antes de publicar (252)
+- README al día: el Maquetador ya no es «#SOMA-LAYOUT v1», la sección de agentes describe los caminos actuales y desaparece la
+  mención a un streaming del LLM que no existe.
+- `.gitignore`: voces y modelos (`*.onnx`, `*.gguf`), carpeta de pruebas de voz, copias de los parches (`.soma_parches/`),
+  audios, PDF y una posible `llm.conf` con claves.
+- Ajustes → Acerca de: las voces de Piper en los créditos de terceros.
+
+### Caminos de los agentes más rápidos y correctos (251)
+- **Respuesta directa**: conversación, redacciones, explicaciones y traducciones se resuelven con UNA llamada al modelo, en texto
+  normal (sin JSON, sin herramientas, sin el catálogo de órdenes en el prompt). Si el modelo necesita herramientas lo dice
+  (`[[HERRAMIENTAS]]`) y se sigue por el bucle del agente. Medido con un modelo simulado a 40 tokens/s: «escribe una redacción de
+  20 frases sobre la Primera Guerra Mundial» pasa de 15 llamadas y 320 s a 1 llamada y 17 s.
+- **Rutas por palabras completas** (`src/agent/agent_ruta.c`): «crea un programa…» y «dime un resumen del programa Erasmus» ya
+  no acaban enseñando la RAM («programa» contenía «ram»); el programador va antes que el Mayordomo; «describe» ya no cuenta como
+  «escribe» ni «creación» como «crea».
+- **Guardar solo si se pide** (guárdalo, en un archivo, una ruta o nombre.txt): SOMA guarda el texto ya escrito; antes rechazaba
+  la respuesta y el modelo tenía que repetir la redacción en un `write` y otra vez al final.
+- **Búsqueda web de verdad** (`src/agent/busca_web.c`): Wikipedia (API) y DuckDuckGo ligero por HTTPS, 8 s como mucho cada una, y
+  aviso inmediato sin red. Antes solo había un proxy en el puerto 8095 de la puerta de enlace: en el portátil era el router y
+  cada búsqueda podía esperar 30-45 s para fallar.
+- **Delegación**: nadie delega en sí mismo ni en un agente que ya trabaja en la misión (se vio Buscador → Buscador → Buscador);
+  profundidad 2; el resultado que vuelve es el real del subagente (antes la pizarra: 500 caracteres o el dictamen de otro).
+- **Maquetador solo con formato**: «redacta un informe breve» se contesta en el orbe; el maquetador (HTML, revisión y PDF) se
+  usa al pedir PDF, maquetar, presentación, revista...
+- **Sin contaminación**: la pizarra solo se ve dentro de una delegación; la memoria corta guarda un extracto (600 caracteres).
+- **Tiempos**: 240 s por paso (60 s cortaban textos largos y se regeneraba todo con otro resumen); si el modelo no responde no
+  se pide otro resumen; 8 pasos como mucho (antes 14). El prompt pone primero lo que no cambia (el servidor lo reutiliza).
+- **Traza** de cada llamada al modelo: quién llama, milisegundos, tamaños y los tokens que diga el servidor (también razonamiento
+  oculto y tokens reutilizados) en `/agent/traza.txt`; orden `traza`.
+- Las tildes escapadas en JSON (`\u00e1`) se decodifican («está», no «estu00e1»).
+- Pruebas nuevas: `tests/test_rutas_251.c` (29 casos de rutas) y `tests/test_busca_251.c` (lectura de Wikipedia y DuckDuckGo).
+
+### YouTube: buscar y ver vídeos dentro de SOMA (250)
+- **Aplicación YouTube** (`src/apps/youtube.c`, icono nuevo en el escritorio, orden `youtube [búsqueda]`): caja de búsqueda,
+  resultados con miniatura, duración y canal, y un reproductor propio con pausa, saltos de 10 s, barra de progreso, calidad
+  (240/360/480p), «anterior/siguiente», lista «A continuación» y paso automático al siguiente vídeo. Teclas: Espacio, flechas,
+  `n`/`p`, `q` (calidad), `/` (buscar), Esc (volver a los resultados).
+- **Servicio del anfitrión** (`tools/yt_service.py`, lo arranca `ejecutar.py` en 127.0.0.1:8097): SOMA no decodifica H.264/AV1
+  ni puede resolver las direcciones de YouTube, así que el Mac/PC busca con yt-dlp, sirve las miniaturas en JPEG y **emite el
+  vídeo convertido con ffmpeg a AVI (MJPG + PCM) mientras SOMA lo reproduce**. Cabecera AVI propia con la duración ya puesta;
+  si YouTube rechaza a ffmpeg, plan B por tubería desde yt-dlp. `--demo` genera vídeos de prueba sin YouTube ni yt-dlp.
+- **Reproducción mientras llega** (`src/apps/media.c`, `media_play_stream`): el motor de SOMA Media lee de una fuente que crece.
+  Sin datos espera («Cargando») y reanuda con unos 2 s de margen en vez de dar el vídeo por terminado; el reloj no corre durante
+  la espera; la pausa recoloca el audio con puntos de control en vez de recorrer el archivo desde el principio.
+- **Nada pasa por el disco**: el vídeo vive en una ventana de 16 MiB de memoria (`yt_ring`, `src/apps/yt_proto.h`) que suelta
+  lo ya visto; en pausa la descarga se detiene sola. Saltar es pedir el vídeo desde otro segundo.
+- **En un PC real** (T480s): `python3 tools/yt_service.py --bind 0.0.0.0 --clave X` en otro equipo de la red y, en SOMA,
+  `youtube servidor <ip>` y `youtube clave X` (o escribir `servidor <ip>` en la caja de búsqueda). Se guarda en
+  `/etc/secreto/youtube.conf`, que los agentes no pueden leer.
+- `tcp_abort` (`src/net/tcp.c`): cierre inmediato de una descarga cancelada (antes, hasta 3 s de espera).
+- Pruebas nuevas: `tests/test_youtube_250.c` (protocolo, configuración y la ventana de memoria con un reproductor simulado,
+  más datos al azar) y `tests/test_yt_service_250.py` (el AVI emitido pasa por el lector y el decodificador JPEG de SOMA;
+  camino real con un yt-dlp de pega y un «YouTube» local: cabeceras, salto y plan B).
+
+### El orbe lee sus respuestas, elección de voz, página Sonido y fuentes en listas desplegables (250)
+- **El orbe habla** (activado por defecto): cada respuesta se lee con la voz de Piper elegida, en un hilo (buscar o instalar la
+  voz no frena el escritorio). Alt o una pregunta nueva cortan la lectura. Texto preparado para leer (`src/core/habla_texto.h`):
+  sin markdown, código, colores de consola ni enlaces («el enlace»); las rutas se leen por su nombre; hasta ~1500 caracteres.
+- **Ajustes → Voz → Lectura en voz alta**: activar/desactivar, voz (todas las de `/voces`, con nombre, país y calidad), velocidad
+  (lenta, normal, rápida, muy rápida), hablante en voces con varios, **Probar voz** / **Parar** e **Instalar del pendrive** (ahora
+  instala todas las voces de `MODELOS`, no solo la primera). `/etc/habla.conf`; Notas y `habla` usan la misma voz y velocidad.
+- **Ajustes → Sonido** (página nueva): volumen, silencio y prueba de la salida; entrada y ganancia del micrófono. `/etc/sonido.conf`,
+  aplicado al arrancar; `ajustes sonido`.
+- **Fuentes**: la fuente del escritorio (todo el catálogo, con su descripción), la de la interfaz y la del editor se eligen en
+  **listas desplegables** (con rueda y barra) en vez de botones que no cabían. Widget reutilizable en Ajustes.
+- Prueba nueva: `tests/test_tts_250.c` (limpieza del texto que se lee).
+
+### Dictado: sin copias repetidas del mismo texto (249)
+- **Fallo**: al dictar con Alt, whisper a veces entraba en un bucle y escribía la frase tres o cuatro veces (y la última a
+  medias). El filtro de 245 solo quitaba bloques de hasta 8 palabras repetidos 3 veces, y tramo a tramo.
+- **Arreglo** (`src/user/voz/voz.cpp`, `voz_filtros.h`): bloques de 4 o más palabras repetidos 2 veces seguidas se dejan una sola
+  vez (2-3 palabras con 3 copias, 1 palabra con 4), sin mirar mayúsculas, acentos ni puntuación; se quita la copia a medias del
+  final; la limpieza se hace con todos los tramos juntos; tope de tokens por tramo según la duración del audio; y si el resultado
+  sigue pareciendo un bucle (o pasa de 5,5 palabras por segundo), se reconoce otra vez con la ventana de audio completa.
+- **Dictados largos**: el texto del dictado tenía un tope de 256 bytes y se cortaba sin avisar; ahora 4 KiB.
+- Pruebas: casos nuevos en `tests/test_voz_245.cpp` (el caso real de la frase repetida tres veces y media, y repeticiones legítimas
+  que no se tocan).
+
+### Documentos con acabado profesional y revisión visual con IA (248)
+- **Agente de documentos** (`src/agent/docagent.c`): `documento <petición>`, misiones del orbe ("redacta un informe... en
+  PDF") y **Generar** del Maquetador. Detecta el tipo (informe, paper, revista, presentación, carta, CV, email, libro) y le da
+  al modelo unas indicaciones de editorial (hoja de estilo de la casa, tipografía española, gráficos SVG, prohibiciones) y una
+  receta por tipo. Guarda en `/workspace/docs/` la fuente y el PDF y abre el resultado en el Maquetador.
+- **Motor de documentos** (`src/apps/docgen.c`): HTML con la hoja de estilo de la casa o LaTeX, paginado en A4, A4 apaisado,
+  A5, carta, 16:9 y email; cortes en blanco entre bloques sin títulos huérfanos; cabecera y pie con `{n}/{N}/{titulo}`;
+  números de diapositiva; gráficos SVG con sus textos; revisión automática (`dg_check`); HTML autónomo con `@page`.
+- **Motor web**: escala del CSS por hilo (documentos a 192 ppp sin tocar el navegador), texto justificado de verdad, atributos
+  `width`/`height` escalados; los documentos usan siempre Liberation Sans.
+- **PDF** (`src/core/pdfw.c`): páginas en imagen comprimida (Flate con predictor PNG), tamaño en puntos y título en UTF-16.
+- **Revisión con visión**: `llm_chat_ex` manda indicaciones de sistema propias e imágenes PNG a local/OpenAI (`image_url`),
+  Claude (`image` base64) y Gemini (`inline_data`); si el modelo no ve imágenes se recuerda y se revisa con el informe.
+  El revisor devuelve `VEREDICTO` y el documento corregido; solo se acepta si no empeora (hasta dos rondas).
+- **Programador**: tras escribir una app gráfica, la abre, captura su ventana (`gui_soma_win_snapshot`) y la hace criticar a
+  un "diseñador de interfaces"; una ronda de mejora si hace falta.
+- **Maquetador**: vista de páginas (con sombra, a la anchura de la ventana, A−/A+ de 40 a 250 %), botones **PDF**, **HTML** y
+  **Revisar IA**; exporta en un hilo aparte.
+- **GUI**: `gui_turn_begin/gui_turn_end`, turno de pantalla para cualquier hilo que dibuje fuera de pantalla; `gui_leave` espera
+  a que el escritorio lo vea antes de volver (evita una carrera al pedir turno seguido); `gui_agent_submit`.
+- Pruebas nuevas: `tests/test_docgen_248.c` (paginación, formatos, revisión, PDF con su xref, HTML autónomo, tipo de documento,
+  extracción, veredicto, nombres) y `tests/test_llm_vision_248.c` (peticiones con imágenes de los cuatro proveedores).
+
+### Texto a voz: Notas lee en voz alta con voces de Piper (247)
+- **Notas → Leer en voz alta** (y en el menú del botón derecho): lee la selección o todo el documento; el botón pasa a
+  **Parar lectura**. Orden `habla texto | habla instalar | habla parar | habla`.
+- **Motor propio para las voces VITS de Piper** (`src/user/voz/habla_vits.h`, sin onnxruntime): lector mínimo de ONNX
+  (`habla_onnx.h`), codificador de texto con atención relativa, predictor estocástico de duraciones (splines racionales
+  cuadráticos), flujo de acoplamiento con WaveNet y generador HiFi-GAN (ConvTranspose por fases, resblocks de tipo 1 y 2).
+  Los hiperparámetros salen de los pesos y de los atributos de los nodos, así que valen todas las calidades; también voces
+  de varios hablantes. Convoluciones con im2col + AVX2/FMA repartidas entre los núcleos libres. Comprobado contra
+  onnxruntime: misma salida (diferencia máxima 2e-5) y, por reconocimiento con whisper, el texto exacto.
+- **Texto a fonemas en español** (`habla_g2p_es.h`) al estilo de espeak-ng: números, símbolos, siglas, sílabas, acento y
+  acentos secundarios, alófonos, asimilación de la n, palabras átonas; seseo y yeísmo para voces de América. 95 % de
+  palabras iguales a espeak-ng en un corpus de 380 frases.
+- Va dentro de `voz.elf` (`--habla`); la voz se instala sola desde la carpeta `MODELOS` del pendrive a `/voces` (QEMU:
+  `-fw_cfg name=opt/soma/voz,file=x.onnx` y `name=opt/soma/voz_json,file=x.onnx.json`). Suena por la tarjeta de sonido
+  mientras calcula la frase siguiente.
+- Prueba nueva: `tests/test_habla_247.cpp` (fonemas frente a espeak-ng, números, seseo, lector ONNX).
+
+### Voz: elegir el modelo de transcripción en Ajustes (246)
+- **Ajustes > Voz** (página nueva): tres niveles de modelo, **Rápido** (`ggml-base-q5_1.bin`, el de siempre), **Preciso**
+  (`ggml-small-q5_1.bin`, recomendado) y **Máxima precisión** (`ggml-large-v3-turbo-q5_0.bin`). Cada uno dice si está
+  instalado, en la carpeta `MODELOS` del pendrive o no disponible; **Instalar desde el pendrive** lo copia al almacén con barra
+  de progreso. Lo usan el dictado con Alt, la Grabadora y la orden `voz`.
+- Si el elegido no está instalado pero sí en el pendrive, se instala solo al dictar (la pastilla muestra "Instalando el modelo
+  de voz... N %"); si no está en ningún sitio, se usa el instalado más parecido.
+- Terminal: `voz modelo rapido|preciso|maximo`; `voz` dice el elegido y el que está en uso; `voz instalar` instala el elegido;
+  `ajustes voz` abre Ajustes en esa página. La elección se guarda en `/etc/voz.conf`.
+- QEMU: `-fw_cfg name=opt/soma/modelo_preciso,file=...` y `opt/soma/modelo_maximo` para probar los otros niveles.
+
+### Voz: dictado en todo el sistema manteniendo Alt y menos alucinaciones de whisper (245)
+- **Pulsar para hablar**: se mantiene **Alt** izquierda mientras se habla y al soltarla se transcribe. El texto entra por el
+  teclado, así que llega a quien tenga el foco (orbe, terminal, notas, editor de programas, cualquier campo) igual que si se
+  hubiera escrito; en el orbe además se envía. Toque corto de Alt = abrir el orbe, como antes; Alt + otra tecla = atajo (se
+  descarta lo grabado sin avisar); **Esc** cancela. El aviso es una pastilla global sobre todas las ventanas ("Escuchando" con
+  el nivel del micrófono, "Transcribiendo...", o el motivo si algo falla). Sustituye al modo de 244 (Alt para empezar y Alt para
+  parar, solo en el orbe).
+- **Contra las alucinaciones**: detector de voz (umbral adaptado al ruido, recorte de silencios y pausas; sin voz no se llama
+  a whisper), búsqueda en haz de 5, `suppress_nst`, sin contexto previo, umbrales de entropía/logprob/no-voz con reintento a
+  más temperatura, y filtros por tramo: probabilidad de no-voz + confianza media de los tokens, frases típicas de subtítulos
+  (Amara, "suscríbete", "gracias por ver"...), frases cortas dudosas, anotaciones (`[Música]`, `(risas)`, ♪) y bucles de
+  repetición. `-v` dice qué se descartó y por qué; `-b 1` vuelve a la decodificación voraz; `-V` no recorta silencios.
+- En el ordenador de pruebas, la búsqueda en haz cuesta ~45 % más de tiempo de reconocimiento que la voraz (2,6 s frente a 1,8 s
+  para 7 s de audio, 1 hilo) y acierta más palabras en las grabaciones de prueba.
+- Prueba nueva: `tests/test_voz_245.cpp` (detector de voz, frases típicas, anotaciones, repeticiones).
+
+### Voz: hilos en varios nucleos y dictado al orbe con Alt (244)
+- **Hilos de usuario en los nucleos secundarios**: un proceso puede ejecutar hilos de calculo en los nucleos libres (ring 3 con
+  el espacio de direcciones del proceso; sin llamadas al sistema). La orden `voz` usa hasta 4 hilos (el principal + 3
+  secundarios): en QEMU con 2 nucleos, 7 s de audio pasaron de 1149 s a 558 s (x2,1). Mientras hay hilos de usuario, los
+  repartos de calculo del sistema (smp_parallel) se hacen solo en el nucleo 0. Si el proceso muere, sus hilos se paran con una
+  interrupcion entre procesadores. `-t N` fija el numero de hilos.
+- **Dictado al orbe**: con el campo de la pregunta listo ("soma> escribe una mision...   (Alt: dictar)"), **Alt** empieza a
+  grabar, **Alt** otra vez para, transcribe y envia el texto a SOMA como si se hubiera escrito. **Esc** cancela. Sobre el orbe
+  se ve "Escuchando..." con el nivel del microfono y luego "Transcribiendo...". Escribir a mano sigue igual. En ese modo, Alt
+  sola ya no llama al orbe (la tecla Windows si).
+- Con silencio, whisper se inventa frases: ahora `voz` avisa de que no se oye nada y descarta los segmentos sin voz.
+
+### Voz a texto: el modelo se instala solo (243)
+- Si no hay modelo en el almacén, `voz` y **Transcribir** lo copian solos desde la carpeta `MODELOS` del pendrive (antes había
+  que escribir `voz instalar`). Se ignoran las copias `._*.bin` que deja macOS (antes podían elegirse en lugar del modelo).
+
+### Voz a texto en español con whisper.cpp (241)
+- **Orden `voz`**: transcribe un WAV del almacén sin conexión (`voz ultima`, `voz /grabaciones/grab_1.wav`, `-T` con marcas de
+  tiempo, `-l` idioma). `voz instalar` copia el modelo ggml desde la carpeta `MODELOS` del pendrive (o, en QEMU, desde
+  `-fw_cfg name=opt/soma/modelo,file=...`) a `/modelos`. `voz` solo muestra el estado (CPU y modelo).
+- **Grabadora → Transcribir** (o `T`): el texto aparece en un panel sobre la onda, se copia con un botón y se guarda en
+  `/grabaciones/grab_N.txt`. Se puede seguir usando SOMA mientras transcribe y se puede detener.
+- whisper.cpp + ggml (`third_party/whisper`, MIT) como proceso de ring 3 (`src/user/voz/`): C++17 sin excepciones ni RTTI,
+  libc mínima propia, un solo hilo. Para audios cortos el codificador trabaja solo sobre la duración real (3 veces más rápido).
+- **AVX en ring 3**: el núcleo activa XSAVE/AVX al arrancar y guarda el estado AVX de cada proceso (antes solo SSE, con
+  FXSAVE). Los procesos pueden tener una región de memoria grande bajo demanda con marcos de la memoria alta (el T480s tiene
+  ~15 GiB que casi no se usaban).
+- `ejecutar.py -t t480s-usb` copia al pendrive los modelos de la carpeta `modelos/` del proyecto.
+- Pruebas: `tests/test_voz_241.cpp` (divisor de palabras contra `std::regex`); `make voz-host` para probar en Linux.
+
+- **24 iconos nuevos del sistema** (`sysicon.h`): música, película, retroceder, avanzar, pista anterior y siguiente, lista,
+  código, deshacer, rehacer, buscar, reemplazar, ir a la línea, comentario, documento, código fuente, disco, editar,
+  cuadrícula, copiar, cerrar, sin sonido, repetir y terminal. Se ven en *Ajustes → Iconos*.
+- **SOMA Media rediseñado** con el estilo de la Grabadora: biblioteca lateral con icono por tipo (vídeo o audio), el que suena
+  marcado con *play*/*pausa*; cabecera con el archivo, sus datos y una pastilla de estado; escenario con estados vacío,
+  cargando, terminado y error; barra de progreso con tirador y tiempos; controles redondos con nombre (detener, anterior,
+  −10 s, reproducir/pausa, +10 s, siguiente y recargar la biblioteca); visualización del audio en degradado. Abre a
+  880×600 y, si la ventana es estrecha, deja solo los iconos.
+- **SOMA Studio**: pestañas, barra de herramientas y botones con iconos; si la barra no cabe, deshacer, rehacer, ir a la línea
+  y comentar (y después buscar y reemplazar) pasan a ser botones de solo icono con su nombre al pasar el ratón. Archivos
+  con icono de código coloreado por lenguaje (Python en ámbar). Tarjetas con icono en el título, pasos del programador con
+  icono y marca al terminar, ficha del proyecto con insignia y lenguaje, y estados vacíos con icono.
+- Prueba en el anfitrión `tests/test_iconos_240.c` (todos los iconos a 48 y 14 px).
+
+- **`soma.win`**: ventana, dibujo (rect, text, line, circle, pixel), ratón y teclado para Python; la misma API que `win.*`
+  de SOMA-LANG. El dibujo va al núcleo por lotes (una llamada al sistema por fotograma). La ventana se cierra sola al
+  terminar el script.
+- **SOMA Studio → Crear con IA** elige el lenguaje: **SOMA-LANG o Python**. Para Python, el programador usa una referencia y
+  ejemplos de Python, comprueba cada candidato con el intérprete real (sin escribir el archivo), ejecuta las pruebas de los
+  programas de consola, repara con el error de Python y aprende en su propio archivo de lecciones. *Probar* abre el
+  Terminal con `python archivo.py`. El editor verifica los `.py` con Python. Orden `programa archivo.py ...`.
+- **Esc** en la ventana de una aplicación (SOMA-LANG o Python) la cierra, como dice su referencia (antes salía del escritorio).
+- `open(...).write(...)` guarda al momento (antes solo al cerrar el archivo).
+- Prueba en QEMU `tests/prueba_python_239.py`; prueba en el anfitrión `tests/test_coder_py_239.c`.
+
+### La configuración se guarda en el pendrive (238)
+- Un pendrive **sin la partición SOMADATA** (preparado con una versión antigua) ya puede guardar: SOMA usa como disco el
+  archivo `SOMADATA.IMG` de la unidad *SOMA*, que `ejecutar.py -t t480s-usb` ofrece crear sin borrar nada.
+- SOMADATA se reconoce aunque la tabla de particiones haya cambiado (tamaño o firma del disco): antes se ignoraba y no se
+  guardaba nada, sin avisar.
+- Al arrancar se espera hasta 8 s a que el pendrive responda (antes, uno lento dejaba SOMA en memoria todo el arranque).
+- **Aviso en el escritorio** cuando nada se va a guardar, con el motivo en *Ajustes → Sistema* y en la orden `disco`.
+- `INFORME.TXT` se escribe también cuando no hay disco del sistema.
+
+### Python (237)
+- Orden **`python`**: intérprete de Python 3 (MicroPython 1.30) como proceso aislado de ring 3. Modo interactivo, scripts de
+  `/workspace` con argumentos e `import` entre ellos, y `python -c "código"`.
+- En el Terminal del escritorio la salida sale al momento, `input()` lee lo que escribes y **Esc** detiene el script.
+- `open()`, `input()`, `exit()` y los módulos `math`, `random`, `json`, `re`, `time`, `struct`, `collections`, `heapq`,
+  `binascii`, `io` y `soma` (archivos y reloj de SOMA). Lee el VFS salvo las rutas privadas; escribe solo en `/workspace`.
+- Dos llamadas al sistema nuevas que solo tiene este proceso (consola y archivos) y que pasan el mismo filtro de rutas que
+  `SYS_OPEN`.
+
+### Diagnóstico del arranque y otros equipos (228)
+- **Etapas del arranque** en pantalla (`[ARRANQUE n/13]`) y, si el núcleo falla durante el arranque, la etapa y la opción de
+  GRUB que la salta en la pantalla de error.
+- **Memoria entre arranques**: si un arranque no llega al escritorio, el siguiente dice dónde se quedó (consola, Ajustes →
+  Sistema e informe).
+- **Informe de hardware** en `INFORME.TXT` de la partición de arranque del pendrive (y `/informe.txt`): equipo, etapas,
+  dispositivos PCI con su driver en SOMA (o la falta de él), pantalla, teclado, disco, WiFi, batería, energía y registro del
+  núcleo. Orden `informe` y botón *Guardar informe* en Ajustes → Sistema.
+- **SOMADATA se amplía** en el primer arranque hasta el final del pendrive (como mucho 8 GiB) si es la última partición.
+- Entrada de GRUB **«otro PC con teclado inglés (US)»**.
+
+### Arranque desde pendrive USB (x86_64)
+- SOMA arranca en un PC real desde un pendrive (probado en el ThinkPad T480s). Instrucciones para Windows, Linux y
+  macOS en el README.
+
+### Escritorio
+- **Animación al minimizar**: la ventana se desintegra en un mosaico y vuela en espiral hasta su sitio en la órbita (223).
+- Órbita estable de las ventanas minimizadas, nombres al pasar el ratón y animación al cerrar en el agujero negro (206, 208).
+- Iconos y gadget del reloj arrastrables, con la disposición guardada en `/etc/escritorio.conf` (`escritorio reiniciar`
+  vuelve a la de fábrica) (208).
+- **Cuadrícula virtual**: al soltar un icono se alinea a la celda más cercana; si está ocupada, intercambia el sitio (218).
+- Botones de **Apagar** y **Reiniciar** rediseñados con iconos vectoriales, estados al pasar el ratón y cuenta atrás
+  de confirmación (218).
+- Iconos vectoriales del sistema (`sysicon`) y Grabadora, Cámara y Captura con aspecto profesional (210).
+
+### Varias ventanas por aplicación
+- Notas, Imágenes, Lector PDF, Archivos, Paint y SOMA Studio abren tantas ventanas como se quiera (hasta 6–8 según la
+  aplicación), cada una con su documento y su estado (211–217).
+- La X minimiza (la ventana orbita con su número), un clic la restaura y arrastrarla al agujero negro la cierra.
+- Monitor, Ajustes, Cámara, Grabadora, Captura y Agente siguen siendo de una sola ventana a propósito.
+
+### Rendimiento
+- Capa de fondo, cachés de iconos y de contenido de ventanas, borrado y volcado por zonas (207, 209).
+- Con varias ventanas abiertas el orbe va fluido y el Monitor del sistema ya no se redibuja sin cambios: en el T480s, de
+  40–50 % de CPU en reposo a ~22 % (216).
+
+### Estabilidad
+- **Aviso de cambios sin guardar** al cerrar Notas, Paint o Studio en el agujero negro; hay que soltarlo otra vez para
+  cerrar sin guardar (219).
+- **Prueba de esfuerzo** `escritorio prueba [n]`: abre y cierra cada aplicación n veces y comprueba que la memoria vuelve
+  exactamente a su valor y que el heap está íntegro (220).
+- **Rescate de aplicaciones**: si una aplicación hace un acceso a memoria no válido (u otra excepción de CPU) o se queda
+  10 s sin soltar el procesador, se cierra su ventana con un aviso y el sistema sigue, en vez de un pánico o un cuelgue
+  total (221). Pruebas: `escritorio fallo memoria`, `escritorio fallo cuelgue`.
+- Ya existían y siguen activos: guardado atómico con diario y CRC en SOMAFS02, decodificadores de imagen y PDF en
+  ring 3 con fuzzing (ASan/UBSan), contención de fallos del motor del navegador y vigilante del núcleo.
+
+### Limitaciones conocidas
+- Contención, no aislamiento: una aplicación averiada puede haber dañado memoria del núcleo antes de fallar.
+- El rescate solo existe en x86_64 (en la Raspberry Pi 5 un fallo de una aplicación sigue siendo un pánico).
+- El orbe animado gasta ~20 % de un núcleo en el T480s con una ventana abierta.

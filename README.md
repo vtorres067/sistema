@@ -1,0 +1,1391 @@
+# 🧠 SOMA v0.3 pre-beta — AI-Native Operating System with the Horizonte desktop
+
+SOMA (Sistema Operativo Multi-Agente) es un sistema operativo experimental de 64 bits para arquitecturas x86_64 y AArch64 desarrollado desde cero en C freestanding y ensamblador, sin Linux, sin glibc ni dependencias externas.
+
+> **🍓 Primera versión que arranca en una Raspberry Pi 5 real.** Probada en placa: consola de texto y escritorio gráfico por HDMI a la resolución del monitor, teclado y ratón USB en los cuatro puertos y ventilador activo. También se puede probar sin placa en una Pi 5 emulada (QEMU `raspi5b`).
+
+Diseñado desde el hardware como entorno nativo para agentes de Inteligencia Artificial, SOMA integra un escritorio gráfico TrueColor acelerado en Ring 0, multitarea multiventana, pila de red TCP/IP y almacenamiento persistente.
+
+<!-- SOMA_339_GITHUB -->
+**Lo que llega de fuera no se analiza en el núcleo.** Las descargas, el TLS, las páginas web, el correo, YouTube, los canales de
+noticias, el navegador, Python, C, JavaScript, el vídeo y el motor de IA local corren en **ring 3**, cada uno en su proceso y con
+lo justo para trabajar (ver *Red: el núcleo no habla con Internet*).
+
+> **🧪 Fase pre-beta (v0.3.0-prebeta).** El sistema se usa a diario en QEMU y en un ThinkPad T480s real, pero sigue siendo
+> experimental: guarda copia de tus datos y no lo instales como único sistema. Los cambios de esta fase están en
+> [CHANGELOG.md](CHANGELOG.md). Para informar de un fallo, abre una *issue* con lo que hiciste, el equipo y, si puedes, la
+> salida de la consola serie (las líneas `[ESCRITORIO]`, `[WATCHDOG]` o el informe de pánico).
+
+<!-- SOMA_750_GITHUB -->
+> **🎮 Nuevo en esta publicación (parches 690 a 750): Consolas, con 25 sistemas y una Juegoteca para todos.** A la Mega Drive,
+> Master System, Game Gear, NES y Super Nintendo se suman **Atari 2600 y 7800, Neo Geo (AES, MVS y CD), SG-1000,
+> ColecoVision, MSX, PC Engine, Game Boy, Game Boy Color y Advance, WonderSwan y WonderSwan Color, 32X, Mega-CD, Atari Lynx,
+> Neo Geo Pocket y Pocket Color, Amstrad CPC y Commodore 64**, todas escritas desde cero y emuladas en su proceso de **ring 3**.
+> La **Juegoteca** tiene la ficha de los 18.409 juegos que salieron (1.510 con sinopsis escrita aquí), carátulas que se
+> descargan solas, más de 60 juegos libres que se bajan y se juegan con un clic, y una bienvenida que guía paso a paso. Lee
+> carpetas con miles de ROM sin pararse, también dentro de `.zip`. Además: pídele a SOMA «quiero jugar al Sonic»; crea juegos de
+> Mega Drive en Python con la IA; y el **Deconstructor** desmonta un juego de Game Boy o Mega Drive en código, gráficos y música,
+> y lo vuelve a montar. El MSX trae la BIOS libre C-BIOS; las demás BIOS (ColecoVision, Neo Geo, CPC, C64) las pones tú, y SOMA
+> te dice cuál falta. Detalle en *Consolas* (más abajo) y en [CHANGELOG.md](CHANGELOG.md).
+
+<!-- SOMA_650_CI_MAC -->
+> **✅ Parche 650:** la CI de GitHub vuelve a pasar en macOS (Apple Silicon) y `make ci` avisa desde Linux de lo que la rompería.
+
+<!-- SOMA_647_TERMINAL --> <!-- SOMA_648_AYUDA --> <!-- SOMA_649_TERMINAL_VIVA --> <!-- SOMA_651_HISTORIAL --> <!-- SOMA_652_PAGINA --> <!-- SOMA_653_DESHAZ --> <!-- SOMA_654_COLOR --> <!-- SOMA_655_ERRORES --> <!-- SOMA_656_TUBERIA --> <!-- SOMA_657_ALIAS --> <!-- SOMA_658_MENU --> <!-- SOMA_659_PROGRESO --> <!-- SOMA_660_BLOQUES --> <!-- SOMA_661_CLIC --> <!-- SOMA_662_EXPLICA --> <!-- SOMA_663_SIGUIENTE --> <!-- SOMA_664_VISTA --> <!-- SOMA_665_AVISOS --> <!-- SOMA_666_RECETAS --> <!-- SOMA_667_SESION --> <!-- SOMA_668_SINONIMOS --> <!-- SOMA_669_UNIX --> <!-- SOMA_670_BUSCAR --> <!-- SOMA_671_CONFIRMA --> <!-- SOMA_672_DICTADO --> <!-- SOMA_673_PESTANAS --> <!-- SOMA_674_VARIABLES --> <!-- SOMA_675_PRINCIPIANTE --> <!-- SOMA_676_INTERMEDIO --> <!-- SOMA_677_EXPERTO --> <!-- SOMA_678_DIARIO --> <!-- SOMA_679_PESTANAS_VIVAS --> <!-- SOMA_680_MEMORIA --> <!-- SOMA_681_QUIETA --> <!-- SOMA_683_EDICION --> <!-- SOMA_684_PARECIDO --> <!-- SOMA_685_COLORES --> <!-- SOMA_686_SUBORDENES --> <!-- SOMA_687_UNIX2 --> <!-- SOMA_688_SORT -->
+> **⌨️ Parches 647-688: la Terminal, cómoda.** `cd` y rutas relativas (empieza en Mi unidad), Tab que completa órdenes y
+> rutas y enseña las opciones, «¿querías decir listar?» ante una errata, historial de 64, y **ayuda interactiva**: pregunta
+> «? cómo comprimo una carpeta» y te da la orden, un ejemplo y cómo pedírselo a SOMA, con la orden lista para Tab.
+> Y mientras SOMA trabaja, la línea dice qué está haciendo y cuánto lleva; **Ctrl+C** lo para. El historial sugiere mientras
+> escribes, **Ctrl+R** lo busca y se guarda entre reinicios. Lo que no cabe se pagina, y `help` empieza por lo más usado.
+> `rm` manda a la Papelera y **`deshaz`** vuelve atrás lo último. La línea se colorea al escribir y enseña el uso de la orden.
+> Si algo falla, escribe **`?`** y SOMA te explica qué ha pasado y cómo arreglarlo. Y las tuberías entienden frases:
+> `cat acta.txt | traduce al inglés`. Con `alias` creas tus atajos (`alias x -u 3` guarda las tres últimas órdenes) y `cd` recuerda las carpetas que visitas (`cd we`). Tab abre un menú para elegir y **Ctrl+F** busca en la pantalla. Lo que no tiene vuelta atrás, SOMA lo pregunta antes. Y se pueden dictar las órdenes (mantener Alt) y abrir pestañas (Ctrl+T) o paneles (Ctrl+D). Para quien viene de bash: variables (`X=1`, `$X`), `for`, `cut`, `sed`, `awk`, `tr` y `seq`. Lo largo tiene barra de progreso, y Copiar copia la salida de la última orden. Doble clic en un archivo o carpeta de la salida lo abre.
+> Entiende `dir`, `borrar`, `salir`, `sudo`... y te dice la orden de SOMA; y lo de Linux (`&&`, `grep -r`, `find -name`,
+> `cp -r`, `mv *.md`) funciona. Y `? <orden>` te dice qué hará antes de ejecutarla; tras cada orden, la siguiente lógica queda sugerida.
+> `cat` de un CSV lo enseña como tabla, y el de un Markdown (y las respuestas de SOMA), con formato; y avisa
+> cuando algo largo termina mientras estás en otra ventana.
+
+<!-- SOMA_646_ORQUESTA -->
+> **🧭 Parche 646: pídeselo con tus palabras, también en la Terminal.** Escribe en la Terminal «muéstrame los archivos de
+> Documentos que empiecen por a», «crea una carpeta Viajes en Documentos» o «resume el acta de la reunión» y el resultado sale
+> ahí mismo. SOMA lista, cuenta, crea, renombra, copia, comprime y manda a la Papelera sin pasar por el modelo; y cuando una
+> petición tiene varias partes («lee el acta y hazme una presentación con los acuerdos») el modelo la hace por pasos y encarga
+> cada parte a la aplicación que sabe hacerla (`pide`). Y si preguntas por algo que tienes en pantalla, SOMA la mira. Detalle: [docs/PARCHE_646_ORQUESTA.md](docs/PARCHE_646_ORQUESTA.md).
+
+<!-- SOMA_645_GITHUB_ESTABLE -->
+> **✨ Publicación anterior (parches 641 a 645):** el núcleo x86_64 tiene **más sitio** (la zona baja pasa a 96 MiB) y
+> **adelgaza de 41 a 29 MiB**: la IA local, el vídeo, el navegador aislado, la voz, JavaScript, C, Python y el modelo del
+> traductor de órdenes van en el módulo de arranque `programas.mod`, con su huella SHA-256 comprobada. En el menú de SOMA ya
+> salen **todas las aplicaciones** (en «Crear» faltaban Montaje y Presentaciones; en «El equipo», SSH, VPN, El Minero...). Y
+> las **comprobaciones de GitHub** vuelven a pasar con gcc 15 y van en máquinas fijas, con un aviso temprano que no bloquea
+> cuando GitHub estrena compilador (`tools/github_check.py` las reproduce antes de subir).
+
+<!-- SOMA_640_GITHUB -->
+> **Antes (parches 622 a 639): un editor de vídeo y un programa de presentaciones.** **Montaje** es un
+> editor de vídeo como iMovie: línea de tiempo con miniaturas, transiciones, títulos con estilos, sonido de los clips con música,
+> voz en off y atenuación, filtros y ajustes de color, velocidad, formatos vertical y cuadrado, deshacer, y un **montaje
+> automático** con una frase («haz un montaje con los vídeos de ayer»). Exporta a MP4 (H.264 y **AAC** propios) con el
+> codificador en un proceso aislado de **ring 3**. **Presentaciones** es la alternativa a PowerPoint: 8 temas y 8 diseños,
+> formas, imágenes, **tablas y gráficos** (columnas, barras, líneas, tarta y anillo), logo, pie y número en todas las
+> diapositivas, presentar a pantalla completa con transiciones, animaciones y **vista del orador**, PDF y **PowerPoint de ida y
+> vuelta** (lo de fuera se lee aislado en ring 3), y **crear una presentación con una frase**. Además, la **pantalla táctil** del
+> T480s (ELAN) ya responde a los toques. Todo, parche a parche, en [CHANGELOG.md](CHANGELOG.md); para trabajar en el proyecto
+> con Claude, [CLAUDE.md](CLAUDE.md).
+
+<!-- SOMA_621_GITHUB -->
+> **🧭 Publicación anterior (parches 539 a 620): un sistema completo que gasta lo mínimo.** El escritorio duerme hasta que pasa
+> algo; procesos aislados en direcciones al azar, cortafuegos, permisos, caja fuerte y copias cifradas; el reproductor con MP4,
+> MKV y WebM; Bluetooth, imprimir, accesibilidad, papelera, avisos, registro y búsqueda global; captura y vídeo HD en la barra,
+> batería, pantalla táctil y emoji.
+
+---
+
+## 💽 Novedad de la v0.3: arrancar SOMA desde un pendrive en un PC x86_64
+
+La principal novedad de esta versión es que SOMA arranca **en un PC real desde un pendrive USB**, sin instalar nada en el
+disco del ordenador. Está probado a fondo en un **Lenovo ThinkPad T480s** (pantalla, teclado, trackpad, USB, Ethernet, WiFi
+Intel 8265 con 802.11n/ac, audio, cámara, batería y brillo); en otros PC x86_64 con UEFI debería arrancar, aunque el soporte de su
+hardware puede ser parcial. En sobremesa: el Ethernet Intel I219 de las generaciones nuevas (Comet Lake a Lunar Lake, probado en
+un Dell OptiPlex 5090), la rueda de los ratones USB y el apagado por ACPI aunque falle el intérprete.  <!-- SOMA_441_I219 --> <!-- SOMA_442_I219_TX --> <!-- SOMA_443_I219_RESCATE --> <!-- SOMA_434_RATON_APAGADO -->
+
+**Qué necesitas:** un pendrive de **8 GB o más** (32 GB o más para que MODELOS tenga sus 16 GiB), un PC x86_64 con **UEFI** y, para compilar,
+**Docker** (Docker Desktop en Windows y Mac) y **Python 3**.
+
+Al actualizar, la versión de antes se guarda en el pendrive y la nueva **arranca a prueba**: si no llega al escritorio, el
+siguiente arranque vuelve solo a la anterior (también en el menú: «SOMA - Versión anterior»; orden `actualizacion`).  <!-- SOMA_586_ACTUALIZA_SEGURA -->
+
+La **hora se pone sola por la red** (HTTPS con certificado verificado, varios servidores que deben coincidir; orden `hora red`).  <!-- SOMA_587_HORA_RED -->
+
+**Busqueda global**: lo que se escribe en el orbe busca tambien en Mi unidad (nombre y contenido, documentos y hojas incluidos) y en el correo (orden `buscar`).  <!-- SOMA_612_BUSQUEDA -->
+**Carpetas compartidas**: abre las carpetas de Windows, Samba o un NAS para listar, bajar y subir archivos (orden `smb`).  <!-- SOMA_613_SMB -->
+**Captura en la barra**: la camara de la barra hace fotos y videos de la pantalla; grabando, se ve un punto rojo.  <!-- SOMA_614_CAPTURA_BARRA -->
+**Bateria en la barra**: en un portatil, la carga junto a la hora, avisos de bateria baja y el modo de energia a un clic.  <!-- SOMA_615_BATERIA -->
+**Grabacion de pantalla en HD**: videos a tamano real y 30 tramas/s en H.264 (MP4, o MOV con sonido), sin limite de memoria.  <!-- SOMA_616_GRABACION_HD -->
+**Pantalla tactil**: tocar, arrastrar, mantener pulsado y desplazar con dos dedos en las pantallas tactiles USB (como la del T480s).  <!-- SOMA_617_TACTIL -->
+**Pantalla tactil de verdad**: funciona aunque la pantalla siga en modo raton o declare mal su Contact ID (Melfas/LG de los ThinkPad); `tactil` dice que pasa.  <!-- SOMA_637_TACTIL_REAL -->
+**Pantalla tactil ELAN** (la del T480s): sus informes de 10 dedos se leen enteros.  <!-- SOMA_638_TACTIL_ELAN -->
+**Lector de huellas**: reconoce el del T480s y lo ensena en Ajustes; la pantalla de bloqueo esta preparada para el dedo (falta el controlador del sensor).  <!-- SOMA_619_HUELLA -->
+**Emoji**: en color en todo el texto, y un selector con Control+. que los escribe donde estes escribiendo.  <!-- SOMA_620_EMOJI -->
+**Montaje (editor de video)**: une videos y fotos con cortes, fundidos, deslizar, paso a negro, Ken Burns y titulos, y exporta a MP4 H.264 de 480p a 1080p (orden `montaje`; la ventana llega en el siguiente parche).  <!-- SOMA_623_MONTAJE_PROYECTO -->
+**Montaje, la ventana**: editor de video al estilo de iMovie con biblioteca, visor y linea de tiempo (arrastrar para mover y recortar, S para cortar, Espacio para reproducir); icono de la claqueta en el panel.  <!-- SOMA_624_MONTAJE_APP -->
+**Sonido AAC**: codificador AAC propio; grabar la pantalla con sonido da un .mp4 normal (AAC) que se abre en cualquier sitio.  <!-- SOMA_625_AAC -->
+**Montaje con sonido**: el sonido de cada clip, musica de fondo que baja sola cuando hablan los clips, volumen y fundidos, forma de onda, vista previa con sonido y exportar con sonido.  <!-- SOMA_626_MONTAJE_SONIDO -->
+**Montaje: filtros y velocidad**: 8 filtros, brillo, contraste, saturacion, temperatura y vineta por clip, y camara lenta o rapida (de 0,25x a 4x).  <!-- SOMA_627_MONTAJE_FILTROS -->
+**Montaje profesional**: deshacer y rehacer, videos verticales (9:16) y cuadrados, preajustes para YouTube y Shorts, J/K/L, marcadores, iman y autoguardado.  <!-- SOMA_628_MONTAJE_PRO -->
+**Montaje automatico**: "SOMA, haz un montaje con los videos de ayer": SOMA mira cada fotograma, escucha el ritmo de la musica y monta lo mejor, cortado a golpe (tambien con el boton Automatico).  <!-- SOMA_629_MONTAJE_IA -->
+**Montaje, el acabado**: tira de miniaturas en la linea de tiempo, rotulos en banda y creditos que suben, voz en off con el microfono (tecla R) y sonido normalizado al exportar.  <!-- SOMA_630_MONTAJE_ACABADO -->
+**Montaje en ring 3**: al exportar, el video y el sonido se codifican en un proceso aislado de ring 3 y el sistema sigue fluido.  <!-- SOMA_631_MONTAJE_RING3 -->
+**Presentaciones**: diapositivas con temas, disenos, texto, imagenes y formas; exporta a PDF (orden `presenta`).  <!-- SOMA_632_PRES_NUCLEO -->
+**Presentaciones, la ventana**: editor al estilo de Keynote y PowerPoint: miniaturas, texto que se edita en su sitio, asas, guias que pegan e inspector; icono en el panel.  <!-- SOMA_633_PRES_VENTANA -->
+**Todas las aplicaciones en el menú**: cada categoría de Inicio muestra todas las suyas (en Crear faltaban Montaje y Presentaciones; en El equipo, SSH, VPN, Primeros pasos, El Minero y Red local).  <!-- SOMA_644_LANZADORES -->
+**Presentar**: a pantalla completa con transiciones y animaciones paso a paso, y la vista del orador (O) con la siguiente diapositiva, las notas y el reloj.  <!-- SOMA_634_PRES_PRESENTAR -->
+**Presentaciones y PowerPoint**: abre y guarda .pptx (lo de fuera se lee aislado en ring 3), con textos, vinetas, formas, imagenes, fondos, transiciones y notas.  <!-- SOMA_635_PRES_PPTX -->
+**Presentaciones con una frase**: «hazme una presentación sobre…» y queda hecha, con su tema y sus transiciones, a partir de unas notas, del documento abierto, del modelo de IA o de la Wikipedia.  <!-- SOMA_636_PRES_IA -->
+**Presentaciones con datos**: tablas y graficos (columnas, barras, lineas, tarta, anillo), logo, pie y numero en todas las diapositivas; todo pasa a PowerPoint y vuelve.  <!-- SOMA_639_PRES_PRO -->
+
+**Cortafuegos**: lo que entra sin pedirlo, por servicio (todos, red local o nadie), con sigilo; conexiones abiertas en Red local > Conexiones (orden `cortafuegos`).  <!-- SOMA_611_CORTAFUEGOS -->
+
+**Registro del sistema**: se guarda entre arranques y se ve en Monitor del sistema > Registro, con filtros (orden `registro`).  <!-- SOMA_610_REGISTRO -->
+
+**Avisos**: la campana de la barra guarda los avisos con su hora y tiene «No molestar» (orden `avisos`).  <!-- SOMA_609_AVISOS -->
+
+**Bluetooth**: el del T480s (Intel 8265, con su firmware) o un adaptador USB; encender, buscar y emparejar ratones y teclados de bajo consumo y auriculares o altavoces (todo el sonido va por ellos, A2DP), que se reconectan solos (Ajustes > Bluetooth u orden `bluetooth`). <!-- SOMA_608_BLUETOOTH_AUDIO -->  <!-- SOMA_589_BLUETOOTH --> <!-- SOMA_590_BLUETOOTH_LE --> <!-- SOMA_597_BLUETOOTH_AJUSTES -->
+
+<!-- SOMA_267_DISCOS -->
+El pendrive lleva **cuatro particiones** en una tabla **MBR** (las prepara `construyeimagen.py`, en Python, sin herramientas extra):
+
+| Partición | Formato | Etiqueta | Tamaño | Para qué |
+|---|---|---|---|---|
+| 1 | FAT32 | `SOMA` | 1 GiB | El **sistema**: `EFI/BOOT/BOOTX64.EFI` (GRUB + núcleo + firmware WiFi) e `INFORME.TXT`. Es lo único que cambia al actualizar | 
+| 2 | propio de SOMA | `DATOS` | 2 GiB | **Configuración, memoria y programas instalados**. No cambia al actualizar. Dentro de SOMA solo la tocan sus programas; desde fuera, `python3 tools/datos.py` (Windows y macOS no la abren: es normal) |
+| 3 | exFAT | `MODELOS` | 16 GiB | **Modelos de IA** (`voz/`, `llm/`) y las **ROM** de las Consolas (`roms/`). En SOMA se ve en `/modelos`, de solo lectura. En pendrives de menos de 32 GB, menos |
+| 4 | exFAT | `USUARIO` | el resto | **Tus archivos**: `Documentos`, `Imágenes`, `Audio`, `Vídeos`, `Descargas`, `Proyectos`. En SOMA es `/usuario`; se abre desde cualquier ordenador |
+
+Al grabar, `construyeimagen.py` **mira primero lo que tiene el pendrive**: si ya es de SOMA **solo reescribe el sistema**
+(DATOS, MODELOS y USUARIO quedan igual); si es de una versión anterior (SOMA + SOMADATA, con o sin la partición DATOS FAT32 de
+macOS, o con el fichero `SOMADATA.IMG`) **conserva todo y lo pasa a cuatro particiones** (lo que cambia de sitio se copia antes
+al ordenador; si no cabe, no toca nada); cualquier otro pendrive se prepara de cero pidiendo escribir `BORRAR`. Los modelos de
+voz que pongas en la carpeta `modelos/` del proyecto (whisper.cpp `ggml-*.bin`, voces de Piper `.onnx`) se copian a `MODELOS/voz`.
+
+### ⚡ Opción rápida: imagen ya compilada
+
+En la página [**Releases**](https://github.com/mlalejandre/x86-soma/releases/latest) del repositorio hay una imagen de SOMA lista para grabar en el pendrive con
+**balenaEtcher** o **Rufus**, sin compilar nada; sus instrucciones para Windows, macOS y Linux están en [`imagen/LEEME.md`](imagen/LEEME.md).  <!-- SOMA_751_PUBLICAR -->
+
+Si prefieres compilarla tú, usa `python3 construyeimagen.py`: compila y **graba la imagen en el pendrive** (Linux y macOS)
+o **genera la carpeta `imagen/`** (imagen comprimida + instrucciones); `python3 publicar.py --imagen` la publica como Release. También puedes seguir los pasos de abajo.
+
+> ⚠️ Los pasos de abajo **borran el pendrive entero**. Comprueba dos veces que eliges el pendrive y no el disco del ordenador.
+
+### Paso 1 · Compilar el archivo de arranque (igual en los tres sistemas)
+
+Desde la carpeta del repositorio, con Docker abierto:
+
+    docker build --platform linux/amd64 -t soma-toolchain .
+    docker run --rm --platform linux/amd64 -v "$PWD":/soma -w /soma soma-toolchain make ARCH=x86_64 PLATFORM=qemu_virt EXTRA_CFLAGS=-DSOMA_WEB_ASYNC_IMAGES=1 t480s-usb
+
+En Windows (PowerShell) cambia `"$PWD"` por `"${PWD}"`; en el `cmd` clásico, por `"%cd%"`.
+El resultado es **`build/usb/EFI/BOOT/BOOTX64.EFI`** (unos 5 MB).
+
+### Paso 2 · Preparar el pendrive
+
+#### 🍎 macOS y 🐧 Linux (automático)
+
+    python3 construyeimagen.py --grabar
+
+(o `python3 ejecutar.py -t t480s-usb`, que hace lo mismo). Compila, lista **solo discos externos** y deja el pendrive con las
+cuatro particiones; se pedirá tu contraseña (sudo) para escribir en él. Opciones: `--disco disk4` o `--disco /dev/sdb` para no
+preguntar, `--formatear` para borrarlo entero aunque ya sea de SOMA, `--temporal CARPETA` si al migrar un pendrive antiguo no hay
+sitio en el disco del sistema para la copia temporal.
+Si macOS dice que no puede leer un disco, es la partición `DATOS`: pulsa **Ignorar**, nunca «Inicializar».
+
+#### 🪟 Windows
+
+Graba la imagen de la página [Releases](https://github.com/mlalejandre/x86-soma/releases/latest) con **balenaEtcher** o **Rufus** (modo imagen DD). Para actualizar
+después sin perder nada, hazlo desde Linux o macOS con `construyeimagen.py --grabar`.
+
+Un pendrive preparado a mano con las dos particiones antiguas (`SOMA` y `SOMADATA`) sigue arrancando y guardando, pero sin
+`/usuario` ni `/modelos`: `construyeimagen.py --grabar` lo pasa a cuatro particiones conservando lo que tenga.
+
+### Paso 3 · Arrancar el PC desde el pendrive
+
+1. En la BIOS/UEFI del PC: **desactiva Secure Boot** (SOMA no está firmado) y deja activado el arranque UEFI desde USB.
+   En el ThinkPad T480s: `F1` al encender → *Security → Secure Boot → Disabled*.
+2. Enchufa el pendrive y abre el menú de arranque (`F12` en Lenovo; `F11`, `F8` o `Esc` en otras marcas) y elige el USB.
+3. En el menú de GRUB elige **SOMA - Escritorio** (lo de siempre), **SOMA - Terminal (modo texto)** (la terminal de SOMA, sin
+   escritorio; `vsoma` lo abre) o **SOMA - Modo a prueba de fallos** (lo mínimo, con tus archivos, si algo no arranca). El resto
+   (otro PC, desde RAM, *resolución segura 1024x768* si la pantalla se queda en negro...) está en **Más opciones**.  <!-- SOMA_492_ARRANQUE -->
+4. En el primer arranque SOMA prepara `DATOS` y, si grabaste la imagen del repositorio en un pendrive de más de 8 GB, agranda
+   `MODELOS` y `USUARIO` hasta el final mientras están vacías (`soma.agrandar=off` lo evita). Desde ahí lo que guardes se conserva.
+5. ¿Tu teclado no es español? Elige **Más opciones → SOMA - PC genérico con teclado inglés (US)** en el menú de GRUB.
+
+**Si algo falla:** prueba otro puerto USB, comprueba que Secure Boot está desactivado y que el PC arranca en modo UEFI
+(no «Legacy/CSM»).
+
+#### 💾 Si SOMA no guarda la configuración (WiFi, IA, escritorio...)
+
+SOMA guarda su configuración en la partición `DATOS` del pendrive (`SOMADATA` en los pendrives antiguos). Si no la encuentra, trabaja solo en memoria: al arrancar sale un
+aviso en el escritorio y *Ajustes → Sistema → SOMADATA* dice el motivo (también la orden `disco`). Lo habitual es un pendrive
+preparado con una versión antigua, que solo tiene la unidad *SOMA*. Hay dos arreglos, sin y con borrado:
+
+- **Sin borrar nada:** crea en la unidad *SOMA* un archivo `SOMADATA.IMG` de 64 MB a 4 GB (vacío, en un pendrive con sitio
+  libre) y SOMA lo usará como disco desde el siguiente arranque. `ejecutar.py -t t480s-usb` lo ofrece solo. A mano:
+  - macOS: `mkfile 2g /Volumes/SOMA/SOMADATA.IMG`
+  - Linux: `dd if=/dev/zero of=/media/$USER/SOMA/SOMADATA.IMG bs=1M count=2048 && sync`
+  - Windows (como administrador): `fsutil file createnew E:\SOMADATA.IMG 2147483648` (cambia `E:` por la unidad SOMA)
+- **Pasándolo a cuatro particiones** con `python3 construyeimagen.py --grabar`: conserva lo que tenga (también ese
+  `SOMADATA.IMG`).
+
+#### 📂 Tus archivos, los modelos y DATOS (SOMA_267)
+
+- Dentro de SOMA: `ls /usuario`, `ls /usuario/Documentos`, `cat /usuario/Documentos/nota.txt`, `write`, `cp`, `rm`, `mkdir`,
+  `rmdir` funcionan en `/usuario`. `/modelos` se lee pero no se escribe (solo los programas del sistema). La orden `disco`
+  dice qué unidades hay, su tamaño y lo libre.
+- Los modelos de voz de `MODELOS/voz` se usan **directamente** desde allí (ya no hace falta `voz instalar` ni copiarlos a DATOS).
+- Desde fuera, `DATOS` se lee y se edita con `tools/datos.py` (siguiendo los mismos protocolos a prueba de cortes que el núcleo):
+
+        python3 tools/datos.py /dev/sdb listar
+        python3 tools/datos.py /dev/sdb leer /etc/hostname
+        python3 tools/datos.py /dev/sdb escribir /etc/hostname mi_nombre.txt
+        python3 tools/datos.py /dev/sdb exportar copia_de_seguridad
+
+  En macOS, el pendrive es `/dev/rdiskN` (con `sudo`, tras `diskutil unmountDisk`). `exportar` no copia claves ni `.conf` salvo
+  con `--con-secretos`. `--crudo build/hdd.img` sirve para el disco de QEMU.
+
+#### 🩺 Diagnóstico del arranque e informe de hardware
+
+SOMA está probado a fondo en el ThinkPad T480s. En otros equipos puede faltar algún driver, y para arreglarlo hace falta
+saber qué hardware hay. SOMA ayuda de tres formas:
+
+- **Etapas en pantalla.** El arranque muestra `[ARRANQUE 1/13] ...` hasta `[ARRANQUE 13/13] escritorio`. Si el equipo se
+  cuelga, la última línea dice en qué paso.
+- **Pantalla de error útil.** Si el núcleo falla durante el arranque, la pantalla dice la etapa y qué opción de GRUB la salta
+  (por ejemplo `soma.acpi=off`): en el menú de GRUB pulsa `e`, añádela al final de la línea `multiboot2` y pulsa `F10`.
+- **`INFORME.TXT`.** En cada arranque, SOMA escribe un informe en ese archivo de la unidad *SOMA* del pendrive, que se abre
+  desde Windows, macOS o Linux. Dice el modelo del equipo, las etapas y sus tiempos, si el arranque anterior se quedó a
+  medias y dónde, y la lista de dispositivos PCI con lo que SOMA hace con cada uno (*SI: driver*, *no: aún no*, *no hace
+  falta*). No contiene contraseñas ni claves. Compártelo en una *issue*: es lo que permite añadir el driver que falta.
+  También se genera con la orden `informe` o en *Ajustes → Sistema → Guardar informe*, y se guarda en `/informe.txt`.
+
+SOMA escribe el informe **en el sitio** del `INFORME.TXT` que ya trae el pendrive (256 KiB, lo crean `construyeimagen.py`
+y `ejecutar.py`): no crea archivos ni toca la tabla FAT, así que la partición de arranque no corre ningún riesgo.
+
+---
+
+## 🌌 Entorno de Escritorio Gráfico
+
+SOMA incorpora un servidor visual con doble búfer, recorte por tijera (clipping), optimización por rectángulos de daño y mezcla alfa con soporte para resoluciones HD (1280×720) y Full HD (1920×1080) a 32 bpp TrueColor.
+
+    +------------------------------------------------------------------------+
+    | [(o) SOMA libre] [Textos] [Navegador] [+2]            red 21:37  ?  (I) |
+    +------------------+-----------------------------------------------------+
+    |  (o) SOMA      x |                                                     |
+    |  [Escribe o      |      tus ventanas, apartadas a la derecha           |
+    |   preguntale]    |      mientras el panel esta abierto                 |
+    |  la respuesta,   |      (vuelven a su sitio al cerrarlo)               |
+    |  Copiar Guardar  |                                                     |
+    +------------------+-----------------------------------------------------+
+
+- Escritorio con una barra arriba (o abajo) y SOMA en un panel lateral (ver **El escritorio de SOMA**, más abajo). Desde el
+  parche 489 el vórtice de partículas, el orbe de fondo y los iconos en órbita ya no existen.  <!-- SOMA_489_HZ_UNICO -->
+- El borde de la ventana brilla con un destello que gira mientras su programa trabaja (cargando una web, ejecutando una orden, esperando a la IA, tocando una partitura…); `escritorio borde off` lo quita.  <!-- SOMA_452_BORDE_VIVO -->
+- Gestor Multiventana Flotante: Mueve, redimensiona interactivamente por los bordes (drag & resize), apila en profundidad Z y conmuta entre ventanas abiertas.
+- Motor Tipográfico e Iconográfico Vectorial: Renderizado de curvas de Bézier y máscaras antialiasing de 8 sub-muestras por píxel (formato TrueType TTF sin librerías externas), junto a una colección de iconos vectoriales procedurales.
+- Las respuestas de SOMA salen en su panel como un teleprompter: suben solas mientras se escriben y se recorren con la rueda, las
+  flechas o la barra; negrita, cursiva, subrayado, código, listas, fórmulas (`$...$`) y enlaces que se abren con un clic. Encima,
+  una barra de fases con iconos dice qué está haciendo SOMA.  <!-- SOMA_508_GITHUB -->
+- Fluidez: un programa en segundo plano ya no congela la pantalla (el reloj cede la CPU cada 10 ms también en x86_64), las
+  ventanas se arrastran a unas 56 posiciones por segundo en QEMU y las gráficas se repintan solo cuando cambia la vista. La orden
+  `rendimiento` mide los fotogramas por segundo, cuánto tarda cada uno (p50, p95, p99) y el retraso de una tecla o del ratón.  <!-- SOMA_430_GITHUB -->
+
+### 🌅 SOMA Horizonte  <!-- SOMA_471_HZ_BARRA -->
+
+**El escritorio de SOMA** (desde el parche 489 es el único: el escritorio clásico con el orbe de agujero negro se ha quitado),
+pensado para quien nunca ha usado un ordenador, para quien viene de Windows o Mac y para quien quiere ir rápido con el
+teclado. Una barra **arriba** (o abajo, en Ajustes > Pantalla o con `escritorio barra abajo`) y SOMA en un **panel a la
+izquierda** que abre la tecla Windows o su orbe en la barra: aparta un poco tus ventanas, responde ahí mismo (con Copiar y
+Guardar) y, al cerrarlo, todo vuelve a su sitio. El fondo queda en calma, sin orbe, y gasta menos. Informe de la serie:
+`docs/HORIZONTE_FINAL.md`; una sesión de uso comparada con Windows, macOS y GNOME: `docs/EXPERIENCIA_DE_USO.md`.  <!-- SOMA_489_HZ_UNICO -->
+Los documentos nuevos del Procesador de textos toman el nombre de su primera línea al guardarlos y nunca pisan a otro
+archivo; Archivos muestra cuántos elementos hay en cada carpeta y en qué unidad está cada cosa.  <!-- SOMA_483_HZ_DATOS -->
+Al encender no hay tarjetas de consejos que tapen nada: se abre el panel de SOMA y F1 tiene toda la ayuda.  <!-- SOMA_490_HZ_SIN_CONSEJOS -->
+El código del escritorio clásico se ha retirado por completo (parche 491): menos código y un fotograma algo más ligero.  <!-- SOMA_491_LIMPIEZA -->
+Al encender, el menú de GRUB deja elegir el escritorio, la terminal de SOMA o el modo a prueba de fallos.  <!-- SOMA_492_ARRANQUE -->
+Las noticias se buscan primero en DuckDuckGo, el maquetador investiga antes de redactar y las fuentes salen enlazadas (un clic en el panel de SOMA las abre).  <!-- SOMA_493_NOTICIAS -->
+La Wikipedia de Kiwix copiada desde otro ordenador (también las ZIM recientes y las partidas) se encuentra sola en el pendrive.  <!-- SOMA_494_WIKI_PENDRIVE -->
+En el panel de SOMA se ve todo lo que escribes (hasta 255 caracteres) y la conversación se desplaza con la rueda, las flechas o la barra.  <!-- SOMA_495_PANEL_TEXTO -->
+Lo que pides a SOMA mientras trabaja va a una cola (como la de impresión); puedes pausar lo de ahora para hacer antes otra cosa.  <!-- SOMA_496_COLA -->
+Pregúntale a SOMA por lo que tienes delante («explícame este error», «¿cómo hago esto?»): mira la pantalla con el modelo de visión y te contesta.  <!-- SOMA_497_PANTALLA -->
+Las ventanas se deslizan al abrir el panel, maximizar o ponerlas en columna, en lugar de saltar.  <!-- SOMA_498_MOVIMIENTO -->
+Al abrir y cerrar el panel de SOMA el fondo se queda quieto y solo se mueven las ventanas, que al final se funden con su aspecto definitivo en vez de cambiar de golpe.  <!-- SOMA_567_PANEL_SUAVE -->
+Los dibujos de la IA se revisan con la visión del modelo y se corrigen antes de pintarlos.  <!-- SOMA_499_PAINT_REVISA -->
+Al dictar (mantener Alt) un orbe vivo indica que SOMA escucha; el volumen y el brillo del teclado salen en una tarjeta con barra.  <!-- SOMA_500_VOZ_OSD -->
+Fondo de pantalla: seis dibujados por SOMA o tu propia imagen (clic derecho en el escritorio vacío).  <!-- SOMA_501_FONDO -->
+Tema claro para el día u oscuro para la noche (panel de SOMA > «Fondo de pantalla y tema»).  <!-- SOMA_502_TEMA -->
+Los menús de la barra y el panel de SOMA brotan de ella como una continuación (al estilo de Caelestia).  <!-- SOMA_503_CAJONES -->
+Con el tema claro las ventanas se ven claras de arriba abajo, y la tarjeta de Apariencia cambia el escritorio al momento.  <!-- SOMA_504_APARIENCIA -->
+Las ventanas se escurren hacia su ficha al apartarlas y caen como una gota al cerrarlas.  <!-- SOMA_505_GENIO -->
+Noticias encuadra cada foto en su hueco y pone la primera noticia en grande.  <!-- SOMA_506_NOTICIAS -->
+El icono de red abre Ajustes por Redes como un cajón pegado a la barra; el reloj, el Calendario; la «?», la ayuda.  <!-- SOMA_507_CAJONES -->
+El Monitor del sistema tiene su icono en la barra, junto a la red, y también sale como cajón. Ajustes, el Calendario y el Monitor cuelgan de su icono aunque se abran desde el panel de SOMA, y como el menú de apagar no llevan botones: se recogen con su icono, Esc o un clic fuera, y arrastrando el título se despegan.  <!-- SOMA_568_BARRA_CAJONES -->
+
+    +------------------------------------------------------------------------------------------+
+    | [(o) SOMA  libre] [Textos] [Wikipedia] [Correo] [+2]                      red  21:37  ?  ⏻ |
+    +------------------------------------------------------------------------------------------+
+    |  ventanas, siempre por debajo de la barra (o por encima, con la barra abajo)             |
+    +------------------------------------------------------------------------------------------+
+
+- **La barra**, arriba (o abajo) y siempre en el mismo orden: el orbe de SOMA con lo que está haciendo (abre el panel de SOMA,
+  como la tecla Windows), una ficha por cada ventana abierta (la de delante resaltada, las apartadas con el borde discontinuo; un
+  clic la trae), «+N» con la lista de todo lo abierto cuando no caben, la red (abre Ajustes), la hora (abre el Calendario), la
+  ayuda (F1) y apagar (Apagar, Reiniciar y Bloquear, con confirmación).  <!-- SOMA_489_HZ_UNICO -->
+- **El panel de SOMA** (tecla Windows, el orbe de la barra o empezar a escribir con el escritorio vacío): escribe lo que quieras
+  hacer («calcu», «word», «quiero escribir una partitura»...) y sale la aplicación, sin IA y siempre igual; si es una pregunta,
+  Intro se la hace a SOMA y la respuesta llega en el panel; con `>` delante va al Terminal. Sin escribir, ocho categorías,
+  todas las aplicaciones y un recorrido de cinco tarjetas para la primera vez. `escritorio buscar TEXTO` enseña lo que propondría.  <!-- SOMA_472_HZ_CAMPO -->
+- Las ventanas viven fuera de la barra: al abrirlas, moverlas, cambiar su tamaño, traerlas o cambiar la resolución.
+- Cada ventana lleva **– □ ×** (apartar, maximizar, cerrar); apartar y maximizar se pueden **deshacer** durante 8 s; cerrar con
+  cambios sin guardar pide una segunda ×; clic derecho en una ficha de la barra para más opciones.  <!-- SOMA_473_HZ_VENTANAS -->
+- **Todo lo abierto** (clic en el hueco de la barra o clic derecho en ella): todas las ventanas, a la vista y apartadas, con su
+  estado (sin guardar, trabajando, vídeo en pausa); escribe para filtrar, × para cerrar; y SOMA con «Parar» si está trabajando.  <!-- SOMA_474_HZ_ABIERTO -->
+- **Alt+Tab** cambia de ventana (mantén Alt, pulsa Tab, suelta). Con un juego o una sesión SSH delante, la tecla Windows abre
+  una tarjeta para volver, ir al inicio o apagar. **F1** o la «?» de la barra: la ayuda de Horizonte en una pantalla.  <!-- SOMA_475_HZ_TECLAS -->
+- **Columnas**: arrastra el título de una ventana al borde izquierdo o derecho y suéltala; dos ventanas lado a lado, con el
+  separador ajustable. `escritorio columna izquierda|derecha|soltar`.  <!-- SOMA_476_HZ_COLUMNAS -->
+- **Pilas**: suelta una ventana en una columna ocupada y quedan juntas con pestañas en el título; una ficha por pila en la barra.  <!-- SOMA_477_HZ_PILAS -->
+- **SOMA en la barra**: libre, te escucha, pensando, respondiendo, respuesta lista... sin interrumpirte; clic derecho para pararla.  <!-- SOMA_478_HZ_SOMA -->
+- `escritorio ventanas` lista las ventanas con su número fijo; `escritorio prueba todas` abre, aparta, trae y cierra cada aplicación.
+- **La cola de SOMA**: lo que pides mientras trabaja se apunta (franja encima de la conversación, `agentes cola`); con
+  «Pausar lo de ahora y hacer esto ya», lo de ahora se para en su próximo punto seguro y después se reanuda con lo hecho. Los
+  dibujos siguen en Paint en paralelo.  <!-- SOMA_496_COLA -->
+- **SOMA mira la pantalla** cuando la pregunta es sobre lo que tienes delante («¿qué pone en este error?», «¿cómo hago esto?»):
+  envía al modelo con visión lo que había al abrir el panel (sin el panel); la copia queda en `/tmp/pantalla_soma.jpg`.  <!-- SOMA_497_PANTALLA -->
+- **Movimiento**: el panel entra y sale a la vez que las ventanas se apartan y vuelven; maximizar, columnas y deshacer deslizan
+  la ventana (`escritorio movimiento off` para quitarlo).  <!-- SOMA_498_MOVIMIENTO -->
+- **Apariencia** (panel de SOMA > «Fondo de pantalla y tema», o clic derecho en el escritorio vacío): seis fondos dibujados por
+  SOMA a tu resolución o tu propia imagen (`escritorio fondo …`), y **tema claro** para el día u **oscuro** para la noche
+  (`escritorio tema claro|oscuro`). El tema claro cambia la interfaz; las imágenes y el contenido de documentos, PDF, web o
+  vídeo se quedan como son.  <!-- SOMA_501_FONDO --> <!-- SOMA_502_TEMA -->
+
+---
+
+## 🖥️ Suite de Aplicaciones Gráficas Nativas
+
+- SOMA Browser: Navegador visual con motor HTML/CSS propio (flex, rejilla, columnas, CSS anidado, `@supports`, `clamp()`), JavaScript
+  (React, Vue, Preact, Alpine, jQuery, Chart.js), Canvas 2D, pestañas, zoom (Ctrl + / − / 0) y buscar en la página (Ctrl+F). La
+  rueda responde aunque la página trabaje, y al cerrarlo devuelve su memoria.  <!-- SOMA_538_GITHUB -->
+- SOMA Paint: Editor bitmap sobre lienzo de 80×60 con lápiz, pincel, figuras geométricas, relleno por inundación (flood fill), paleta y guardado BMP a disco.
+- SOMA File Manager: Explorador de archivos para SOMAFS02 con clasificación por tipo, tamaño, metadatos y apertura directa.
+- SOMA Notepad: Editor de texto gráfico con seguimiento en vivo de los archivos creados por los agentes y lectura en voz alta.
+- Memoria: consola de la memoria de SOMA (monitor del ciclo de sueño, explorador de temas y recuerdos, búsqueda por significado, cartuchos y ajustes; ver *Memoria de SOMA*).
+- Maquetación (dentro del Procesador de textos desde el 457): documentos HTML y LaTeX paginados como en papel (A4, A5, carta, 16:9, email), exportación a PDF/HTML/PNG y revisión con IA (ver *Documentos con acabado profesional*).  <!-- SOMA_457_MAQUETA -->
+- Terminal Gráfica: Consola interactiva con emulación ANSI, historial persistente, autocompletado y tuberías (| , > , && , ||).
+- SOMA Studio: editor de código para SOMA-LANG y Python con explorador, verificación, ejecución y peticiones a la IA; pestañas *Crear con IA*, *Proyectos* y *Registro*. Lo que se ejecuta (Python, C, JavaScript) muestra su salida en el panel **Salida** del propio Studio, donde también se le escribe; Esc lo para.  <!-- SOMA_339_GITHUB -->
+- SOMA Media: reproductor de vídeo AVI (MJPG + PCM) y audio WAV de tus carpetas Vídeos, Audio y Descargas y del almacén BIGFS, con biblioteca, visualización del sonido y controles con nombre.  <!-- SOMA_435_MEDIA -->
+  Pantalla completa con F, doble clic o su botón (Esc para salir) y la imagen ampliada en bilineal.  <!-- SOMA_579_MEDIA_COMPLETA -->
+  También MP4, M4V, MOV y M4A (H.264 y AAC, hasta 1080p), decodificados en un proceso aislado de ring 3.  <!-- SOMA_580_MEDIA_MP4 -->
+  Y vídeo H.265 (HEVC) de 8 bits en MP4, con libhevc.  <!-- SOMA_582_MEDIA_HEVC -->
+  Y MKV y WebM: H.264, H.265 o VP9 (libvpx) con AAC u Opus (libopus).  <!-- SOMA_583_MEDIA_WEBM -->
+  Y música en MP3, FLAC y Ogg Vorbis (minimp3, dr_flac y stb_vorbis, de dominio público), en el mismo proceso aislado.  <!-- SOMA_581_MEDIA_AUDIO -->
+- Archivos: doble clic en un `.py`, `.c` o `.js` lo **ejecuta** en SOMA Studio (botón derecho: ejecutar, editor de código o Bloc de notas); orden `archivos [carpeta]`.  <!-- SOMA_436_EJECUTAR -->
+- SOMA (chat): conversaciones con el agente al estilo de Open WebUI, con historial, Markdown, adjuntos y voz.  <!-- SOMA_297_GITHUB -->
+- Correo: correo electrónico IMAP/SMTP con TLS 1.3 y la IA dentro (búsqueda en lenguaje natural, resúmenes y respuestas redactadas; ver *Correo con IA*).
+- YouTube: buscar, ver y hablar con los vídeos (pestaña IA con resúmenes y minutos que se pulsan).
+- Paint con IA: el botón **IA** dibuja lo que le pidas, paso a paso, y el resultado se retoca a mano.
+- Navegador con visor de documentos: PDF, LaTeX (`.tex`) e imágenes dentro de la pestaña.
+- Noticias: categorías, noticias de tu ciudad y canales RSS propios, con un resumen con IA que cita sus fuentes (ver *Noticias*).  <!-- SOMA_339_GITHUB -->
+- Agentes: panel en vivo de la misión en curso, los ocho especialistas, las misiones recientes y la actividad; «Detener» y «Probar».
+- Discos: discos y particiones, tablas GPT/MBR, formato exFAT/FAT32 y grabar imágenes `.img`/`.iso` (ver *Discos*).
+- Ajustes → Fecha y hora: zona horaria con su horario de verano (ver *Fecha y hora*).
+- Contactos y Calendario: fichas con fotos, voz y vCard; altas y citas escritas como se dirían, con IA (ver *Contactos y Calendario*).  <!-- SOMA_377_GITHUB -->
+- Hoja de cálculo: XLSX, ODS y CSV, unas 130 funciones, gráficos e IA (ver *Hoja de cálculo*).
+- Procesador de textos: DOCX, ODT, PDF y Markdown con páginas A4 y la IA dentro (ver *Procesador de textos*).
+- Calculadora: básica, científica, de matemáticas y **gráficas de funciones**, con el motor exacto de SOMA (ver *El matemático*). Y **problemas resueltos paso a paso**: la IA dirige y la calculadora hace todas las cuentas, en directo y con fórmulas.  <!-- SOMA_464_PROBLEMAS -->
+- SSH: terminal xterm completa para los equipos de tu red, con huellas y claves (ver *SSH y VPN*).
+- VPN: WireGuard con los `.conf` de cualquier proveedor (ver *SSH y VPN*).
+- Consolas: Mega Drive, Master System, Game Gear, SG-1000, ColecoVision, MSX, PC Engine, Game Boy, Game Boy Color, WonderSwan, WonderSwan Color, Game Boy Advance, 32X, Atari Lynx, Neo Geo Pocket, Neo Geo Pocket Color, Neo Geo CD, Mega-CD, NES, Super Nintendo, Atari 2600, Atari 7800 y Neo Geo, con partidas guardadas, mando de 3 o 6 botones y sonido (ver *Consolas*). Mientras se juega, la emulación va en un núcleo de la CPU reservado y el escritorio sigue fluido.  <!-- SOMA_449_CONSOLAS_NUCLEO -->
+- Partituras: editor de partituras como Encore, con su sintetizador MIDI: escribir con ratón o teclado, grabar tocando, reproducir, transportar, partes, letra, cifrado y tablatura; MIDI y MusicXML (ver *Partituras*).  <!-- SOMA_451_PARTITURAS --> Y componer con la IA: «crea una melodía allegro en do mayor en 3/4 de doce compases» la escribe en el pentagrama; también ABC.  <!-- SOMA_463_PARTITURA_IA -->
+- Compresor: abrir, extraer y crear ZIP (con contraseña AES), TAR, TAR.GZ y GZ, también desde el gestor de archivos (ver *Compresor*).  <!-- SOMA_460_COMPRESOR --> Abre y extrae también 7Z (con contraseña), XZ, BZ2, ZST y LZMA.  <!-- SOMA_461_FORMATOS --> Y RAR (5 y 4, con contraseña).  <!-- SOMA_462_RAR -->
+- El Minero: los discos internos del PC (NTFS, ext4, FAT, exFAT) para rescatar archivos, recuperar borrados, hacer imágenes y clonar (ver *El Minero*).  <!-- SOMA_430_GITHUB -->
+- Asistente: los primeros pasos (teclado, red, contraseña, IA, memoria y zona horaria), en cualquier momento (ver *Primeros pasos: el asistente*).  <!-- SOMA_430_GITHUB -->
+- Wikipedia: la Wikipedia en español entera sin conexión (archivos ZIM de Kiwix), con imágenes, buscador y la IA que responde citándola (ver *Wikipedia sin conexión*).  <!-- SOMA_438_WIKIPEDIA -->
+- Red local: el mapa de los equipos de tu red (router, ordenadores, móviles, impresoras, televisiones...) con su ficha y su web (ver *Red local*).  <!-- SOMA_437_RED -->
+
+Todas usan los **iconos vectoriales del sistema** (`src/ui/sysicon.h`): se dibujan con antialiasing a cualquier tamaño y se
+pueden ver todos en *Ajustes → Iconos*. Para añadir uno: una entrada nueva en `enum si_icon` (antes de `SI_COUNT`), su dibujo en
+`si_icon()` sobre una rejilla de 48×48 con las primitivas `L` (trazo), `D` (disco), `O` (aro), `B` (caja redondeada) y `P`
+(polígono), y su nombre en la página de iconos de `settings.c`. La prueba `tests/test_iconos_240.c` comprueba que cada icono
+pinta algo, cabe en su caja y no repite el dibujo de otro.
+
+---
+
+## 🤖 Jerarquía y Orquestación Multi-Agente
+
+SOMA elige el camino más corto para cada petición (ver *Cómo decide SOMA el camino de una petición*). Agentes:
+
+- soma: orquestador. Responde directamente con una sola llamada al modelo cuando no hacen falta herramientas; si las necesita,
+  usa un bucle ReAct (Reason + Act) con herramientas y delegación (como mucho dos niveles, nunca en sí mismo).
+- LCM: traductor de frases a órdenes dentro del núcleo, sin el modelo de lenguaje (ver *LCM*); también la charla corta.
+- mayordomo: agente operativo determinista y sin modelo: RAM, disco, archivos, carpetas y órdenes del sistema.
+- programador: crea y modifica programas SOMA-LANG y Python (compila, comprueba y, con modelos multimodales, revisa la ventana).
+  SOMA-LANG acepta comas finales (`[1, 2,]`, `f(a, b,)`), `lista.push(a, b, c)` y llamar a una función declarada más abajo; los
+  errores dicen qué se esperaba («Sobran argumentos: se esperaba ')' y aparece ','»).  <!-- SOMA_566_PROGRAMADOR_PEQUENOS -->
+- buscador: investigación web (Wikipedia y DuckDuckGo por HTTPS) y búsqueda en la memoria interna (BM25). `investiga` detecta
+  el tema (deportes, salud, ciencia, tecnología, actualidad), lee primero las fuentes fiables de ese tema y adapta el informe.  <!-- SOMA_339_GITHUB -->
+- maquetador: documentos con acabado profesional y PDF.
+- el matemático: todas las matemáticas las hace el motor exacto de SOMA; un cálculo directo no pasa por el modelo y en un
+  problema el modelo plantea y pide cada operación al motor (ver *El matemático*).  <!-- SOMA_377_GITHUB -->
+- Pizarra (/agent/blackboard.txt): contexto compartido solo entre los agentes de una misma delegación.
+
+La aplicación **Agentes** (orden `agentes`) enseña qué especialista está trabajando ahora, por cuáles ha pasado la misión y cómo
+terminaron las últimas.  <!-- SOMA_339_GITHUB -->
+
+---
+
+## 🌐 Red: el núcleo no habla con Internet  <!-- SOMA_339_GITHUB -->
+
+- VirtIO-NET, e1000e y WiFi Intel: controladores de red (PCI legacy en x86_64, MMIO en AArch64). La WiFi Intel 8265 se asocia en 802.11n/ac (hasta 80 MHz y 2 flujos, Block Ack); `wifi ht off` la deja en 11a/g.  <!-- SOMA_447_WIFI_HT -->
+- Pila TCP/IP nativa en el núcleo: Ethernet, ARP, IPv4, ICMP, UDP, TCP con retransmisión, ventana de 1 MiB con escala de ventana y SACK, DHCP y DNS.  <!-- SOMA_446_RED_RAPIDA -->
+- Servidor HTTPD: Dashboard y API REST en el puerto 80 (mapeado a http://localhost:8090/).
+
+El núcleo mueve paquetes, pero **no interpreta nada que venga de Internet**. Eso lo hacen servicios de ring 3, un proceso por
+petición o por conexión, que mueren al terminar (una respuesta hostil no se queda para espiar la siguiente):
+
+| Servicio | Qué hace | Lo usan |
+|---|---|---|
+| `netsvc` | HTTP y HTTPS con su propio TLS 1.3 y verificación de certificados | `investiga`, `search`, `curl`, `descargar`, el LLM, los embeddings, las noticias, las imágenes del chat |
+| `tlstun` | Túnel TLS 1.3: el núcleo solo ve el texto en claro | Correo (IMAP/SMTP), YouTube nativo |
+| `leesvc` | Lee HTML, resultados de búsqueda, el JSON de YouTube y los canales RSS/Atom; solo puede llamar a `exit` | `investiga`, `search`, YouTube, Noticias |
+| `mimesvc` | Lee los correos (MIME, base64, juegos de caracteres, HTML); solo puede llamar a `exit` | Correo |
+| `imgdec` | Decodifica imágenes (PNG, GIF, JPEG, BMP); solo puede llamar a `exit` | Navegador, chat, visor de imágenes |
+| `pdfsvc` | Analiza los PDF y devuelve una lista de dibujo que el núcleo valida | Visor de documentos |
+| `websvc` | El motor web y el JavaScript del navegador | Navegador |
+| `zdec` | Descomprime los programas grandes de la imagen y comprueba su huella | Navegador, `python`, `cc`, `js`, `voz`, reproductor |
+
+Si un servicio no arranca o se cae, la petición falla y se dice; nunca se vuelve a hacer en el núcleo.
+
+---
+
+## 🔒 Bloqueo, llavero y lo que un agente no puede hacer  <!-- SOMA_430_GITHUB -->
+
+- **Pantalla de bloqueo con contraseña** (`bloqueo contrasena`): el escritorio arranca bloqueado y se bloquea solo tras 10 minutos
+  sin actividad (`bloqueo minutos N`). Se guarda PBKDF2-HMAC-SHA256 con sal, nunca la contraseña.
+  La terminal de texto (entrada «Terminal» del menú de arranque, también por la consola serie) pide la misma contraseña.  <!-- SOMA_570_CONSOLA_CON_LLAVE -->
+  Al cerrar la tapa (o con `reposo`) la pantalla se apaga y el sistema gasta lo mínimo; al volver, pide la contraseña.  <!-- SOMA_584_REPOSO -->
+- **Caja fuerte** (`/usuario/Caja fuerte`, orden `caja`): lo que guardes en esa carpeta de Mi unidad va cifrado con la clave del llavero y
+  solo se abre tras desbloquear la sesión. Los nombres de archivo no se cifran.  <!-- SOMA_585_CAJA_FUERTE -->
+- **Llavero de la sesión**: con contraseña, las claves de la IA, la cuenta de correo, la identidad SSH de SOMA, las claves de la VPN
+  y todo `/etc/secreto/` van cifrados (AES-128-GCM) y se abren al desbloquear.
+- **Lo que un agente no puede**: leer los discos por debajo del sistema de archivos (`blk`, `ahci`, `nvme`, `fat`), leer o cambiar
+  los secretos (también lo impide el propio sistema de archivos), ni cambiar el equipo (WiFi, USB, brillo, red, servidor web...)
+  si **tu misión** no lo pide: lo que diga una página o un correo no cuenta. La orden `minero` es solo para la persona.
+- **WiFi**: si una red está guardada con clave, SOMA no se conecta a un punto de acceso abierto con el mismo nombre.
+- **Navegador**: mismo origen y CORS como en Chrome y Firefox (otro sitio no lee tus sesiones), y una página de Internet no puede
+  pedir nada a tu red local (router, NAS, `localhost`).
+- **Núcleo**: pilas propias para la NMI y la #MC, y si una aplicación falla dentro del núcleo se comprueba el montículo antes de
+  seguir. Los parches que propone la IA sin nadie delante (`--sin-aprobar`) solo pueden tocar `src/apps`, `src/ui` y `src/lang`.
+
+## 🧠 IA local: modelos pequeños sin servidor  <!-- SOMA_339_GITHUB -->
+
+SOMA trae un motor de IA (llama.cpp en ring 3, con AVX2 y varios hilos) para usar modelos GGUF sin ningún servidor:
+
+- **Embeddings de la memoria** con el mismo modelo que el servidor (`bge-m3`): `memoria config emb_motor local|servidor|auto`.
+- **LLM pequeños** como LFM2.5-350M: proveedor «En SOMA» en *Ajustes → Inteligencia artificial*.
+- Copia los `.gguf` en la partición **MODELOS** del pendrive y, en SOMA, `ia instalar <nombre>`. Para usarlos basta parte del
+  nombre: `lfm2` encuentra `LFM2.5-350M-Q4_K_M.gguf`.
+- `ia` enseña el estado; también `ia modelos`, `ia chat <modelo> <texto>`, `ia embed <modelo> <texto>` e `ia parar`. El modelo se
+  queda en memoria mientras se usa y se descarga solo tras 10 minutos sin uso.
+
+El núcleo sigue sin coma flotante: toda la aritmética del modelo está en el proceso de ring 3.
+
+## 🖧 La IA de un servidor de tu red, sin teclear claves  <!-- SOMA_430_GITHUB -->
+
+Si el modelo grande está en otro equipo de tu red (llama.cpp con el lanzador `tools/soma_lanzador.py`), SOMA lo maneja solo:
+
+- Al grabar el pendrive (`ejecutar.py` → t480s-usb) se instala o actualiza el lanzador en el servidor por SSH y su clave viaja en
+  `IA.TXT`, que SOMA importa a su llavero en el primer arranque y deja en blanco.
+- Desde el propio portátil: *Ajustes → IA → Preparar por SSH* (o `llm-config preparar`) entra con la clave SSH de SOMA, sube el
+  lanzador y lo deja como servicio.
+- *Ajustes → IA* y `llm-config diagnostico` dicen qué falla de verdad: sin red, servidor apagado o cargando, clave del lanzador
+  que falta o no vale. Con `llama-server` apagado, **Ver modelos** enseña los que el lanzador puede arrancar: basta con tocar uno.
+- **Cifrado en la red local**: el lanzador abre además un puerto con TLS (8443) delante del servidor de IA, con certificado propio. `llm-config tls` lo fija en SOMA y pasa a `https://`; desde entonces lo que se pregunta a SOMA no viaja en claro. HTTP sigue funcionando.  <!-- SOMA_573_IA_CIFRADA -->
+- **Seppia (Qwen4-35B-A3B)** es el modelo por defecto: sale el primero en el menú de `ejecutar.py` y en *Ver modelos*. Se arranca
+  como en el lanzador del Mac (`seppia serve` con **1 048 576 tokens de contexto**, KV Seal3, DFlash2 INT8 y visión BF16, en la
+  RTX 4090), se reutiliza si ya está en marcha con esa configuración y un reenvío deja que SOMA lo use en el puerto de siempre
+  (8087 → 8006, solo para la red local). SOMA adopta solo ese contexto (`llm-limites`
+  dice «automáticos»; `llm-limites auto` vuelve a eso), y le pide con temperature 1.0 y top_p 0.95, con imágenes. Tras actualizar, `python3 ejecutar.py --preparar-ia` sube el lanzador nuevo.  <!-- SOMA_536_SEPPIA --> <!-- SOMA_537_SEPPIA_1M -->
+- **Respuestas sin cortes**: SOMA no pone límite a lo que escribe el modelo (solo el suyo propio; `llm-limites salida <tokens>` fija uno si se quiere), espera mientras siga llegando texto (no a reloj) y, si el modelo para por su límite, le pide que siga y lo junta todo. `llm-cortes` dice en qué punto se cortó (o no) la última respuesta.  <!-- SOMA_598_LLM_SIN_CORTES -->
+- **Programas grandes**: el Programador trabaja con programas de hasta 2 MB (unas 50 000 líneas) y el editor de SOMA Studio no tiene tope de líneas.  <!-- SOMA_599_PROGRAMADOR_GRANDE -->
+- **Imprimir**: en cualquier impresora de red IPP Everywhere, sin controladores (`imprimir buscar`, `imprimir <archivo>`, o Imprimir en el procesador de textos).  <!-- SOMA_600_IMPRESION -->
+- **Accesibilidad**: lector de pantalla (Control+Alt+L lee la ventana activa), alto contraste, colores invertidos o grises, lupa y teclas pegajosas (Ajustes > Accesibilidad).  <!-- SOMA_601_ACCESIBILIDAD -->
+- **Papelera**: lo que se elimina en Mi unidad va a la Papelera y se puede recuperar en su sitio (Mayúsculas+Supr borra para siempre).  <!-- SOMA_603_PAPELERA -->
+- **Privacidad**: decides si las aplicaciones, el agente de IA o tus programas pueden usar la cámara, el micrófono, la pantalla y tus archivos; en la barra se ve lo que está en uso (Ajustes > Privacidad).  <!-- SOMA_604_PERMISOS -->
+- **Copias de seguridad** de Mi unidad en una memoria USB, cifradas e incrementales (`copia hacer /usb/<medio> clave <contraseña>`; `copia restaura` recupera un archivo o todo).  <!-- SOMA_605_COPIAS -->
+
+## 📰 Noticias  <!-- SOMA_339_GITHUB -->
+
+La aplicación **Noticias** reúne titulares por categorías (portada, España, local, mundo, economía, tecnología, ciencia, salud,
+deportes, cultura) y de los canales RSS o Atom que añadas. Un clic abre la noticia en el Navegador; **Resumen** escribe con IA lo
+más importante de una categoría citando cada dato, y **Guardar en memoria** lo lleva al cartucho *Noticias*.
+
+```
+noticias tecnologia            noticias resumen deportes        noticias lugar Valencia
+noticias categorias portada,local,ciencia                       noticias fuente anadir <url>
+```
+
+**Buscar con IA** (la primera pestaña, o «encuéntrame las últimas noticias sobre Tesla» en el orbe, o `noticias busca ...`): la
+IA prepara varias búsquedas en español y en inglés, junta lo que llega sin repetidos y del periodo pedido, y escribe un informe
+que cita cada titular. Un clic en un titular abre la noticia **en la web del medio** (no en Google).  <!-- SOMA_433_NOTICIAS_IA --> <!-- SOMA_432_PANTALLA_NOTICIAS -->
+
+## 📚 Wikipedia sin conexión  <!-- SOMA_438_WIKIPEDIA -->
+
+La aplicación **Wikipedia** (icono WIKI, «abre la wikipedia» o la orden `wiki`) usa los archivos **ZIM de Kiwix**: la Wikipedia
+en español entera en el disco (mini, sin imágenes o completa). La Biblioteca descarga por partes, sigue donde se quedó y avisa de
+versiones nuevas; el lector tiene buscador con sugerencias, tablas e imágenes. «Preguntar a la IA» (o «según la wikipedia…»)
+busca el artículo y el modelo responde con él, citándolo. Los datos de fuera (clusters zstd, HTML, imágenes) se procesan en
+servicios aislados de ring 3.
+
+**Prepararla en el ordenador** (SOMA no usa el `.zim` directamente): con el pendrive de SOMA enchufado,
+
+```
+python3 zim_a_soma.py ~/Downloads/wikipedia_es_all_maxi_2026-10.zim
+```
+
+convierte el `.zim` una sola vez al formato de SOMA (una carpeta `NOMBRE.swk` troceada en piezas pequeñas), la comprueba y la deja
+en `/Volumes/USUARIO/Wikipedia`; la aplicación la abre sola. Opciones: `--sin-imagenes`, `--borrar-zim`, `--comprobar CARPETA.swk`
+(`python3 zim_a_soma.py --ayuda`). La Wikipedia entera (unos 34 GiB) tarda del orden de una hora; va más deprisa con el `.zim` en
+el disco del ordenador.  <!-- SOMA_528_WIKI_SWK --> <!-- SOMA_535_WIKI_PC -->
+
+## 🗺️ Red local  <!-- SOMA_437_RED --> <!-- SOMA_450_RED_SIN_FRENAR -->
+
+**Red local** («¿qué dispositivos hay en mi red?», `red escanea`) hace un barrido ARP, pregunta nombres (DNS, mDNS, NetBIOS),
+mira el fabricante por la MAC y los servicios abiertos, y deduce qué es cada equipo: router, ordenador, móvil, impresora,
+televisión, cámara, NAS, consola... Los pinta en un mapa con Internet arriba y el router en el centro; cada uno tiene su ficha
+(IP, MAC, ping, servicios), «Abrir su web» y un nombre que se recuerda. Mientras explora, el resto del sistema sigue usando la red
+sin esperas.
+
+## 💽 Discos  <!-- SOMA_339_GITHUB -->
+
+La aplicación **Discos** (y la orden `discos`) enseña los discos y sus particiones, crea tablas GPT o MBR, crea, borra y formatea
+particiones (exFAT o FAT32) y graba imágenes `.img`/`.iso` comprobando lo escrito. Para escribir en un disco hay que
+desbloquearlo tecleando su nombre dos veces; el disco del sistema no se desbloquea nunca.
+
+## ⛏️ El Minero: rescatar archivos de los discos del PC  <!-- SOMA_430_GITHUB -->
+
+Arranca SOMA desde el pendrive en un PC que no arranca, o del que quieres sacar algo, y abre **El Minero** (el pico sobre un
+disco en el escritorio, o `minero ventana`). A la izquierda salen sus discos internos (SATA, NVMe y USB externos, con MBR, GPT o
+sin tabla) y, debajo, dónde guardar: el pendrive de SOMA (`/usuario`) y los USB externos (`/usb/NOMBRE`). **El disco del
+sistema y el pendrive de SOMA no salen nunca, y los discos internos solo se leen** salvo el que desbloquees tú.
+
+| Sistema de archivos | Explorar y copiar | Recuperar borrados | Escribir en él (desbloqueado) |
+|---|---|---|---|
+| NTFS (Windows) | Sí: comprimidos (LZNT1), fragmentados, dispersos, `$ATTRIBUTE_LIST`, Unicode | Del MFT, con su carpeta | Carpetas y archivos nuevos |
+| ext2, ext3, ext4 (Linux) | Sí: htree, extensiones, bloques indirectos, datos en línea; el diario a medias se repasa en memoria | Por firmas | Carpetas y archivos nuevos, y borrar al cortar |
+| FAT12, FAT16, FAT32 | Sí | Con el nombre largo | — |
+| exFAT | Sí | Si el archivo estaba seguido | Es el formato del pendrive y de los USB de destino |
+
+Lo que no se puede abrir se reconoce y se dice: BitLocker y LUKS (cifrados), LVM, intercambio de Linux, XFS, ReFS, APFS y HFS+.
+Avisa también si Windows está hibernado o con inicio rápido y si un ext4 no se apagó bien.
+
+Qué hace:
+
+- **Copiar** (Ctrl+C, abrir el destino, Ctrl+V): cada archivo se comprueba leyéndolo otra vez del destino y conserva su fecha.
+  Los sectores malos se reintentan de 4 KiB en 4 KiB y luego de uno en uno; solo lo ilegible queda a ceros y el archivo sale como
+  PARCIAL. Nada se pisa (`foto (2).jpg`), los nombres que el destino no admite se arreglan y queda `INFORME_MINERO.txt`.
+- **Borrados**: los archivos borrados de NTFS, FAT y exFAT con la carpeta donde estaban y si están buenos, dudosos o perdidos;
+  se recuperan a su carpeta de antes, comprobados.
+- **Por firmas**: recorre el disco, o solo lo libre, buscando unos 35 tipos (fotos, también RAW; documentos de Office y
+  OpenDocument, PDF, vídeo, música, SQLite, 7z...) y sigue la estructura de cada uno hasta su final exacto.
+- **Crear imagen**: copia sector a sector a un `.img` como ddrescue (primero lo que se lee bien, luego los sectores malos), con
+  mapa, SHA-256 e informe; se puede cortar y seguir otro día. **Restaurar** una imagen y **Clonar** un disco a otro, comprobando
+  el destino entero, tecleando su nombre para confirmar.
+- **Otro disco interno como destino** (ext4 o NTFS): *Permitir escribir* en la ventana o `minero desbloquea sda2`. Solo se crean
+  carpetas y archivos nuevos; se respeta lo reservado para root (ext4) o un 2 % para Windows (NTFS), y no se escribe si el
+  sistema de ese disco no se apagó del todo. Después de escribir en un disco de Windows, pásale `chkdsk /scan` desde Windows
+  (solo mira). **Cortar** desde un ext4 desbloqueado copia, comprueba y solo entonces borra del origen.
+
+```
+minero                                  minero ls sda2:/Users/Ana              minero cp sda2:"/Users/Ana/Mis fotos" /usb/RESCATE
+minero borrados sda2 foto               minero recupera sda2 /usb/RESCATE      minero firmas sda2 libre
+minero imagen sda /usb/RESCATE          minero restaura /usb/RESCATE/sda.img sdb sdb     minero clona sda sdb sdb
+minero desbloquea sdb1                  minero cp sda2:/Users/Ana sdb1:/RESCATE          minero bloquea sdb1
+```
+
+Los motores están en `src/core` (`ntfs.c`, `ext4.c`, `fat.c` y `exfat.c` para leer; `ext4w.c` y `ntfsw.c` para escribir;
+`minero_*.c` para copiar, recuperar, buscar por firmas y hacer imágenes) y la aplicación en `src/apps/minero*.c`. Cada pieza se
+prueba en el anfitrión contra volúmenes de verdad (`mkntfs` y ntfs-3g, `mke2fs`, mtools), comprobados después con `e2fsck -fn`,
+`ntfsfix -n`, `ntfsresize -i -n` y `tests/ntfs_revisa.py`. Además hay una prueba de punta a punta en QEMU para cada paso
+(`tests/prueba_minero_4NN.py`), que también comprueba que los discos que no se tocan no cambian ni un byte.
+
+## 🕐 Fecha y hora  <!-- SOMA_339_GITHUB -->
+
+SOMA guarda la hora del equipo en UTC y la enseña en tu zona, con su horario de verano (55 zonas). Se elige en *Ajustes → Fecha y
+hora* o con `hora zona Madrid` (`hora zonas` las lista). Si el equipo también arranca Windows, que guarda la hora local:
+`hora reloj local`.
+
+## 📁 Mi unidad y los USB  <!-- SOMA_377_GITHUB -->
+
+Todos los programas guardan y abren en **Mi unidad** (`/usuario`): Documentos, Imágenes (con Fotos, Dibujos y Capturas), Audio,
+Vídeos, Descargas y Proyectos. Los pendrives y discos USB que se enchufan aparecen en `/usb/<etiqueta>`, en Archivos y en los
+cuadros de abrir y guardar: en exFAT se lee y se escribe; en FAT, de momento, solo se lee.
+
+## 🗜️ Compresor: ZIP, RAR, 7Z, TAR, GZ, XZ, BZ2 y ZST  <!-- SOMA_460_COMPRESOR -->
+
+Abre y crea archivos comprimidos: ve lo que hay dentro por carpetas, extrae todo o lo elegido, prueba que está bien y crea ZIP,
+TAR, TAR.GZ y GZ. Entiende las **contraseñas** de los ZIP (ZipCrypto y AES de WinZip) y pone **AES-256** a los que crea. Desde el
+gestor de archivos: doble clic en un comprimido, o botón derecho > *Extraer aquí*, *Extraer en una carpeta*, *Comprimir en ZIP*.
+Órdenes: `comprimir fotos.zip Imágenes/viaje -c clave`, `extraer Descargas/x.tar.gz`, `comprimido x.zip`. Lo que llega de fuera
+se descomprime aislado en ring 3 y los nombres de dentro nunca escriben fuera de la carpeta elegida.
+También abre y extrae **7Z** (LZMA, LZMA2, BZip2, Deflate, filtros BCJ y Delta, **contraseña AES-256**, también con los nombres
+cifrados), **XZ**, **BZ2**, **ZST** y **LZMA**, sueltos o con un TAR dentro (`.tar.xz`, `.tar.bz2`, `.tar.zst`).  <!-- SOMA_461_FORMATOS -->
+Y **RAR**: los de WinRAR 5-7 y los de WinRAR 3-4 (con PPMd, sus filtros, sólidos, **contraseña** y nombres cifrados; sumas
+CRC-32 y BLAKE2sp). Crear RAR no (hace falta la licencia de WinRAR).  <!-- SOMA_462_RAR -->
+
+## 📇 Contactos y Calendario  <!-- SOMA_377_GITHUB -->
+
+**Contactos** guarda nombre, teléfonos, correos, dirección, cumpleaños, grupos, hasta 6 fotos y una muestra de voz (vCard 3.0 en
+DATOS). Una ficha nueva se puede escribir como se diría («Ana López, móvil 600 123 456, vive en Valencia, nació el 3 de mayo
+de 1990»): la IA la rellena. En el **Calendario**, igual con las citas («el miércoles a las 13 h fútbol con Ana»).
+
+## 📊 Hoja de cálculo  <!-- SOMA_377_GITHUB -->
+
+Abre y guarda **XLSX, ODS, CSV** y su formato propio. Unas 130 funciones en castellano o en inglés (`SUMA`/`SUM`, `PAGO`,
+`BUSCARV`, `SI.ERROR`...), insertar y borrar filas y columnas, ordenar, filtrar, buscar, formatos de número y gráficos de columnas,
+barras, líneas, tarta, área y dispersión, que se guardan dentro del XLSX. Lo que llega de fuera se lee aislado en ring 3. SOMA
+la usa como agente: «hazme una hoja de cálculo con mis gastos del mes» la prepara y la deja abierta. `=MATE("x^2+1"; A1)` usa el
+motor matemático exacto.
+
+```
+hoja ventana /usuario/cuentas.xlsx      hoja pon B5 =SUMA(B1:B4)      hoja grafico columnas A1:D5
+```
+
+## 📝 Procesador de textos  <!-- SOMA_377_GITHUB --> <!-- SOMA_431_FORMATO --> <!-- SOMA_439_PARRAFO --> <!-- SOMA_440_PAGINA -->
+
+Documentos con títulos, listas, citas y búsqueda; la página que quieras (A4, A5, Carta, Oficio, vertical u horizontal, márgenes)
+con encabezado y pie de página editables en su sitio, número de página y de páginas, primera página distinta y numeración desde
+cualquier número; formato de letra completo: fuente (Sans, Serif, Mono), tamaño,
+color, resaltado, negrita, cursiva, subrayado, tachado, superíndice y subíndice, quitar el formato y brocha; formato de párrafo
+completo: sangrías (primera línea y francesa), espaciado, interlineado, saltos de página, tabulaciones con relleno y una regla;
+**tablas** como en Word (insertar con una rejilla, Tab entre celdas, filas y columnas, anchos arrastrando, bordes, sombreado,
+fila de encabezado repetida en cada página, también en ODT, DOCX y Markdown);  <!-- SOMA_444_TABLAS -->
+**imágenes** en línea (PNG, JPEG, GIF; el tamaño, arrastrando su esquina; en DOCX, ODT y PDF).  <!-- SOMA_445_IMAGENES --> **Corrector ortográfico** de español mientras escribes (el diccionario es_ES de LibreOffice, sin conexión): subrayado rojo, sugerencias con el botón derecho, diccionario personal y `textos ortografia`.  <!-- SOMA_454_ORTOGRAFIA --> **Vínculos** (Ctrl+K, Ctrl+clic para abrirlos; las direcciones y los correos se convierten al escribir; en DOCX, ODT, Markdown y en el PDF).  <!-- SOMA_455_VINCULOS --> **Índice** de los títulos con sus páginas (botón Índice; Ctrl+clic en una línea lleva al título; en DOCX es un campo TOC que Word actualiza).  <!-- SOMA_456_INDICE --> **Maquetación** en la misma ventana: abre, crea con IA y exporta documentos LaTeX y HTML, y **convierte** entre editable y maquetado en los dos sentidos (Convertir en editable; Archivo > Maquetar en HTML / LaTeX).  <!-- SOMA_458_CONVIERTE --> **Notas al pie** numeradas en el pie de su página (botón Nota al pie; en DOCX, ODT, Markdown, HTML, LaTeX y PDF).  <!-- SOMA_459_NOTAS --> Abre **DOCX, ODT,
+Markdown**, texto, **LaTeX y HTML** (leídos aislados en ring 3) y guarda DOCX, ODT, PDF, HTML, LaTeX, Markdown y texto. Con la IA dentro: «escribe una carta de reclamación en Word» la redacta
+y la deja en el procesador; «corrige el documento» trabaja sobre el que tienes abierto. Orden `textos` (`textos pagina a4 horizontal
+margenes 2`, `textos pie numero`).
+
+## 🧮 El matemático: motor exacto, Calculadora y gráficas  <!-- SOMA_377_GITHUB -->
+
+Un solo motor de cálculo **exacto** (enteros de cualquier tamaño, fracciones, radicales, complejos, π) para todo el sistema: la
+hoja de cálculo, la **Calculadora**, la orden `calc` y el agente «el matemático». Simplifica, factoriza, resuelve ecuaciones y
+sistemas, deriva, integra (cada primitiva se comprueba derivándola), límites, series, Taylor, ecuaciones diferenciales, matrices y
+primos; cada cálculo tiene un límite de tiempo.
+
+```
+calc integra(x*e^x, x)          = x*e^x - e^x + C
+calc resuelve(x^2 - 5x + 6 = 0)  = [x = 2, x = 3]
+calc edo(y'' + y = 0, y(0) = 1, y'(0) = 0)   = y = cos(x)
+calc grafica(x^3 - 3x, x, -3, 3) = cortes, máximo en (-1, 2), mínimo en (1, -2)...
+```
+
+La Calculadora tiene un modo **Gráfica**: varias funciones a la vez, zoom con la rueda, arrastrar para moverse y los valores bajo
+el ratón. Desde el orbe: «¿cuánto es 37 por 48?», «integral de x² entre 0 y 3» o «dibuja x² − 4» se resuelven sin modelo; en un
+problema con enunciado el modelo plantea y **cada cuenta la hace el motor**.
+
+La Calculadora tiene también un modo **Problemas** para estudiar: se escribe el enunciado («se deja caer una piedra desde 20 m:
+¿cuánto tarda en llegar al suelo?») y se ve en directo, como en un libro, cómo se resuelve en siete fases —planteamiento, datos,
+plan, cómo se comprobará, cálculo, comprobación y respuesta—, con las fórmulas en LaTeX y cada paso sustituido y calculado. La IA
+**solo dirige**: escribe las fórmulas pero ninguna cifra (si cuela un resultado, se le devuelve); todas las cuentas las hace la
+calculadora exacta, que también comprueba el resultado, y la respuesta final la redacta la IA con los valores calculados. Desde
+el orbe, los problemas con enunciado se resuelven así y se abren en la Calculadora.  <!-- SOMA_464_PROBLEMAS -->
+La calculadora también **dibuja**: gráficas de funciones (que pueden usar los datos y resultados del problema) y figuras
+geométricas (polígonos, circunferencias, segmentos y puntos, a escala real). **Maquetar** guarda el problema resuelto como
+documento LaTeX en Documentos/Problemas, con las fórmulas y las figuras en PNG, y lo abre en el Maquetador, desde donde se
+exporta a PDF.  <!-- SOMA_465_PROBLEMAS_MAQUETA -->
+Y comprueba las **unidades** sin IA (análisis dimensional): que cada fórmula dé la unidad de su paso, que no se sumen metros y
+segundos, que un seno no reciba grados sin pasarlos a radianes y que no falte un cambio de unidades (km/h → m/s); si algo no
+cuadra se lo devuelve a la IA y, si sigue, lo avisa en el cuaderno.  <!-- SOMA_466_UNIDADES -->
+
+## 🔐 SSH y VPN  <!-- SOMA_377_GITHUB -->
+
+- **SSH**: cliente para los equipos de tu red con una terminal xterm completa (colores, vim, tmux, htop). Busca los equipos con
+  SSH de la red local, enseña la huella la primera vez y avisa si cambia, e instala la clave de SOMA para entrar sin contraseña
+  (la contraseña nunca se guarda). `ssh <equipo> <orden>` desde la consola.
+- **VPN**: WireGuard. Se pega o se importa el `.conf` del proveedor o del router (Mullvad, Proton, Fritz!Box, OpenWrt, wg-easy...),
+  o se crea a mano con una clave nueva. `vpn conecta`, `vpn desconecta`, o «conecta la VPN» al orbe.
+
+## 🎮 Consolas: 25 sistemas, de la Atari 2600 a la Game Boy Advance  <!-- SOMA_377_GITHUB --> <!-- SOMA_381_GITHUB --> <!-- SOMA_690_ATARI2600 --> <!-- SOMA_692_NEOGEO --> <!-- SOMA_750_GITHUB -->
+
+La aplicación **Consolas** (icono «CONSOLAS», orden `megadrive` o `consolas`, o «quiero jugar al Sonic de Mega Drive» al orbe)
+juega a **25 consolas y ordenadores** (la tabla de abajo). Cada una es una pieza aparte (`src/apps/emu_sis.[ch]`): la aplicación reconoce la ROM por su cabecera y su
+extensión, reserva la consola que toca y la mueve en su propio hilo, con sonido, partidas guardadas y la memoria del cartucho.
+Todo está escrito desde cero para SOMA, en C sin coma flotante, y funciona igual en x86_64 y en AArch64. **Las ROM no vienen
+con SOMA**: se usan las tuyas (o juegos caseros libres) desde cualquier carpeta; la biblioteca las encuentra sola.
+En x86_64 cada partida se emula en su propio proceso aislado de ring 3: una ROM que rompa un emulador solo para ese juego.  <!-- SOMA_577_EMULADORES_FUERA -->
+
+| Consola | Archivos | Qué se emula | Cómo se ha comprobado |
+|---|---|---|---|
+| **Mega Drive / Genesis** | `.md` `.bin` `.gen` `.smd` | 68000, Z80, VDP (planos, sprites, ventana, DMA, entrelazado), sonido FM YM2612 y PSG; mando de 3 o 6 botones | 68000 y Z80 contra **SingleStepTests** (ciclos incluidos); imagen igual píxel a píxel a la de Genesis Plus GX |
+| **Master System** | `.sms` | Z80, VDP en modo 4 (desplazamientos, sprites con zoom, interrupciones de línea), mapeadores Sega y Codemasters, PSG, pausa | ROM de prueba propia en Z80; juegos caseros (Astro Hunter, Food Fighter) |
+| **Game Gear** | `.gg` | lo mismo con su paleta de 12 bits, su ventana de 160×144 y sonido estéreo | ROM de prueba propia |
+| **NES / Famicom** | `.nes` | 6502 con todas sus instrucciones, PPU punto a punto, los 5 canales de sonido, mapeadores 0, 1, 2, 3, 4, 7, 11, 66 y 71 | **nestest**, **instr_test**, **ppu_vbl_nmi**, **apu_test**, **mmc3_test**, **sprite_hit** (pruebas públicas de la comunidad) |
+| **Super Nintendo / Super Famicom** | `.sfc` `.smc` `.swc` `.fig` | 65C816, SPC700, DMA y HDMA, PPU con los modos 0 a 7 (modo 7, mosaico, ventanas, suma de colores, alta resolución, entrelazado), DSP de 8 voces con eco; LoROM, HiROM y ExHiROM | **5,3 millones** de pruebas de **SingleStepTests** (las dos CPU, ciclo a ciclo), las demos de PeterLemon contra sus capturas, el DSP contra el de blargg |
+| **Atari 2600 (VCS)** | `.a26` `.bin` | 6507, TIA por relojes de color (jugadores, misiles, bola, campo de juego, HMOVE, colisiones) y su sonido, RIOT; cartuchos 1K/2K/4K, F8, F6, F4 (+SuperChip), FA, E0, E7 y 3F; NTSC, PAL y SECAM | ROM de prueba propia (F8 con temporizador, píxel a píxel); juegos caseros libres (Atomchess, 2048, Snake)  <!-- SOMA_690_ATARI2600 --> |
+| **Neo Geo (AES y MVS)** | `.neo` `.zip` (MAME)  <!-- SOMA_694_NEOGEO_ZIP --> | 68000, Z80, LSPC (381 sprites con contracción y encadenado, capa fija, paletas, temporizador de línea), YM2610 (FM, SSG, ADPCM-A y B)  <!-- SOMA_693_NEOGEO_SONIDO -->; **con tu BIOS** (`neogeo.zip`, `neo-epo.bin`, `sp-s2.sp1`, `uni-bios`...) en `roms/neogeo`; los cifrados (CMC) aún no | ROM y BIOS de prueba propias en código máquina (píxel a píxel, interrupciones, Z80, tonos y muestras del YM2610)  <!-- SOMA_692_NEOGEO --> |
+| **SG-1000 / SC-3000** | `.sg` `.sc` | Z80, TMS9918A (los cuatro modos, 32 sprites con el límite de 4 por línea, colisión), SN76489AN, mapeador de Sega y RAM de cartucho; pausa | ROM de prueba propia en Z80 (píxel a píxel); un programa hecho con devkitSMS/SGlib  <!-- SOMA_703_SG1000 --> |
+| **ColecoVision** | `.col` `.cv` | Z80, TMS9928A, SN76489AN, mandos con teclado numérico (cifras, * y #), MegaCart; **con tu BIOS** (`colecovision.rom`, 8 KB) en `roms/bios` | Cartucho y BIOS mínima de prueba en Z80; un programa hecho con devkitSMS/SGlib para ColecoVision  <!-- SOMA_704_COLECOVISION --> |
+| **MSX** | `.rom` (con cabecera AB) `.mx1` | Z80 (con la espera del M1), TMS9918A, AY-3-8910, PPI y slots, teclado entero (el del PC) y joysticks; cartuchos sin mapeador y MegaROM Konami, Konami SCC (con el SCC), ASCII 8 y ASCII 16; con la BIOS libre **C-BIOS**, que viene con SOMA (o la tuya, `MSX.ROM`, en `roms/bios`)  <!-- SOMA_741_CBIOS --> | Cartucho y BIOS mínima de prueba en Z80; arranca con C-BIOS (su logotipo y su pantalla de texto)  <!-- SOMA_705_MSX --> |
+| **PC Engine / TurboGrafx-16** | `.pce` | HuC6280 (MMU, SET, transferencias de bloque, dos velocidades), HuC6270 (fondo, 64 sprites, interrupción de línea, DMA), HuC6260 (512 colores), 6 canales de onda con DDA y ruido en estéreo, temporizador, multitap; HuCards de 3 Mbit y Street Fighter II; los volcados de América al revés | HuCard de prueba propia hecha con ca65 (píxel a píxel, interrupciones, temporizador, mando, tono); un programa en C hecho con cc65  <!-- SOMA_706_PCENGINE --> |
+| **Game Boy / Game Boy Color** | `.gb` `.gbc` | SM83 (con el tiempo de cada acceso), la imagen con sus modos y sus interrupciones, 40 sprites; en la Color, paletas de 15 bits, bancos de VRAM y WRAM, HDMA y doble velocidad; 4 canales de sonido en estéreo; MBC1, MBC2, MBC3 (con reloj) y MBC5, con la RAM a pilas | Cartucho de prueba propio hecho con sdasgb (píxel a píxel en los dos modos); cpu_instrs, mem_timing y halt_bug de Blargg  <!-- SOMA_707_GAMEBOY --> |
+| **Atari 7800** | `.a78` | 6502 parado por el DMA, MARIA (listas de zonas y de objetos, 160A/B, 320A/B/C/D, caracteres, DMA con huecos, DLI), la TIA para el sonido, el RIOT, SuperGame con RAM; NTSC y PAL | Cartucho de prueba propio hecho con ca65 (píxel a píxel, DLI, joystick, tono)  <!-- SOMA_708_ATARI7800 --> |
+| **WonderSwan / WonderSwan Color** | `.ws` `.wsc` | V30MZ (80186), los dos planos y 128 sprites con sus ventanas, grises o 241 colores con casillas de 4 bits, interrupciones y temporizadores a 75 Hz, 4 canales de onda con voz, barrido y ruido, SRAM y EEPROM; los juegos en vertical, girados | Cartucho de prueba propio y un programa para el procesador, hechos con nasm  <!-- SOMA_709_WONDERSWAN --> |
+| **Game Boy Advance** | `.gba` | ARM7TDMI (ARM y Thumb), los modos 0 a 5 con planos afines, 128 sprites normales y afines, ventanas, mezcla alfa y aclarado, DMA, temporizadores, Direct Sound y los canales de la Game Boy, SRAM, Flash y EEPROM; **sin BIOS de Nintendo** (SOMA trae la suya) o **con la tuya** (`gba_bios.bin`) en `roms/bios` | El mismo C en el ARM y en el anfitrión; cartucho de prueba propio hecho con arm-none-eabi-gcc; las de jsmolka (ARM, Thumb, memoria, BIOS, partidas)  <!-- SOMA_710_GBA --> |
+| **32X** | `.32x` | Dos SH-2 (con su DIVU, DMA, FRT, WDT y puerto serie) que se saltan sus esperas, el VDP del 32X (paleta, color directo y tramos; relleno y sobreescritura) mezclado con la Mega Drive por la prioridad de cada punto, el sonido PWM, la cola DREQ y las interrupciones; **sin BIOS de Sega** (SOMA trae las suyas) | El mismo C en el SH-2 y en el anfitrión; instrucciones y el chip por separado; cartucho de prueba propio (68000 y los dos SH-2)  <!-- SOMA_711_32X --> |
+| **Atari Lynx** | `.lnx`, `.lyx` | 65SC02, Mikey (temporizadores encadenados, imagen de 160 × 102, sonido de registro de desplazamiento, cartucho por bloques) y Suzy (sprites literales y empaquetados con zoom, estirado, inclinación y colisiones; multiplicar y dividir); pantallas giradas; **sin la ROM de Atari** (SOMA descifra el cargador) | Prueba de Klaus Dormann; Suzy por separado; cartucho de prueba propio con el cargador de cc65  <!-- SOMA_712_LYNX --> |
+| **Neo Geo Pocket y Pocket Color** | `.ngp`, `.ngc`, `.npc` | TLCS-900/H, K2GE (dos planos, 64 sprites, gris o color), micro-DMA, Z80 con T6W28 estéreo, reloj y Flash; **sin la BIOS de SNK** (SOMA trae una propia) | Cartucho de prueba propio; TLCS-900 comparado con una referencia  <!-- SOMA_713_NGP --> |
+| **Neo Geo CD** | `.cue` (con sus `.bin`), `.iso` | La Neo Geo con sus RAM de CD, la ventana de $E00000, DMA, CD de audio y memoria de partidas; **sin la BIOS de SNK** (SOMA trae una propia que carga IPL.TXT) | Disco de prueba propio (ISO 9660 con una pista de audio)  <!-- SOMA_715_NEOGEO_CD --> |
+| **Amstrad CPC** | `.dsk` `.sna` | Z80, Gate Array (modos 0 a 3, paleta de 27 colores), CRTC 6845, 128 KB del 6128, PPI 8255, AY-3-8912, disquetera uPD765 (DSK normales y extendidos, sectores protegidos); el teclado del PC y joystick; **con tu ROM del CPC** (`cpc6128.rom` o `cpc464.rom`) en `roms/bios` | Instantánea y disco de prueba propios en Z80  <!-- SOMA_736_AMSTRAD_CPC --> |
+| **Commodore 64** | `.prg` `.t64` `.d64` `.crt` | 6510, VIC-II (modos de texto y mapa de bits, sprites con prioridad y colisiones, bordes, interrupción de línea, líneas malas), SID (tres voces con envolvente y filtro, digis), dos CIA con temporizadores y reloj; cartuchos de 8 y 16 KB, Ocean y Magic Desk; los discos se cargan solos (`LOAD` y `RUN`); **con tus ROM del C64** (kernal, basic y chargen) en `roms/bios` | KERNAL de prueba propio en 6502, cartucho, programa y disco de prueba; juegos caseros  <!-- SOMA_744_COMMODORE64 --> |
+| **Mega-CD** | `.cue` (con sus `.bin`), `.iso` | Segundo 68000, RAM de programa, Word RAM 2M/1M, CDC con DMA, procesador de graficos, PCM RF5C164, CD de audio y memoria de partidas; **sin la BIOS de Sega** (SOMA trae una propia en las dos CPU) | Disco de prueba propio (IP y SP)  <!-- SOMA_716_MEGACD --> |
+
+Revision de usuario (717): vista «Mis juegos» en la Juegoteca, barra lateral mas rapida y filtros de imagen entre 2 y 4 veces mas rapidos; ver `docs/PARCHE_717_REVISION_USUARIO.md`.  <!-- SOMA_717_REVISION_USUARIO -->
+
+Mega Drive fluida (718): la DMA ya no le roba el cuadro a la 68000, el VDP pinta el doble de rapido y la ventana no salta cuadros sin motivo; ver `docs/PARCHE_718_MD_FLUIDEZ.md`.  <!-- SOMA_718_MD_FLUIDEZ -->
+
+Consolas sin ralentizaciones (719): la Lynx ya no duerme a la CPU el triple mientras pinta sprites; revisadas las demas; ver `docs/PARCHE_719_CONSOLAS_RITMO.md`.  <!-- SOMA_719_CONSOLAS_RITMO -->
+
+Carpeta de ROM (720): /usuario/roms con una subcarpeta por consola, abrirla desde la Juegoteca y ordenar lo descargado; ver `docs/PARCHE_720_CARPETA_ROMS.md`.  <!-- SOMA_720_CARPETA_ROMS -->
+
+Descargas (721): 65 juegos libres de un clic (verificados con SHA-256) y descarga desde una direccion propia, a la carpeta de su consola; ver `docs/PARCHE_721_DESCARGAS.md`.  <!-- SOMA_721_DESCARGAS -->
+
+Iconos (722): Consolas con iconos vectoriales y su nombre al pasar el raton; ver `docs/PARCHE_722_ICONOS.md`.  <!-- SOMA_722_ICONOS -->
+Crear juegos (723): juegos de Mega Drive en Python, escritos con la IA del Programador; ver `docs/PARCHE_723_CREADOR_MD.md`.  <!-- SOMA_723_CREADOR_MD -->
+Barras y Neo Geo (724): barras de desplazamiento que se arrastran; Neo Geo AES o MVS, con el reloj del MVS; ver `docs/PARCHE_724_BARRAS_NEOGEO.md`.  <!-- SOMA_724_BARRAS_NEOGEO -->
+Revision de Consolas (725): crear juegos de Mega Drive desde Crear con IA, caratulas tambien de GitHub, sin cortes de pantalla y arreglos del Atari 7800; ver `docs/PARCHE_725_CONSOLAS_REVISION.md`.  <!-- SOMA_725_CONSOLAS_REVISION -->
+El jugador (726): pide a SOMA "quiero jugar al Sonic de Mega Drive" y lo abre; ver `docs/PARCHE_726_JUGADOR.md`.  <!-- SOMA_726_JUGADOR -->
+Consolas desde el sofa (727): menu de pausa, todo con el mando, juegos libres con un clic y buscar con faltas; ver `docs/PARCHE_727_MANDO_SOFA.md`.  <!-- SOMA_727_MANDO_SOFA -->
+Cajas de juego (728): las caratulas hechas aqui parecen cajas de la epoca; ver `docs/PARCHE_728_CAJAS.md`.  <!-- SOMA_728_CAJAS -->
+En pantalla completa (729): el jugador abre el juego con Consolas maximizada; ver `docs/PARCHE_729_PANTALLA_COMPLETA.md`.  <!-- SOMA_729_PANTALLA_COMPLETA -->
+Sinopsis (730): 1.466 juegos con sinopsis, resumen del catalogo para el resto, auditoria y "de que va X" en el jugador; ver `docs/PARCHE_730_SINOPSIS.md`.  <!-- SOMA_730_SINOPSIS -->
+El Deconstructor (731): un juego de Game Boy o Game Boy Color a una carpeta (codigo, graficos, musica) y de vuelta a la ROM; ver `docs/PARCHE_731_DECONSTRUCTOR.md`.  <!-- SOMA_731_DECONSTRUCTOR -->
+Consolas, arreglos (732): una sola carpeta de ROM (/modelos/roms), caratula y descripcion a mano y arranque sin bloqueos con muchas ROM; ver `docs/PARCHE_732_CONSOLAS_ARREGLOS.md`.  <!-- SOMA_732_CONSOLAS_ARREGLOS -->
+Gestor de descargas (733): los enlaces a archivos se bajan desde el navegador; pausar y reanudar donde se dejo; ver `docs/PARCHE_733_GESTOR_DESCARGAS.md`.  <!-- SOMA_733_GESTOR_DESCARGAS -->
+Deconstructor de Mega Drive (734): juegos de Mega Drive desmontados (68000, tiles, sprites, paletas, musica) y vueltos a montar; el emulador abre .bin, .md y .gen; ver `docs/PARCHE_734_DECONSTRUCTOR_MD.md`.  <!-- SOMA_734_DECONSTRUCTOR_MD -->
+Caratulas y Atari (735): las caratulas se buscan tambien en GitHub si libretro contesta sin la imagen; el Atari 2600 con fosforo (textos enteros); ver `docs/PARCHE_735_CARATULAS_ATARI.md`.  <!-- SOMA_735_CARATULAS_ATARI -->
+Lista de ROM (737): Consolas abre al momento con la lista de tus ROM y solo busca cuando lo pides; ver `docs/PARCHE_737_LISTA_ROMS.md`.  <!-- SOMA_737_LISTA_ROMS -->
+ROM en el disco y .zip (738): "Buscar en el disco" en la ficha y ROM dentro de .zip en todas las consolas; ver `docs/PARCHE_738_ROM_DISCO_ZIP.md`.  <!-- SOMA_738_ROM_DISCO_ZIP -->
+Consolas rapida (739): miles de ROM sin cuelgues, miniaturas de caratulas e imagen de cada consola; ver `docs/PARCHE_739_CONSOLAS_RAPIDAS.md`.  <!-- SOMA_739_RAPIDO -->
+Todas las ROM (740): Consolas lee cada carpeta entera (antes unas 48 ROM por consola), Archivos entra en /modelos/roms y el Atari 7800 pinta bien; ver `docs/PARCHE_740_TODAS_LAS_ROM.md`.  <!-- SOMA_740_TODAS_LAS_ROM -->
+C-BIOS (741): el MSX funciona sin poner ninguna BIOS (C-BIOS libre incluida); ver `docs/PARCHE_741_CBIOS.md`.  <!-- SOMA_741_CBIOS -->
+Amstrad CPC (736): discos .dsk e instantaneas .sna, en ring 3, con su Juegoteca; ver `docs/PARCHE_736_AMSTRAD_CPC.md`.  <!-- SOMA_736_AMSTRAD_CPC -->
+Buscar poco a poco (742): las ROM encontradas entran segun se encuentran y no se pierden si la busqueda se corta; ver `docs/PARCHE_742_BUSCA_POCO_A_POCO.md`.  <!-- SOMA_742_BUSCA_POCO_A_POCO -->
+Cuadro rapido (743): al jugar se pinta solo la imagen y en cuanto llega (menos tirones); ver `docs/PARCHE_743_CUADRO_RAPIDO.md`.  <!-- SOMA_743_CUADRO_RAPIDO -->
+Commodore 64 (744): .prg, .t64, .d64 y .crt, en ring 3, con su Juegoteca; ver `docs/PARCHE_744_COMMODORE64.md`.  <!-- SOMA_744_COMMODORE64 -->
+Consolas pulida (745): buscador con la letra de la interfaz, tus juegos delante y como se juega en cada ficha; ver `docs/PARCHE_745_JUEGOTECA_PULIDA.md`.  <!-- SOMA_745_JUEGOTECA_PULIDA -->
+Consolas sin solapes (746): nada se pisa en 800x600, 1100x760 ni 1920x1080, con una prueba que lo vigila; ver `docs/PARCHE_746_SIN_SOLAPES.md`.  <!-- SOMA_746_SIN_SOLAPES -->
+Consolas guia (747): bienvenida en tres pasos, juegos del catalogo aparte, controles al empezar y aviso de BIOS; ver `docs/PARCHE_747_GUIA.md`.  <!-- SOMA_747_GUIA -->
+Consolas fluida (748): buscar hasta 4 veces mas rapido y contador de saltos para encontrar tirones; ver `docs/PARCHE_748_FLUIDEZ.md`.  <!-- SOMA_748_FLUIDEZ -->
+Notas proporcionales (749): tus notas y tu descripcion con la letra de la interfaz; ver `docs/PARCHE_749_NOTAS_PROPORCIONALES.md`.  <!-- SOMA_749_NOTAS -->
+Publicacion (750): documentacion y exportadores al dia y comprobaciones de GitHub en verde; ver `docs/PARCHE_750_GITHUB.md`.  <!-- SOMA_750_GITHUB -->
+Publicar (751): un commit por parche con `aplicarparches.py` y `python3 publicar.py` para subir a GitHub; la imagen, en las Releases; ver `docs/PARCHE_751_PUBLICAR.md`.  <!-- SOMA_751_PUBLICAR -->
+Publicar en el Mac (752): publicar.py compila en Docker y arranca en el QEMU del Mac; ver `docs/PARCHE_752_PUBLICAR_MAC.md`.  <!-- SOMA_752_PUBLICAR_MAC -->
+Sesiones nuevas (753): como empezar una conversacion con Claude y preparar su maquina; ver `docs/EMPEZAR_SESION.md` y `docs/PARCHE_753_SESION.md`.  <!-- SOMA_753_SESION -->
+Limpieza (754): fuera dos archivos sueltos de la raiz que ya no se usan; ver `docs/PARCHE_754_LIMPIEZA.md`.  <!-- SOMA_754_LIMPIEZA -->
+LEEME de la imagen (755): publicar.py --imagen deja la copia limpia; ver `docs/PARCHE_755_LEEME_IMAGEN.md`.  <!-- SOMA_755_LEEME_IMAGEN -->
+CI del Mac (756): la prueba del Gestor de descargas se omite en macOS y audit.py avisa de casos parecidos; ver `docs/PARCHE_756_CI_MAC_GESTOR.md`.  <!-- SOMA_756_CI_MAC_GESTOR -->
+CI del Mac (757): las pruebas de red enlazan en macOS y `tools/mac_check.py` compila y enlaza todas las pruebas como en el Mac antes de subir; ver `docs/PARCHE_757_CI_MAC_ENLAZA.md`.  <!-- SOMA_757_CI_MAC_ENLAZA -->
+Comprobar en el Mac (758): `publicar.py` ya compila las pruebas en el Mac sin el falso «277 fallan»; ver `docs/PARCHE_758_MAC_NATIVO.md`.  <!-- SOMA_758_MAC_NATIVO -->
+Medir las consolas (759): `make banco-emu` y `megadrive medir` (tirones, coste de emular y de cada modo de imagen, sonido); ver `docs/PARCHE_759_BANCO_SNES.md`.  <!-- SOMA_759_BANCO_SNES -->
+Carátulas al momento (760): un álbum en vez de miles de archivos, más memoria y carga por adelantado; ver `docs/PARCHE_760_CARATULAS_YA.md`.  <!-- SOMA_760_CARATULAS_YA -->
+La carpeta de ROM se edita desde Archivos (761): renombrar, borrar, mover y pegar como en Mi unidad; ver `docs/PARCHE_761_ROMS_EDITABLES.md`.  <!-- SOMA_761_ROMS_EDITABLES -->
+Copiar y mover carpetas en segundo plano (762): progreso, cancelar y preguntar si ya existe; ver `docs/PARCHE_762_MOTOR_ARCHIVOS.md`.  <!-- SOMA_762_MOTOR_ARCHIVOS -->
+Seleccionar varios en Archivos (763): Ctrl y Mayús con clic y flechas, rectángulo, Ctrl+A y teclear para saltar; ver `docs/PARCHE_763_SELECCION_MULTIPLE.md`.  <!-- SOMA_763_SELECCION_MULTIPLE -->
+Arrastrar y soltar (764): en Archivos, entre carpetas y ventanas; mover en el mismo disco, copiar entre discos; ver `docs/PARCHE_764_ARRASTRAR.md`.  <!-- SOMA_764_ARRASTRAR -->
+Soltar archivos en las aplicaciones (765): Terminal, chat de SOMA, Correo, Bloc, código, imágenes, Paint y PDF; ver `docs/PARCHE_765_SOLTAR.md`.  <!-- SOMA_765_SOLTAR -->
+Fechas y nombres largos en Archivos (766): columna Modificado, ordenar por fecha, nombres de 255 bytes y rutas de 511; ver `docs/PARCHE_766_FECHAS.md`.  <!-- SOMA_766_FECHAS -->
+Buscar en las subcarpetas (767): Intro en la búsqueda de Archivos, sin mayúsculas ni tildes, en segundo plano; ver `docs/PARCHE_767_BUSCAR.md`.  <!-- SOMA_767_BUSCAR -->
+Abrir con, favoritos, ocultos y expulsar un USB en Archivos (768); ver `docs/PARCHE_768_ARCHIVOS_AUDITORIA.md`.  <!-- SOMA_768_ARCHIVOS_AUDITORIA -->
+Renombrar varios a la vez en Archivos (769): numerar o reemplazar texto; ver `docs/PARCHE_769_RENOMBRAR_LOTE.md`.  <!-- SOMA_769_RENOMBRAR_LOTE -->
+Pestañas en Archivos (770): Ctrl+T, Ctrl+W, Ctrl+Tab y soltar sobre una pestaña; ver `docs/PARCHE_770_PESTANAS.md`.  <!-- SOMA_770_PESTANAS -->
+Archivos en el escritorio y ordenarlos por tipo (771); ver `docs/PARCHE_771_ESCRITORIO.md`.  <!-- SOMA_771_ESCRITORIO -->
+El dock de la esquina: lanzadores y Papelera, con su menú y ocultarse solo (772); ver `docs/PARCHE_772_DOCK.md`.  <!-- SOMA_772_DOCK -->
+
+Se juegan con el teclado o con **mandos USB** (los HID, como DualShock 4, DualSense, 8BitDo o los genéricos, y los Xbox 360 y
+Xbox One / Series por cable; dos jugadores). El botón **Mandos** muestra los conectados, el mando en vivo y deja cambiar cada
+botón pulsándolo en el mando (se guarda en `/etc/mandos.conf`).  <!-- SOMA_382_MANDOS -->
+El **mando de PS5 (DualSense)** y el DualShock 4 van por cable USB con sus nombres de botones, y su barra de luz dice el
+jugador (azul el 1, roja el 2).  <!-- SOMA_383_DUALSENSE -->
+Las ROM se copian desde el ordenador en la carpeta **`roms`** de la partición **MODELOS** del pendrive de SOMA (en SOMA,
+`/modelos/roms`; se pueden hacer subcarpetas como `roms/snes`). También valen `/usuario/roms` y cualquier carpeta de otro
+pendrive (`/usb/<etiqueta>`, FAT32 o exFAT). Consolas las lista solas en «En tus carpetas»; también se abren con
+`megadrive <ruta>`.  <!-- SOMA_384_ROMS_USB --> <!-- SOMA_385_ROMS_MODELOS -->
+La ventana abre en la **Juegoteca**: las fichas de cada consola y de sus juegos (las tengas o no), tus juegos como carátulas,
+por consola, favoritos o jugados hace poco, con buscador, filtro por género y orden; en la ficha de cada juego, su sinopsis, tu
+nota del 1 al 10, el estado, el tiempo jugado y tus notas (se guardan en `/etc/juegoteca.txt`).  <!-- SOMA_697_JUEGOTECA_VENTANA -->
+Las **carátulas** salen de una carpeta `caratulas` junto a tus ROM (valen las de libretro tal cual) o de una imagen con el nombre
+de la ROM a su lado; las que falten se pueden descargar de libretro-thumbnails con *Descargar carátulas* o
+`megadrive caratulas descarga`.  <!-- SOMA_698_CARATULAS -->
+El catálogo de cada consola está **completo**: todos los juegos que salieron (18 409 de las 25 consolas, de No-Intro y MAME por
+libretro-database), con año, estudio, género y el nombre exacto de su carátula, para que la descarga acierte; encima, 1 510 fichas
+escritas aquí con sinopsis y curiosidades (las demás llevan un resumen del catálogo) (`megadrive caratulas descarga todo` baja las de todo el catálogo).  <!-- SOMA_714_JUEGOTECA_COMPLETA -->
+Desde la terminal: `megadrive juegoteca [consola|favoritos]`, `megadrive busca <texto>`, `megadrive nota <juego> <1-10>`,
+`megadrive favorito <juego>`, `megadrive estado <juego> terminado` y `megadrive apunta <juego>: <texto>`.  <!-- SOMA_701_JUEGOTECA_ORDENES -->
+
+Todas tienen **10 ranuras de partidas** (F5 guardar, F8 cargar, F6/F7 cambiar de ranura), la **memoria del cartucho** que se
+guarda sola (en `/md`, `/sms`, `/gg`, `/nes` o `/snes`), **región** automática o forzada (Japón, América, Europa = PAL), pausa
+(Esc), reinicio (Tab), «Ajustar» a la ventana y el botón **Controles** con las teclas de cada consola:
+
+| Tecla | Mega Drive | Master System / Game Gear | NES | Super Nintendo | Atari 2600 |
+|---|---|---|---|---|---|
+| Flechas | cruceta | cruceta | cruceta | cruceta | palanca |
+| S | B | botón 1 | B | B | botón |
+| D | C | botón 2 | A | A | botón |
+| A | A | botón 1 | B | Y | botón |
+| W / Q / E | Y / X / Z (mando de 6) | — | — | X / L / R | dificultad 2 / dificultad 1 / color o B-N |
+| Intro | Start | pausa (Start en Game Gear) | Start | Start | Reset de la consola |
+| Mayús derecha | Modo | reset | Select | Select | Select de la consola |
+
+El botón **Imagen** cambia cómo se ve: nítida, suave, líneas de barrido, **CRT** (con máscara de apertura, curvatura y
+viñeta), LCD o píxel art (Scale2x/3x); se calcula en el proceso aislado de cada partida.  <!-- SOMA_695_FILTROS -->
+
+Con el **Atari 2600**, encima del juego aparecen los interruptores de la consola (Reset, Select, las dos dificultades y
+color o blanco y negro), los **paddles** se juegan con el ratón y se puede elegir NTSC, PAL o SECAM.  <!-- SOMA_691_ATARI_MANDOS -->
+
+Las consolas que necesitan la BIOS de la máquina de verdad (ColecoVision, Neo Geo, Amstrad CPC y Commodore 64) lo dicen **antes**
+de jugar: un punto ámbar en su icono y, en su ficha, qué archivo falta y dónde ponerlo. SOMA no las trae porque tienen derechos de
+autor. La Game Boy Advance, la Neo Geo Pocket, el Neo Geo CD y el Mega-CD funcionan con una BIOS propia de SOMA.  <!-- SOMA_747_GUIA -->
+
+Lo que aún no: los cartuchos de Super Nintendo con chips especiales (Super FX, SA-1, DSP-1...), que al abrirlos dicen qué chip
+llevan, los mapeadores de NES menos comunes (MMC5, VRC...) y las recreativas.
+
+Para pasar también las pruebas públicas (no van en el repositorio):
+
+        make test NES_PRUEBAS=/ruta/a/nes-test-roms
+        python3 tools/sst_convierte.py 65816  SingleStepTests/65816/v1  /tmp/sst65
+        python3 tools/sst_convierte.py spc700 SingleStepTests/spc700/v1 /tmp/sstspc
+        make test SNES_PRUEBAS="--sst65 /tmp/sst65 --sstspc /tmp/sstspc"
+
+---
+
+## 🎼 Partituras  <!-- SOMA_451_PARTITURAS -->
+
+La aplicación **Partituras** (icono «PARTITURAS», con lo multimedia, u orden `partitura`) es un editor de partituras al estilo de
+Encore con su propio **sintetizador MIDI** (32 voces, sin coma flotante: piano, órgano, cuerda pulsada, cuerdas, coro, metales,
+lengüetas, flauta, sintetizador y batería).
+
+- **Escribir**: en *modo escritura* (N) se pone la nota con un clic en el pentagrama (se ve una nota fantasma bajo el ratón) o con el
+  teclado como en MuseScore: **A–G** la nota (en la octava más cercana), **1–7** la figura (7 redonda … 1 semifusa), **.** puntillo,
+  **0** silencio, **Mayús+letra** añade la nota al acorde, **+ / - / =** sostenido, bemol, becuadro, **↑ ↓** un semitono,
+  **Ctrl+↑ ↓** una octava, **T** una nota igual ligada, **Supr** la borra, **← →** de figura en figura (**Ctrl** de compás en
+  compás), **Tab** cambia de pentagrama. Lo que no cabe en el compás sigue en el siguiente, ligado.
+- **Grabar en tiempo real** (R o el botón rojo): un compás de cuenta con metrónomo y a tocar con el teclado del ordenador como
+  piano (A S D F G H J K L teclas blancas, W E T Y U O P las negras; Z/X octava). Al parar se escribe ajustado a corcheas,
+  semicorcheas o fusas.
+- **Reproducir** (Espacio): tempo, volumen, repeticiones, ligaduras, dinámicas, staccato y acentos; metrónomo opcional; la
+  partitura sigue a lo que suena. Sin tarjeta de sonido, el cursor avanza igual.
+- **Arreglos y maquetación**: compás y armadura desde cualquier compás, tempo, repeticiones, doble barra, **transportar** (con el
+  cifrado), **compases por sistema**, ver o **extraer una parte**, añadir y quitar pentagramas (24 instrumentos, batería en el
+  canal 10 con cada sonido en su sitio), **cifrado de acordes**, **letra** (Intro pasa a la nota siguiente), dinámicas
+  (ppp … fff), staccato, acento, tenuto, calderón, tresillos y **tablatura de guitarra**.
+- **Archivos**: `.spt` (texto), **MIDI** (abrir y exportar) y **MusicXML** (para MuseScore, Finale o Sibelius). Los `.spt`, `.mid`
+  y `.musicxml` se abren con doble clic en Archivos. Deshacer y rehacer (Ctrl+Z / Ctrl+Y).
+- Orden: `partitura` | `partitura nueva piano|voz|guitarra|cuarteto|rock|coro` | `partitura abre <ruta>` |
+  `partitura guarda <ruta.spt|.mid|.musicxml>` | `partitura toca` | `partitura para` | `partitura transporta <semitonos>`.
+- **Componer con la IA** (menú **IA** o tecla **I**; también desde el orbe): «crea una melodía allegro en do mayor con un compás de
+  3 por 4 y doce compases» y la música aparece escrita en el pentagrama, lista para oírla. El modelo la escribe en notación **ABC**;
+  SOMA la lee, comprueba que cada compás sume lo que debe y que estén los compases pedidos y, si algo no cuadra, se lo devuelve
+  una vez diciéndole exactamente qué falla. Con una partitura abierta se le puede pedir que la **continúe**, le **añada un
+  acompañamiento** o **una segunda voz**, ponga el **cifrado** o haga una **variación**; Ctrl+Z lo deshace. También abre y exporta
+  **ABC** (`.abc`) y la orden `partitura ia <petición>`.  <!-- SOMA_463_PARTITURA_IA -->
+
+El teclado MIDI USB todavía no está soportado: para grabar se usa el teclado del ordenador.
+
+## 💾 Almacenamiento Persistente (SOMAFS02)
+
+- VirtIO-BLK: Controlador de bloques de bajo nivel sobre disco físico virtual de 16 MiB.
+- SOMAFS02: Sistema de archivos con 64 inodos, hasta 16 KiB por archivo, sincronización transaccional (dirty tracking) y partición de fábrica.
+- SRCFS: Empaquetador que almacena el código fuente del kernel en sectores reservados para auto-inspección en tiempo de ejecución.
+  Desde el parche 607 las fuentes viajan además como módulo de arranque (`fuentes.srcfs`, en la ISO y dentro de BOOTX64.EFI):
+  sin el límite de 4 MiB y 1023 archivos, y también en el pendrive (antes allí la región quedaba vacía).  <!-- SOMA_607_FUENTES -->
+- SRCFS: desde el 426 los archivos van seguidos, sin empezar cada uno en un sector nuevo (los discos antiguos se siguen leyendo).  <!-- SOMA_430_GITHUB -->
+- SRCFS: desde el 453 las fuentes van juntas en bloques de ~512 KiB comprimidos con LZMA (el de xz), con CRC-32 por bloque; se descomprimen en el servicio aislado zdec. Caben con ~870 KiB de sobra.  <!-- SOMA_453_SRCFS_LZMA -->
+- Programas grandes (x86_64): desde el 643 la IA local, el reproductor de vídeo, el navegador aislado, la voz, JavaScript, C y Python, y el modelo del traductor de órdenes, van en el módulo de arranque `programas.mod` (junto a `soma.elf` en la ISO, en el pendrive y dentro de `BOOTX64.EFI`). El núcleo solo acepta el módulo con el que se compiló (SHA-256 de cada programa). Si falta, el sistema arranca igual y esos programas dicen que no están.  <!-- SOMA_643_PROGRAMAS_MODULO -->
+- Singularity Loop: Mecanismo donde el agente puede proponer parches de código C (SEARCH / REPLACE), reiniciar en modo prueba canaria y validar o revertir el parche automáticamente. Cada parche se enseña y se confirma; con `--sin-aprobar` (sin nadie delante) solo se admiten cambios en `src/apps`, `src/ui` y `src/lang`.  <!-- SOMA_392_PARCHES_IA -->
+
+---
+
+## 🍓 Raspberry Pi 5 (BCM2712 + RP1)
+
+| Componente | Estado | Probado en placa |
+|---|---|---|
+| Arranque (EL2 → EL1, MMU y cachés, GIC-400, temporizador 1 kHz) | ✅ | Sí |
+| HDMI: consola de texto desde el arranque y escritorio `vsoma` a la resolución del monitor | ✅ | Sí |
+| USB (los dos xHCI del RP1): teclado, ratón, hubs, discos USB | ✅ | Sí |
+| Ventilador (GPIO45 del RP1) | ✅ (al 100 %, sin regulación) | Sí |
+| Tarjeta SD (SDHCI) con FAT16/FAT32 | ✅ | Sí |
+| PCIe (Broadcom STB), enlace con el RP1 | ✅ | Sí |
+| Ethernet (Cadence GEM del RP1) con negociación del PHY | ✅ en emulador | No |
+| GPIO 0..27 (comando `gpio`) | ✅ en emulador | No |
+| LED verde de actividad (latido) | ⚠️ dirección sin verificar | No |
+
+Detalles técnicos y la historia de cada corrección en [`docs/ESTABILIDAD.md`](docs/ESTABILIDAD.md) (parches 058-078). Nota sobre el vídeo: el firmware de la Pi 5 da una pantalla de 16 bits (RGB565) y contesta con el modo pedido aunque no lo aplique; SOMA calcula la geometría real con la pitch y el tamaño del buffer.
+
+---
+
+## 🚀 Puesta en Marcha
+
+Requisitos en el equipo anfitrión: Python 3, Docker y QEMU (`qemu-system-x86_64` y/o `qemu-system-aarch64`). La compilación se hace en contenedores Docker (`soma-toolchain`), no hace falta instalar compiladores.
+Para compilar sin Docker hacen falta `gcc`, `g++` (con su `libstdc++` estática), `make`, `grub-pc-bin`, `xorriso` y `mtools`; la CI comprueba las dos formas.  <!-- SOMA_339_GITHUB -->
+La máquina virtual necesita al menos 64 MiB de RAM (lo normal es darle 512 MiB o más); con menos, el menú de arranque lo dice.  <!-- SOMA_543_RAM_MINIMA -->
+
+1. Clonar el repositorio:
+
+        git clone https://github.com/mlalejandre/x86-soma.git
+        cd x86-soma
+
+2. Elegir destino con el menú o con `-t`:
+
+        python3 ejecutar.py                  # menú interactivo
+        python3 ejecutar.py -t x86_64        # PC x86_64 en QEMU (por defecto)
+        python3 ejecutar.py -t virt          # ARM64 en QEMU virt
+
+   | Destino | Qué hace |
+   |---|---|
+   | `x86_64` | Compila y arranca en QEMU x86_64 |
+   | `virt` | Compila y arranca en QEMU ARM64 `virt` |
+   | `pi5-qemu` | Construye la Pi 5 emulada (imagen Docker, una vez, ~20-40 min) |
+   | `pi5` | Arranca en la Pi 5 emulada (USB en PCIe1) |
+   | `pi5-rp1` | Pi 5 emulada con RP1 simulado: USB, Ethernet y GPIO como en la placa |
+   | `pi5-img` | Solo compila `build/aarch64/kernel_2712.img` |
+   | `pi5-sd` | Genera `soma_pi5_sd.img` para una Pi 5 real |
+
+   `-a x86_64|aarch64` sigue funcionando por compatibilidad.
+
+3. Dashboard web (x86_64 y `pi5-rp1`): http://localhost:8090/
+
+4. Pruebas (en el anfitrión, con ASan/UBSan):  <!-- SOMA_377_GITHUB -->
+
+        make test              # toda la batería, en serie (la referencia)
+        make test-rapido       # la misma batería en paralelo y con caché de compilación
+        make ci                # lo que comprueba GitHub: make test STRICT=1 y la auditoría
+        make test-aarch64      # arranca la imagen aarch64 y le escribe órdenes por la consola serie
+
+   Las de las consolas aceptan además las pruebas públicas de la comunidad (`NES_PRUEBAS`, `SNES_PRUEBAS`; ver *Consolas*).  <!-- SOMA_381_GITHUB -->
+   Las de El Minero que escriben en NTFS necesitan las herramientas de ntfs-3g (`mkntfs`, `ntfscat`, `ntfsfix`, `ntfsresize`) y
+   las de ext4, e2fsprogs; sin ellas, en un Mac, se omiten. `make ARCH=x86_64 soak-check` usa SOMA un rato seguido en QEMU y
+   falla si se pierde o se corrompe memoria (también en la CI).  <!-- SOMA_430_GITHUB -->
+   `make ARCH=x86_64 perf-check` mide en QEMU cuánto descansa la CPU, cuántas veces por segundo despierta el sistema y la
+   memoria que cuesta cada aplicación (`tools/perfil_reposo.py`; `PERF_TODAS=1` las mide todas).  <!-- SOMA_539_MEDIDA_BASE -->
+   `make pixeles-ref` antes de un cambio y `make pixeles-check` después comprueban que ninguna pantalla cambia ni un píxel.  <!-- SOMA_544_PIXELES_IGUALES -->
+
+5. Controles básicos de la interfaz:
+    - Escribir en cualquier momento: el orquestador captura el texto directamente.
+    - Tecla X: alterna la visibilidad del dock orbital de iconos.
+    - ESC: cierra o minimiza la ventana activa hacia el escritorio cósmico.
+
+### En una Raspberry Pi 5 real
+
+1. Generar la imagen (descarga el DTB oficial de la Pi 5 la primera vez):
+
+        python3 ejecutar.py -t pi5-sd
+
+2. Grabar `soma_pi5_sd.img` en una microSD con Raspberry Pi Imager ("Usar personalizada") o balenaEtcher.
+3. Conectar monitor por micro-HDMI, teclado y ratón USB, y encender. El arranque se ve en pantalla.
+4. En la consola, `vsoma` abre el escritorio gráfico.
+
+Comandos útiles en la placa:
+
+| Comando | Para qué |
+|---|---|
+| `vsoma` | Abrir el escritorio gráfico |
+| `hdmi` / `hdmi swap` | Ver el modo de pantalla / intercambiar rojo y azul |
+| `usb`, `blk`, `fat ls sd0` | Dispositivos USB, discos y ficheros de la SD |
+| `fan on`, `fan off`, `fan inv` | Ventilador |
+| `placa` | Modelo, memoria y revisión de la Raspberry |
+| `wifi prueba` | Wi-Fi (fase 1, en pruebas): enciende el chip, lo identifica y carga su firmware desde `/wifi` de la SD |
+| `wifi scan`, `wifi conectar <red> <clave>` | Redes Wi-Fi cercanas y conexión WPA2 (escrito, pendiente de probar en placa) |
+| `dhcp` | Pide dirección IP al router |
+| `cpus`, `cpus prueba` | Núcleos del procesador y prueba de cálculo en paralelo |
+| `netif`, `netif usar wlan0` | Interfaces de red (Ethernet, Wi-Fi) y cambio entre ellas |
+| `wpa`, `wpa psk <ssid> <clave>` | Autoprueba de la criptografía WPA2 y clave de una red |
+| `eth`, `ping 10.0.2.2` | Ethernet (verificada en emulador) |
+| `gpio`, `gpio N out`, `gpio N 1` | Pines GPIO del RP1 |
+| `pci`, `threads` | Bus PCIe y planificador |
+
+Consola serie opcional: conector UART de depuración, 115200 8N1.
+
+### Pi 5 emulada (sin placa)
+
+    python3 ejecutar.py -t pi5-qemu      # una vez
+    python3 ejecutar.py -t pi5-rp1
+
+La pantalla se abre en el navegador (http://localhost:6080/) y la consola serie queda en el terminal (salir: Ctrl+A y X). Variables: `SOMA_PI5_RAM`, `SOMA_PI5_CPUS`, `SOMA_PI5_GUI=0`, `SOMA_PI5_USB=0|kbd`, `SOMA_PI5_NET=0`.
+
+---
+
+## 📂 Estructura del Proyecto
+
+    soma/
+    ├── Dockerfile          # Toolchain de compilación cruzada reproducible
+    ├── Makefile            # Reglas de construcción para x86_64 y AArch64
+    ├── ejecutar.py         # Runner maestro con soporte multi-arquitectura
+    ├── zim_a_soma.py       # prepara la Wikipedia (.zim de Kiwix) para SOMA en el ordenador  <!-- SOMA_535_WIKI_PC -->
+    ├── grub/               # Configuración de arranque GRUB Multiboot
+    ├── src/
+    │   ├── arch/           # HAL: arranque, IDT/GIC, MMU, PMM; aarch64: PCIe, RP1, xHCI, GEM, SDHCI, HDMI
+    │   ├── core/           # Kernel, planificador KThreads, mutex, heap
+│   │                   # ntfs, ext4, fat, exfat (leer), ext4w y ntfsw (escribir con cuidado), minero_* y llavero  <!-- SOMA_430_GITHUB -->
+    │   ├── drivers/        # VirtIO-NET, VirtIO-BLK, Framebuffer BGA, Ratón
+    │   ├── fs/             # SOMAFS02, VFS virtual, BM25 y SRCFS
+    │   ├── net/            # Pila IP, TCP, UDP, ARP, DNS, cliente HTTP y HTTPD
+    │   ├── ui/             # Escritorio Her-Aura, compositor 2D y consola
+    │   ├── apps/           # Browser, Paint, Notepad, File Manager, MemView, Layout, Noticias, Discos, Agentes,
+    │   │                   # Contactos, Hoja, Procesador, Calculadora (motor mate_*), SSH, VPN, Mega Drive (md_*)
+    │   │                   # Compresor (arc_*), Partituras (partitura_*, sinte), Wikipedia (wiki, swk, zim), Red local (red),
+    │   │                   # problemas paso a paso (problema, magnitudes, mate_tex)  <!-- SOMA_467_GITHUB -->
+│   │                   # El Minero (minero, minero_gui)  <!-- SOMA_430_GITHUB -->
+    │   ├── user/           # Programas de ring 3: servicios aislados (netsvc, leesvc, mimesvc...), python, cc, js, ia
+    │   ├── fonts/          # Rasterizador vectorial TrueType e iconos
+    │   └── agent/          # Agentes ReAct, integración LLM, shell y LCM (lcm_*.inc)
+    ├── tools/pi5/          # Pi 5 emulada (QEMU raspi5b + RP1 simulado) y generador de la SD
+    ├── tools/lcm_ordenes/  # LCM: entrenar, medir y exportar el traductor
+    ├── tools/exporta_para_claude.py   # .txt para preparar un parche con Claude
+    ├── CLAUDE.md           # guía del proyecto para trabajar con Claude (estructura, compilar, pruebas, parches)  <!-- SOMA_467_GITHUB -->
+    ├── tests/              # Pruebas en el host (ASAN/UBSAN) de las capas puras
+    └── docs/               # PARCHE_NNN_*.md (uno por parche; índice en docs/INDICE.md), ESTABILIDAD.md, navegador, diseño
+
+---
+
+## 🐍 Python en SOMA
+
+SOMA trae **Python 3** (MicroPython 1.30, en `third_party/micropython`, licencia MIT) como un programa más de ring 3: un error
+o un bucle infinito en un script nunca tumba el sistema. Solo en x86_64 (en aarch64 aún no hay procesos de usuario).
+
+```
+python                      # modo interactivo (>>>); exit() para salir
+python hola.py uno dos      # ejecuta /workspace/hola.py con sys.argv = ['hola.py', 'uno', 'dos']
+python -c "print(2**100)"   # una línea de código
+```
+
+En el **Terminal** del escritorio la salida aparece al momento, lo que escribes va a `input()` y **Esc** detiene el script.
+
+**Ventanas, ratón y teclado** con `soma.win`, la misma ventana que usan los programas SOMA-LANG:
+
+```python
+from soma import win
+import time
+
+win.create("Hola", 320, 200)
+n = 0
+while win.active():                      # False cuando se cierra (también con Esc)
+    m = win.mouse()                      # m.x, m.y, m.clicked, m.button, m.inside
+    if m.clicked: n += 1
+    if win.key() == win.UP: n += 10      # win.UP/DOWN/LEFT/RIGHT, 10 Intro, 32 espacio, ord('a')...
+    win.clear(0x101828)
+    win.text(20, 30, "Clics: " + str(n), 0xFFFFFF)
+    win.rect(20, 80, 120, 40, 0x2563EB); win.circle(220, 100, 30, win.rgb(220, 38, 38))
+    win.present()
+    time.sleep_ms(16)
+```
+
+También `win.line`, `win.pixel`, `win.size()` y `win.close()`. **SOMA Studio → Crear con IA** puede escribir el programa
+en Python (botón *Python* junto a *Lenguaje*, o «en Python» en la descripción): el programador lo comprueba con el
+intérprete de verdad antes de guardarlo y *Probar* lo lanza en el Terminal. Lo mismo con la orden `programa archivo.py ...`.
+
+Qué hay: enteros de precisión ilimitada, `float` doble, cadenas, listas, diccionarios, clases, excepciones, generadores,
+`import` de tus `.py` de `/workspace`, `open()` (texto; lee el VFS y escribe solo en `/workspace`), `input()`, y los módulos
+`math`, `cmath`, `random`, `json`, `re`, `time`, `struct`, `collections`, `heapq`, `binascii`, `array`, `io`, `sys`, `gc`,
+`errno` y `soma` (`leer`, `escribir`, `existe`, `reloj`, `ms`, `dormir`, `win`). No hay `os`, red ni hilos; las rutas privadas
+(`/etc`, `/agent`, `/mem`...) no se pueden leer. Memoria del intérprete: 6 MiB. Plazo: 10 minutos por script (8 horas en modo
+interactivo). La prueba automática está en `tests/prueba_python_237.py`.
+
+<!-- SOMA_265_CC -->
+## ⚙️ C en SOMA (TinyCC)
+
+SOMA trae un **compilador de C**: TinyCC (en `third_party/tinycc`, licencia LGPL 2.1) con una biblioteca de C propia, como un
+programa más de ring 3, igual que Python. Solo en x86_64.
+
+```
+cc hola.c                   # compila /workspace/hola.c -> /workspace/hola.elf
+cc -run hola.c uno dos      # compila y ejecuta con argumentos
+cc -run hola.elf            # ejecuta uno ya compilado
+cc a.c b.c -o juego.elf     # varios archivos (-c, -w, -Dnombre=valor, -Iruta, -heap MiB)
+```
+
+Ventanas con `#include <soma.h>` (`soma_win_create`, `soma_win_clear`, `soma_win_rect`, `soma_win_text`, `soma_win_mouse`,
+`soma_win_key`, `soma_win_present`...), la misma ventana que SOMA-LANG y Python. La biblioteca tiene `stdio` (con archivos del
+VFS: se escribe solo en `/workspace`), `stdlib`, `string`, `ctype`, `math`, `time`, `setjmp`, `wchar` y atómicos; `printf` y
+`strtod` dan exactamente lo mismo que glibc. Cada programa tiene 12 MiB (8 de memoria dinámica y 1 de pila). En el Terminal,
+**Esc** lo para. **SOMA Studio → Crear con IA** también escribe C (botón *C*, o «en C» en la descripción) y lo comprueba con el
+compilador de verdad. Detalles en `docs/PARCHE_265_CC.md`; pruebas: `make pruebas-cc` y `tests/prueba_cc_265.py` (QEMU).
+
+## 🎙️ Voz a texto (whisper.cpp)
+
+SOMA transcribe audio en español **sin conexión**, con [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) como
+proceso de usuario con AVX2. Solo en x86_64 (el T480s y QEMU con `-cpu max`).
+
+1. **Descarga el modelo** `ggml-base-q5_1.bin` (60 MB, multilingüe) de <https://huggingface.co/ggerganov/whisper.cpp>.
+   Más preciso pero unas 3 veces más lento: `ggml-small-q5_1.bin` (181 MB). Los `.en` solo entienden inglés.
+2. **Cópialo al pendrive**, en una carpeta `MODELOS` de la unidad *SOMA* (o deja el archivo en la carpeta `modelos/` del
+   proyecto y `ejecutar.py -t t480s-usb` lo copia solo).
+3. **En SOMA**, una sola vez: `voz instalar` (lo copia al almacén, en `/modelos`).
+4. **Transcribe**:
+   - en la *Grabadora*: elige una grabación y pulsa **Transcribir** (o la tecla `T`). El texto sale en pantalla, se puede
+     copiar y se guarda junto al audio (`/grabaciones/grab_N.txt`);
+   - en el terminal: `voz ultima` (la última grabación) o `voz /grabaciones/grab_3.wav`. Opciones: `-T` marcas de tiempo,
+     `-l en` otro idioma, `-C` ventana completa de 30 s (algo más preciso en audios cortos, más lento), `-v` detalles.
+
+     `-b 1` decodificación voraz (más rápida; por defecto búsqueda en haz de 5), `-V` sin recortar silencios.
+
+**Dictado en todo el sistema (pulsar para hablar):** mantén pulsada la tecla **Alt** izquierda mientras hablas y suéltala al
+terminar. El texto se escribe donde esté el cursor, igual que si lo tecleases: el orbe, el terminal, las notas, el editor de
+programas o cualquier campo de texto. En el orbe, además, se envía a SOMA. Mientras se graba aparece abajo "Escuchando" con el
+nivel del micrófono y, al soltar, "Transcribiendo...".
+- Un toque corto de Alt sigue abriendo el orbe; Alt + otra tecla es un atajo normal (no se graba nada).
+- **Esc** cancela mientras graba. Máximo 2 minutos por dictado.
+
+**Elegir el modelo (Ajustes > Voz, o `voz modelo rapido|preciso|maximo`):**
+
+| Nivel | Archivo (whisper.cpp) | Tamaño | Velocidad |
+|---|---|---|---|
+| Rápido | `ggml-base-q5_1.bin` | ~60 MB | la de siempre |
+| Preciso (recomendado) | `ggml-small-q5_1.bin` | ~190 MB | ~3 veces más lento |
+| Máxima precisión | `ggml-large-v3-turbo-q5_0.bin` | ~575 MB | ~8-10 veces más lento |
+
+Se descargan de `huggingface.co/ggerganov/whisper.cpp` y se copian en la carpeta `MODELOS` del pendrive, junto al de
+siempre. En Ajustes > Voz se ve cuál está instalado o en el pendrive; **Instalar desde el pendrive** lo copia al almacén (si
+no, se instala solo la primera vez que se dicta). Si el elegido no está, se usa el instalado más parecido. La elección se
+guarda en `/etc/voz.conf`. El nivel se deduce del nombre (base/tiny, small/medium, large/turbo), así que sirven otras
+variantes (`q5_0`, `q8_0`...).
+
+**Contra las alucinaciones de whisper** (inventar frases con silencio o ruido, "Subtítulos por la comunidad de Amara.org",
+"Gracias por ver", bucles que repiten lo mismo):
+- un detector de voz por energía con umbral adaptado al ruido: sin voz no se reconoce nada, y con voz se recortan los silencios
+  del principio y del final y se acortan las pausas largas;
+- decodificación conservadora: búsqueda en haz, sin texto anterior como contexto, sin tokens de "no habla" (música, aplausos),
+  y los umbrales de OpenAI para repetir con más temperatura o descartar un tramo sin voz;
+- cada tramo se descarta si es probable que no haya voz y su confianza es baja, si es una frase típica de subtítulos, o si es
+  una frase corta dudosa ("Gracias.", "Música."); se quitan las anotaciones (`[Música]`, `(risas)`, ♪) y las repeticiones en bucle.
+- contra los bucles de repetición (la misma frase escrita varias veces): un bloque de 4 o más palabras repetido seguido se deja
+  una sola vez, también entre tramos y con una copia a medias al final; hay un tope de tokens según lo que dura el audio; y si el
+  resultado huele a bucle (repetía, o más de 5,5 palabras por segundo), se vuelve a reconocer con la ventana de audio completa,
+  que es donde whisper entra menos en bucle.
+
+El reconocimiento usa varios núcleos (hasta 4 hilos de cálculo en los núcleos libres). Con el modelo base, 7 segundos de voz se transcriben en ~1,5 s con un hilo en el ordenador de pruebas; con 4 hilos, bastante menos. Acepta WAV PCM de
+8/16/24/32 bits o float, mono o estéreo, a cualquier frecuencia (se pasa a 16 kHz con un filtro sinc). En QEMU funciona pero
+es muy lento, porque emula AVX2: para probar en el ordenador está `make voz-host ARCH=x86_64` (ver
+`third_party/whisper/LEEME_SOMA.md`).
+
+## 🔊 Texto a voz (voces de Piper)
+
+**Notas → Leer en voz alta** lee el documento (o lo seleccionado) con una voz neuronal, sin conexión. El botón pasa a
+**Parar lectura** mientras habla. También desde el terminal: `habla Hola, ¿qué tal?`, `habla parar`, `habla` (estado).
+
+1. Descarga una voz de [Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/es): los **dos** archivos, el `.onnx` y
+   su `.onnx.json`. Para español de España, `es_ES-davefx-medium` (hombre, ~63 MB); de América, `es_MX-claude-high` o
+   `es_AR-daniela-high` (mujer). Las calidades `x_low`, `low`, `medium` y `high` funcionan; `medium` es el mejor equilibrio.
+2. Cópialos en la carpeta `MODELOS` del pendrive (junto al modelo de whisper). La primera vez que se lee algo, la voz se copia
+   sola a `/voces` del almacén (o ahora con `habla instalar`).
+
+Cómo funciona:
+- **Sin onnxruntime**: SOMA implementa la red VITS de Piper (codificador de texto con atención relativa, duraciones
+  estocásticas, flujo y generador HiFi-GAN) leyendo los pesos directamente del `.onnx`. Va en el mismo programa que `voz`
+  (`src/user/voz/habla*.{h,cpp}`) y usa los núcleos libres. En el ordenador de pruebas, 3 s de voz se calculan en 0,6 s con
+  un núcleo; la frase siguiente se calcula mientras suena la anterior.
+- **Pronunciación propia** (`habla_g2p_es.h`): el texto en español pasa a fonemas con reglas (números a palabras, c/z, ll,
+  g/j, r/rr, diptongos e hiatos, acento, alófonos de b/d/g, siglas...), imitando a espeak-ng, que es con lo que se entrenan
+  las voces (espeak-ng no se usa: es GPL). En un corpus de 380 frases coincide en el 95 % de las palabras. Con voces de
+  América (`es-419`, `es-mx`...) aplica seseo y yeísmo.
+- Con una voz de otro idioma lee igualmente, pero con la pronunciación española.
+
+**El orbe habla** (por defecto): las respuestas del orbe se leen en voz alta con la voz elegida. Pulsar **Alt** (para dictar) o
+hacer otra pregunta corta la lectura. Al leer se quitan los adornos de markdown, el código, las rutas largas (de
+`/workspace/docs/informe.pdf` se lee «informe») y los enlaces («el enlace»). Todo se ajusta en **Ajustes → Voz → Lectura en voz
+alta**: activar o desactivar, **voz** (lista desplegable con todas las de `/voces`: copia más en `MODELOS` del pendrive y pulsa
+**Instalar del pendrive**; se instalan todas las que falten), **velocidad** y, en voces con varios hablantes, cuál. **Probar voz**
+lee una frase de ejemplo. Se guarda en `/etc/habla.conf`.
+
+**Ajustes → Sonido**: volumen de la salida (el mismo que las teclas del portátil), silencio y **Probar sonido**; micrófono
+(entrada en una lista desplegable y ganancia). Se guarda en `/etc/sonido.conf` y se aplica al arrancar. También `ajustes sonido`.
+
+
+## 📰 Documentos con acabado profesional (maquetación en el Procesador de textos)
+
+Pide a SOMA un documento con formato y lo redacta, lo **pagina como en papel**, lo **revisa** y lo deja en **PDF**:
+
+```
+documento Redacta un informe trimestral de ventas con gráficos, en PDF
+documento prepara una presentación de 8 diapositivas sobre energía solar para el comité
+soma redacta un paper sobre redes neuronales con ecuaciones (en LaTeX)
+```
+
+También desde el orbe ("redacta un informe... con formato profesional") o desde el **Procesador de textos** (el antiguo Maquetador
+vive dentro desde el 457: botón **Maquetación** o *Archivo > Crear un documento maquetado con IA*): elige el tipo, escribe la
+petición y pulsa **Crear** (trabaja en el hilo del agente; el orbe enseña el progreso). Tipos: **informe**, **paper** (HTML o LaTeX),
+**revista**, **presentación 16:9**, **carta formal**, **currículum**, **email** y **libro A5**. Se guardan en `/workspace/docs/`
+(la fuente `.html`/`.tex` y el `.pdf`).
+
+Cómo funciona:
+- **El modelo escribe HTML con la hoja de estilo de la casa** (`dg_house_css`: tipografía en puntos, portada, resumen,
+  indicadores, tablas con cifras alineadas, recuadros, columnas, gráficos SVG, diapositivas, email, carta, libro) y elige el
+  color cambiando seis variables. Para papers con matemáticas escribe LaTeX (motor `tex.c`).
+- **Paginación de verdad** (`src/apps/docgen.c`): formatos A4, A4 apaisado, A5, carta, 16:9 y email con
+  `<meta name="soma-pagina" content="A4; margen=20; pie={titulo} · {n}; cabecera=...">`. Los cortes se buscan en blanco entre
+  bloques, sin dejar un título solo al pie; `.salto-pagina` y cada `.diapositiva` fuerzan página. Texto justificado de verdad.
+- **Revisión automática**: lo que se sale de la página, diapositivas desbordadas, imágenes que faltan, última página casi vacía.
+- **Revisión de director de arte con IA**: si el modelo es **multimodal** (ve imágenes), recibe las páginas renderizadas tal y
+  como saldrán en el PDF y devuelve el documento corregido; si no, revisa con el informe de la maquetación. Hasta dos rondas;
+  la corrección solo se acepta si no empeora. El informe queda en `/agent/doc_revision.txt`. Funciona con los cuatro
+  proveedores (local con `mmproj`, ChatGPT, Claude y Gemini); si el modelo no admite imágenes, SOMA lo recuerda.
+- **Exportar**: PDF (páginas a 192 ppp, 1920×1080 en presentaciones; se abre en cualquier lector y en el de SOMA), **HTML
+  autónomo** (con la hoja de estilo incrustada y `@page`, se ve igual en cualquier navegador) y **PNG** por página:
+  `documento exportar <ruta> pdf|html|png`, o los botones **PDF** y **HTML** de la vista de maquetación. **Revisar con IA** revisa el
+  documento abierto (guarda la versión anterior como `-ant`).
+- **Programas también**: cuando el programador termina una aplicación gráfica y el modelo ve imágenes, SOMA la abre, captura
+  su ventana y un "diseñador de interfaces" la critica; si propone cambios, el programador hace una ronda de mejora (solo se
+  queda si compila). La captura queda en `/agent/coder_captura.png`.
+
+<!-- SOMA_284_GITHUB: la memoria de SOMA (277-283) -->
+## 🧠 Memoria de SOMA (portada de memorIA)
+
+SOMA recuerda lo que hablas con él con la memoria de memorIA, portada al núcleo en C (parches 277–283):
+
+- **Hechos y mensajes**: después de cada respuesta, con todo en calma, el modelo saca los hechos de lo que dijiste («El usuario vive
+  en Bilbao»), con su fecha y su fuente; si uno sustituye a otro, el antiguo queda como historia. Los mensajes se guardan tal cual.
+- **Búsqueda por significado**: con el servidor de embeddings **bge-m3** (`memoria servidor arrancar` lo levanta en el servidor de
+  IA, puerto 8089); sin él, por palabras. Lo relevante entra solo en el prompt del agente, junto a la agenda si se habla de planes.
+- **Ciclo de sueño**: con SOMA en calma ordena los recuerdos en temas, describe las ramas, fusiona repetidos, olvida lo que no se usa
+  (y lo restaura si vuelve a hacer falta), rescata lo importante y parte o une ramas.
+- **Cartuchos**: memorias completas e independientes. El primario aprende; hasta 3 más se conectan en solo lectura y el agente los
+  consulta a la vez. Se pueden crear, clonar, exportar, importar, vaciar y borrar, y copiar o mover recuerdos entre ellos.
+- **La ventana Memoria**: monitor en vivo del ciclo de sueño, explorador del árbol con editor de recuerdos, búsqueda, cartuchos y ajustes.
+- **Tu memoria de memorIA**: en el Mac, `python3 tools/exporta_memoria.py CARPETA_DEL_CARTUCHO --servir`; en SOMA, `descargar` cada
+  parte y `memoria importar /usuario/memoria-001.smem`. El exportador solo lee `memoria.db` y se salta lo que parezca un secreto.
+
+En el terminal: `memoria ayuda`. Detalles: `docs/PARCHE_277_MEMORIA.md` a `docs/PARCHE_283_APP_MEMORIA.md`.
+
+---
+
+<!-- SOMA_262_PUBLICAR: LCM y llm-limites -->
+## 🗣️ LCM: SOMA entiende lo que le pides (sin el modelo de lenguaje)
+
+El **LCM** es un traductor pequeño que vive dentro del núcleo: convierte lo que dices o escribes al orbe en una orden del terminal,
+en milisegundos, sin conexión y sin gastar el modelo de lenguaje. Es una red BiLSTM en enteros (dos modelos que votan) entrenada
+para SOMA; el entrenamiento y las medidas están en `tools/lcm_ordenes/` y en [github.com/mlalejandre/LCM](https://github.com/mlalejandre/LCM).
+
+```
+soma borra el archivo notas.txt                     → rm notas.txt (pregunta antes)
+soma ¿serías tan amable de decirme qué archivos contienen la palabra casa?   → contiene casa
+soma cierra el navegador                            → cerrar navegador
+soma qué hora es                                    → «Son las cinco y diez.»
+soma hola, ¿cómo estás?                             → charla, sin el modelo de lenguaje
+```
+
+- **98 órdenes** y muchas formas de pedirlas (directas, indirectas o educadas). En un examen a ciegas: 79 % exactas,
+  2 % equivocadas y ninguna peligrosa. Lo que **borra, mueve, mata o apaga siempre pregunta** antes («sí» / «no»).
+- **Lo que no entiende sigue su camino de siempre** (mayordomo o modelo de lenguaje); si duda, también.
+- **Respuestas para la voz**: una frase natural («Son las cinco y diez») en vez de la salida del terminal; se puede
+  cambiar a técnicas.
+- **Aprende de tus correcciones**: si se equivoca, dile «no era eso» y escríbele la orden buena.
+- **Ajustes → LCM**: encender o apagar, voz natural o técnica, umbral de seguridad, probar una frase sin ejecutarla, lo aprendido
+  y la letra de las respuestas del orbe. En el terminal: `lcm <frase>` (qué haría, sin ejecutar), `lcm estado`, `lcm apagar`.
+- <!-- SOMA_266_AVISO --> **Avisa antes de usar el modelo de lenguaje**: si la petición va al modelo (una pregunta, un programa, un
+  documento, una búsqueda), el LCM dice al momento lo que se va a hacer y cuánto suele tardar, con lo que tardaron las anteriores
+  del mismo tipo («Voy a programarlo en C con el modelo de IA: primero planifico el programa, después escribo el código y lo
+  compruebo, y al final lo pruebo y corrijo lo que falle. Suele tardar unos 2 minutos, ten un poco de paciencia»). Sale en el orbe,
+  en la conversación, en el terminal y en voz alta si el orbe lee sus respuestas; la respuesta de verdad lo sustituye.
+  Se apaga en **Ajustes → LCM**, donde también se ve lo que suele tardar cada tipo.
+
+## 📏 Modelos con contexto grande: `llm-limites`
+
+Por defecto SOMA habla con el modelo con tamaños prudentes (prompt del agente de 16 KB, de cada orden el modelo ve 450
+caracteres). Si tu modelo admite un contexto grande, díselo y SOMA lo aprovecha:
+
+```
+llm-limites contexto 250000     la ventana de contexto de tu modelo (con llama.cpp, como mucho el -c del servidor)
+llm-limites salida 16000        cuánto puede escribir de una vez (no pases del máximo del modelo)
+llm-limites                     enseña los tamaños
+llm-limites como-antes          vuelve a los de siempre
+llm-limites auto                el contexto lo dice el servidor (lo de por defecto; Seppia: 1 048 576 tokens)
+```
+
+Con 250 000 tokens el agente le manda hasta 700 KB de prompt y 29 000 caracteres de cada orden ejecutada. Las respuestas finales
+pueden ocupar 384 KB, y si algo no cabe termina con «[... respuesta recortada ...]» en vez de cortarse en silencio. El maquetador
+y el programador también lo usan. Se guarda en `/etc/llm_limites.conf`.
+
+## 🧭 Primeros pasos: el asistente  <!-- SOMA_430_GITHUB -->
+
+En el primer arranque de un SOMA sin configurar se abre un asistente a pantalla completa: **teclado** (español o EE. UU.),
+**conexión** (cable, móvil por USB o las WiFi cercanas con su clave), **contraseña de la sesión** (activa el llavero), **IA** (en
+este equipo, en un servidor de tu red o un proveedor, con una prueba de verdad), **memoria** y **detalles** (zona horaria, si el
+reloj guarda UTC o la hora local, y la voz). Todo se puede saltar (AvPag o «Ahora no») y volver atrás, con el teclado o el ratón.
+Se vuelve a abrir con el icono **ASISTENTE** del escritorio o la orden `primeros_pasos`.
+
+## ⌨️ Primeros pasos: la ayuda rápida (F1)  <!-- SOMA_297_GITHUB -->
+
+Al arrancar, el orbe da la bienvenida y una tarjeta abajo enseña consejos cortos. No bloquea nada: se puede usar SOMA desde el
+primer segundo, y **F1** vuelve a mostrar la ayuda cuando haga falta.
+
+| Tecla | Qué hace |
+|---|---|
+| Tecla Windows (o tocar Alt) | Aplicaciones en órbita y el reloj |
+| Mantener Alt | Hablar con SOMA; al soltar, escribe lo dicho |
+| Escribir + Intro | Pedir lo que sea al orbe: abrir apps, buscar, programar, escribir un correo… |
+| Clic derecho en un icono en órbita | Cerrar esa aplicación |
+| Esc | Detener lo que esté haciendo el agente o la voz |
+| F1 | La ayuda rápida otra vez |
+
+## 📧 Correo con IA  <!-- SOMA_297_GITHUB -->
+
+La aplicación **Correo** habla IMAP y SMTP de verdad con el cliente TLS 1.3 de SOMA (nunca se conecta sin cifrar). La primera vez
+pide nombre, dirección y clave y pone solos los servidores de Gmail, Yahoo, iCloud, GMX, Zoho o de tu dominio.
+
+- **Buscar como hablas**: «facturas de la luz de octubre», «el correo donde me hablaban del presupuesto de la reforma»; también `de:ana tiene:adjunto esta semana`.
+- **Resumir** un mensaje o un hilo y **redactar** respuestas o un correo nuevo desde una frase; el borrador se mejora con Corregir, Formal, Cercano, Breve o Inglés. Nada se envía sin pulsar Enviar o decir «envíalo».
+- **Desde el orbe**: «escribe un correo a María diciéndole que llego tarde», «envíalo», «¿tengo correos nuevos?», «resume mis correos de hoy». En el terminal, `correo`.
+
+Avisos: Gmail, Yahoo e iCloud piden una *contraseña de aplicación*. Outlook/Hotmail ya solo acepta OAuth, que SOMA aún no tiene.
+La clave se guarda **solo en el equipo** (`/etc/correo.conf`, sin cifrar), y `.gitignore` evita subirla por error.
+
+## ⚡ Cómo decide SOMA el camino de una petición
+
+1. **Documento con formato** (PDF, maquetar, presentación, revista, paper...) → el agente Maquetador (el resultado se abre en el Procesador de textos).
+2. **Programa** (crea/haz + app, programa, juego, calculadora...) → Programador.
+3. **Una orden o una charla corta dicha con palabras** («borra notas.txt», «qué hora es», «hola») → **LCM**, sin el
+   modelo de lenguaje (ver *LCM*). Lo que borra, mueve o apaga pregunta antes; si duda, sigue al paso siguiente.
+4. **Operación del sistema** (RAM, disco, archivos, carpetas...) → Mayordomo, sin el modelo.
+5. **Conversación, redacción, explicación, traducción** → **respuesta directa**: una sola llamada al modelo.
+6. **Correo** («escribe un correo a…», «¿tengo correos nuevos?») → la app Correo; solo envía al pulsar Enviar o decir «envíalo».  <!-- SOMA_297_GITHUB -->
+7. **Investigar** («investiga…», «busca información sobre…») → `investiga`: varias búsquedas, lee las páginas y cita fuentes.
+8. **Lo demás** (internet, datos actuales, archivos, ejecutar) → agente con herramientas (`search` busca en Wikipedia y DuckDuckGo).
+
+Las palabras se comparan completas, sin mayúsculas ni tildes. Si pides guardar («guárdalo», «en notas.txt»), SOMA guarda el
+texto ya escrito. `traza` enseña el tiempo y los tokens de las últimas llamadas al modelo (`/agent/traza.txt`): si algo tarda,
+ahí se ve si es el modelo (y si razona en oculto) o el camino.
+
+Mientras trabaja, el orbe enseña una **barra de fases** con iconos (LCM, mayordomo, búsqueda, documento, programador,
+orden, pensando, escribiendo, voz, hecho): se ve por qué camino ha ido cada petición.
+
+## 🧾 Exportar el proyecto en texto
+
+`exportar_txt.py` genera archivos `.txt` con el código del proyecto, listos para pegarlos en una conversación con un asistente de IA
+(cada archivo entre marcas con su ruta, sus líneas y su huella; nunca binarios ni claves de API, que se sustituyen por `[CLAVE OCULTA]`).
+El proyecto completo son unos 6 MB de código, así que lo práctico es ir por partes:
+
+```
+python3 exportar_txt.py --indice              # mapa del proyecto (~30 000 tokens): qué hay en cada archivo
+python3 exportar_txt.py --tema escritorio     # un tema completo (python3 exportar_txt.py --temas los lista)
+python3 exportar_txt.py src/ui/gui.c src/apps/settings.c     # archivos o carpetas concretos
+python3 exportar_txt.py                       # todo el código propio, en partes de ~400 KB
+python3 exportar_txt.py --cambiados           # solo lo que cambió desde la última exportación completa
+```
+
+Los archivos quedan en `exportacion/` (no se sube al repositorio).
+
+Para preparar un parche con Claude hay otro exportador, más corto y centrado en una conversación:
+
+```
+python3 tools/exporta_para_claude.py                 # lo cambiado desde el último commit
+python3 tools/exporta_para_claude.py --tema lcm      # un tema (--temas los lista: lcm, voz, orbe, llm, maquetador...)
+python3 tools/exporta_para_claude.py --funcion lang_compile src/ui/gui.c
+```
+
+Crea `para_claude_FECHA.txt` con el estado del repositorio, los parches aplicados y los archivos pedidos (sin claves ni binarios).
+
+Si Claude puede leer el repositorio directamente (Claude Code, o una sesión con el repositorio de GitHub conectado), empieza por
+[`CLAUDE.md`](CLAUDE.md): qué es cada parte, cómo se compila y se prueba, cómo son los parches y en qué punto está el proyecto; el
+índice de los documentos de cada parche está en [`docs/INDICE.md`](docs/INDICE.md). Temas nuevos de los exportadores:
+`compresor`, `partituras`, `problemas`, `wiki`, `redlocal` y `procesador`.  <!-- SOMA_467_GITHUB -->
+
+## 📄 Licencia
+
+Distribuido bajo licencia MIT. Consulta el archivo LICENSE para más detalles.
+
+## 👤 Autor
+
+SOMA está diseñado y desarrollado por **Marcos Luis Álvarez Alejandre**.
+
+- Correo: mlalejandre@gmail.com
+- YouTube: [Mente de Von Neumann](https://youtube.com/@mentedevonneumann)
+- GitHub: [mlalejandre/x86-soma](https://github.com/mlalejandre/x86-soma)
+
+Estos datos también aparecen dentro del sistema, en **Ajustes → Acerca de**.

@@ -1,0 +1,92 @@
+build/
+isodir/
+*.o
+*.elf
+*.iso
+*.bin
+*.pcap
+*.log
+qemu.log
+__pycache__/
+*.py[cod]
+.DS_Store
+._*
+.vscode/
+.idea/
+*.swp
+*~
+build_backup_src/
+.parche_backup/
+.backup_*/
+.parches_backup/
+snapshots/
+hdd.img.checkpoint*
+*.checkpoint_*
+# Binarios y generados (no se suben)
+*.img
+*.avi
+tools/pi5/firmware/
+parche*.py
+# SOMA_305_LIMPIEZA: videos de prueba y volcados de texto sueltos; salidas de los exportadores antiguos (ya borrados)
+*.mkv
+fuentes_*.txt
+estructura*.txt
+
+
+
+# SOMA_224: el repositorio publico lleva solo lo necesario para compilar y ejecutar SOMA
+parches/
+parche_*.py
+parches_*/
+backups/
+.parche_backup/
+*.whl
+subir_github.py
+imagen/*.img
+
+# SOMA_236_EXPORTAR: exportacion del proyecto en texto (exportar_txt.py)
+exportacion/
+modelos/
+
+# SOMA_252_GITHUB: modelos, voces y datos locales (pesan cientos de MB o son del usuario)
+*.onnx
+*.gguf
+*.safetensors
+voz_raiz/
+voces/
+.soma_parches/
+/llm.conf
+*.wav
+*.pdf
+
+# SOMA_262_PUBLICAR: respaldos de los parches de un solo archivo (los usa --revertir; tienen copias de archivos antiguos)
+# y lo preparado para Claude. Son locales.
+.parche_*_respaldo/
+para_claude*.txt
+exporta_soma_*.py
+
+# SOMA_284_GITHUB: lo que exporta tools/exporta_memoria.py es tu memoria personal: no se sube
+memoria-export/
+*.smem
+
+# SOMA_297_GITHUB: el correo guarda tu clave en correo.conf; tampoco se suben claves ni certificados sueltos
+correo.conf
+*.pem
+*.key
+*.p12
+*.pfx
+
+# SOMA_339_GITHUB: ningun .conf ni .env se sube (cualquiera puede llevar una clave: llm.conf, correo.conf, wifi...)
+*.conf
+.env*
+# SOMA_538_GITHUB: la Wikipedia (el .zim de Kiwix y lo que prepara zim_a_soma.py) no va al repositorio
+*.zim
+*.zimaa
+*.zimab
+*.swk/
+.zim_a_soma_temporal/
+# SOMA_645_GITHUB_ESTABLE: dependencias que deja gcc -MMD si se compila fuera de make (no van al repositorio)
+/*.d
+# SOMA_751_PUBLICAR: la imagen del pendrive va en las Releases de GitHub (publicar.py --imagen), no en git
+imagen/*.img.xz
+imagen/*.img.xz.sha256
